@@ -22,3 +22,10 @@ windows/AmbientEngineV2/target/
 
 # Editor-/Generator-Temporaerdateien
 .chapter_*.tmp
+
+# Release-Binaries gehoeren nicht ins Repo - sie liegen als
+# GitHub-Release-Assets bereit (siehe dist/README.md).
+dist/*.apk
+dist/*.aab
+dist/*.exe
+dist/*.zip
