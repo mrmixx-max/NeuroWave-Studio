@@ -166,6 +166,16 @@ class StringsCompletenessTest {
     }
 
     @Test
+    fun `das Zahlenformat folgt der Sprache`() {
+        // Deutsch: Komma als Dezimaltrenner. Englisch: Punkt.
+        assertEquals("7,83 Hz", String.format(Strings.DE.locale, "%.2f Hz", 7.83f))
+        assertEquals("7.83 Hz", String.format(Strings.EN.locale, "%.2f Hz", 7.83f))
+
+        assertEquals("40,5 Min", String.format(Strings.DE.locale, "%.1f Min", 40.5f))
+        assertEquals("40.5 min", String.format(Strings.EN.locale, "%.1f min", 40.5f))
+    }
+
+    @Test
     fun `Feldnamen sind sprechend`() {
         // Feldnamen duerfen nicht mit einem Grossbuchstaben beginnen oder
         // Unterstriche enthalten - das waere ein Zeichen fuer ein Versehen.

@@ -93,7 +93,6 @@ import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
 import com.example.viewmodel.AppTab
 import com.example.viewmodel.NeuroWaveViewModel
-import java.util.Locale
 
 private data class NavItemSpec(
     val tab: AppTab,
@@ -381,10 +380,10 @@ private fun LiveMiniPlayerBar(
                 "${Strings.of(lang).statusPhase} ${status.activeStageIndex + 1}/${status.totalStages} · "
             } else ""
             val timeStr = if (status.isInfinite) "∞" else {
-                String.format(Locale.GERMANY, "%02d:%02d", status.remainingSeconds / 60, status.remainingSeconds % 60)
+                String.format(s.locale, "%02d:%02d", status.remainingSeconds / 60, status.remainingSeconds % 60)
             }
             Text(
-                text = String.format(Locale.GERMANY, "%s%.2f Hz · %s", stageStr, status.activeBeatHz, timeStr),
+                text = String.format(s.locale, "%s%.2f Hz · %s", stageStr, status.activeBeatHz, timeStr),
                 fontFamily = JetBrainsMonoFontFamily,
                 fontSize = 11.sp,
                 color = band.color

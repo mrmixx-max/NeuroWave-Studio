@@ -23,6 +23,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.util.Locale
+import com.example.model.Lang
+import com.example.model.Strings
 
 class AudioEngineService : Service() {
 
@@ -156,18 +158,22 @@ class AudioEngineService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+        // Die Benachrichtigung entsteht ausserhalb von Compose, daher kommt die
+        // Sprache ueber die DspParams aus dem ViewModel.
+        val s = Strings.of(if (params.isEnglish) Lang.EN else Lang.DE)
         val timerText = if (status.isInfinite) {
-            "∞ Endlos"
+            "∞ ${s.studioEndless}"
         } else {
             val mins = status.remainingSeconds / 60
             val secs = status.remainingSeconds % 60
-            String.format(Locale.GERMANY, "%02d:%02d verbleibend", mins, secs)
+            val rest = if (params.isEnglish) "left" else "verbleibend"
+            String.format(s.locale, "%02d:%02d $rest", mins, secs)
         }
         val stagePrefix = if (status.totalStages > 0) {
-            "Phase ${status.activeStageIndex + 1}/${status.totalStages}: ${status.activeStageLabel} · "
+            "${s.statusPhase} ${status.activeStageIndex + 1}/${status.totalStages}: ${status.activeStageLabel} · "
         } else ""
         val freqText = String.format(
-            Locale.GERMANY,
+            s.locale,
             "%s%.2f Hz %s · %s",
             stagePrefix,
             status.activeBeatHz,

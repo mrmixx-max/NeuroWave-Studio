@@ -82,7 +82,6 @@ import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
 import com.example.viewmodel.NeuroWaveUiState
 import com.example.viewmodel.NeuroWaveViewModel
-import java.util.Locale
 import kotlin.math.roundToInt
 import com.example.model.Strings
 
@@ -394,7 +393,7 @@ fun ProgramEditorScreen(
                     // Start Beat Hz slider
                     EditorSliderRow(
                         label = s.editorStartFreq,
-                        valueText = String.format(Locale.GERMANY, "%.1f Hz (%s)", selectedStage.startBeatHz, BrainwaveBand.fromBeatHz(selectedStage.startBeatHz).displayName),
+                        valueText = String.format(s.locale, "%.1f Hz (%s)", selectedStage.startBeatHz, BrainwaveBand.fromBeatHz(selectedStage.startBeatHz).displayName),
                         value = selectedStage.startBeatHz.coerceIn(0.5f, 50f),
                         range = 0.5f..50f,
                         accent = BrainwaveBand.fromBeatHz(selectedStage.startBeatHz).color,
@@ -407,7 +406,7 @@ fun ProgramEditorScreen(
                     // End Beat Hz slider (for smooth frequency ramp!)
                     EditorSliderRow(
                         label = s.editorTargetFreq,
-                        valueText = String.format(Locale.GERMANY, "%.1f Hz (%s)", selectedStage.endBeatHz, BrainwaveBand.fromBeatHz(selectedStage.endBeatHz).displayName),
+                        valueText = String.format(s.locale, "%.1f Hz (%s)", selectedStage.endBeatHz, BrainwaveBand.fromBeatHz(selectedStage.endBeatHz).displayName),
                         value = selectedStage.endBeatHz.coerceIn(0.5f, 50f),
                         range = 0.5f..50f,
                         accent = BrainwaveBand.fromBeatHz(selectedStage.endBeatHz).color,

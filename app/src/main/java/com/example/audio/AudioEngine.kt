@@ -42,7 +42,13 @@ data class DspParams(
     val timerConfig: SessionTimerConfig = SessionTimerConfig(),
     /** Optional multi-stage BrainwavePreset program stages for automatic real-time ramping. */
     val activeStages: List<FrequencyStage> = emptyList(),
-    val activeProgramName: String? = null
+    val activeProgramName: String? = null,
+    /**
+     * Sprache fuer Texte, die ausserhalb der Compose-Oberflaeche entstehen —
+     * vor allem die Medienbenachrichtigung des Vordergrunddienstes. Die
+     * Oberflaeche selbst liest die Sprache aus dem Zustand, nicht von hier.
+     */
+    val isEnglish: Boolean = false
 )
 
 /**

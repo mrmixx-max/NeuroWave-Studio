@@ -70,7 +70,6 @@ import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
 import com.example.viewmodel.NeuroWaveUiState
 import com.example.viewmodel.NeuroWaveViewModel
-import java.util.Locale
 import kotlin.math.roundToInt
 import com.example.model.Strings
 
@@ -182,8 +181,8 @@ fun TimerScreen(
                             "∞"
                         } else {
                             val m = playbackStatus.remainingSeconds / 60
-                            val s = playbackStatus.remainingSeconds % 60
-                            String.format(Locale.GERMANY, "%02d:%02d", m, s)
+                            val sek = playbackStatus.remainingSeconds % 60
+                            String.format(s.locale, "%02d:%02d", m, sek)
                         }
                         Text(
                             text = mainTime,
@@ -201,13 +200,13 @@ fun TimerScreen(
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
-                                text = "${playbackStatus.activeStageLabel} · ${String.format(Locale.GERMANY, "%.1f Hz", activeBeat)}",
+                                text = "${playbackStatus.activeStageLabel} · ${String.format(s.locale, "%.1f Hz", activeBeat)}",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = TextSecondary
                             )
                         } else {
                             Text(
-                                text = String.format(Locale.GERMANY, "%.2f Hz · %s", activeBeat, band.displayName),
+                                text = String.format(s.locale, "%.2f Hz · %s", activeBeat, band.displayName),
                                 fontFamily = JetBrainsMonoFontFamily,
                                 fontSize = 12.sp,
                                 color = band.color
@@ -455,13 +454,13 @@ fun TimerScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
                                 Text(
-                                    text = String.format(Locale.GERMANY, "Start: %.1f Hz", uiState.beatHz),
+                                    text = String.format(s.locale, "${if (s.isEnglish) "Start" else "Start"}: %.1f Hz", uiState.beatHz),
                                     fontFamily = JetBrainsMonoFontFamily,
                                     fontSize = 11.sp,
                                     color = TextSecondary
                                 )
                                 Text(
-                                    text = String.format(Locale.GERMANY, "Ziel: %.1f Hz (%s)", cfg.rampTargetBeatHz, targetBand.displayName),
+                                    text = String.format(s.locale, "${if (s.isEnglish) "Target" else "Ziel"}: %.1f Hz (%s)", cfg.rampTargetBeatHz, targetBand.displayName),
                                     fontFamily = JetBrainsMonoFontFamily,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
@@ -631,7 +630,7 @@ fun TimerScreen(
                     val secs = rec.elapsedSeconds() + tick * 0L
                     Text(
                         text = String.format(
-                            java.util.Locale.GERMANY,
+                            s.locale,
                             "\u25CF Aufnahme läuft   %02d:%02d",
                             secs / 60,
                             secs % 60

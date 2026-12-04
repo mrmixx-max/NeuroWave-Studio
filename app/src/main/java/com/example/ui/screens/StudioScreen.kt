@@ -69,7 +69,6 @@ import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
 import com.example.viewmodel.NeuroWaveUiState
 import com.example.viewmodel.NeuroWaveViewModel
-import java.util.Locale
 import kotlin.math.roundToInt
 import com.example.model.Lang
 import com.example.model.Strings
@@ -238,7 +237,7 @@ fun StudioScreen(
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             Text(
-                                text = String.format(Locale.GERMANY, "%.2f", activeBeatHz),
+                                text = String.format(s.locale, "%.2f", activeBeatHz),
                                 fontFamily = JetBrainsMonoFontFamily,
                                 fontSize = 28.sp,
                                 fontWeight = FontWeight.Bold,
@@ -253,7 +252,7 @@ fun StudioScreen(
                             )
                         }
                         Text(
-                            text = "${activeBand.displayName} · ${uiState.mode.shortName} · Träger ${String.format(Locale.GERMANY, "%.0f Hz", activeCarrierHz)}",
+                            text = "${activeBand.displayName} · ${uiState.mode.shortName} · ${if (s.isEnglish) "carrier" else "Träger"} ${String.format(s.locale, "%.0f Hz", activeCarrierHz)}",
                             style = MaterialTheme.typography.bodySmall,
                             color = TextSecondary
                         )
@@ -268,8 +267,8 @@ fun StudioScreen(
                         "∞"
                     } else {
                         val m = playbackStatus.remainingSeconds / 60
-                        val s = playbackStatus.remainingSeconds % 60
-                        String.format(Locale.GERMANY, "%02d:%02d", m, s)
+                        val sek = playbackStatus.remainingSeconds % 60
+                        String.format(s.locale, "%02d:%02d", m, sek)
                     }
                     Column(horizontalAlignment = Alignment.End) {
                         Text(
@@ -341,7 +340,7 @@ fun StudioScreen(
                                 letterSpacing = 0.8.sp
                             )
                             Text(
-                                text = "${currentStage?.label ?: prog.name} – ${String.format(Locale.GERMANY, "%.2f Hz", activeBeatHz)}",
+                                text = "${currentStage?.label ?: prog.name} – ${String.format(s.locale, "%.2f Hz", activeBeatHz)}",
                                 style = MaterialTheme.typography.titleSmall,
                                 color = TextPrimary,
                                 fontWeight = FontWeight.SemiBold
@@ -454,7 +453,7 @@ fun StudioScreen(
                         color = activeBand.color
                     )
                     Text(
-                        text = String.format(Locale.GERMANY, "%.2f Hz", uiState.beatHz),
+                        text = String.format(s.locale, "%.2f Hz", uiState.beatHz),
                         fontFamily = JetBrainsMonoFontFamily,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
@@ -524,7 +523,7 @@ fun StudioScreen(
                         color = TextSecondary
                     )
                     Text(
-                        text = String.format(Locale.GERMANY, "%.1f Hz", uiState.carrierHz),
+                        text = String.format(s.locale, "%.1f Hz", uiState.carrierHz),
                         fontFamily = JetBrainsMonoFontFamily,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,

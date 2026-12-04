@@ -80,7 +80,6 @@ import com.example.viewmodel.AppTab
 import com.example.viewmodel.LibrarySubMode
 import com.example.viewmodel.NeuroWaveUiState
 import com.example.viewmodel.NeuroWaveViewModel
-import java.util.Locale
 import com.example.model.Strings
 
 @Composable
@@ -690,7 +689,7 @@ private fun SingleFrequencyCard(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = String.format(Locale.GERMANY, "%.2f", preset.beatHz),
+                text = String.format(s.locale, "%.2f", preset.beatHz),
                 fontFamily = JetBrainsMonoFontFamily,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Bold,

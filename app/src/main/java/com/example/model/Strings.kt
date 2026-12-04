@@ -18,6 +18,9 @@ data class Strings(
     /** True fuer Englisch — steuert die Satzvorlagen weiter unten. */
     val isEnglish: Boolean,
 
+    /** Zahlenformat: deutsches Komma bzw. englischer Dezimalpunkt. */
+    val locale: java.util.Locale,
+
     // ------------------------------------------------------------------
     // Navigation und Rahmen
     // ------------------------------------------------------------------
@@ -254,6 +257,7 @@ data class Strings(
 
         val DE = Strings(
             isEnglish = false,
+            locale = java.util.Locale.GERMANY,
             navStudio = "Studio", navMixer = "Mixer", navPresets = "Presets",
             navEditor = "Editor", navTimer = "Timer",
             appSubtitle = "Gehirnwellen-Studio",
@@ -407,6 +411,7 @@ data class Strings(
 
         val EN = Strings(
             isEnglish = true,
+            locale = java.util.Locale.US,
             navStudio = "Studio", navMixer = "Mixer", navPresets = "Presets",
             navEditor = "Editor", navTimer = "Timer",
             appSubtitle = "Brainwave Studio",

@@ -71,7 +71,6 @@ import com.example.ui.theme.TextSecondary
 import com.example.ui.theme.TraceEnvelopeGold
 import com.example.ui.theme.TraceLeftCyan
 import com.example.ui.theme.TraceRightViolet
-import java.util.Locale
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -284,7 +283,7 @@ fun OscilloscopeDeck(
 
                 Text(
                     text = String.format(
-                        Locale.GERMANY,
+                        s.locale,
                         "L %.1f Hz  |  R %.1f Hz",
                         leftFreq,
                         rightFreq
@@ -306,7 +305,7 @@ fun OscilloscopeDeck(
             ) {
                 Text(
                     text = String.format(
-                        Locale.GERMANY,
+                        s.locale,
                         "Δ %.2f Hz · %s",
                         beatHz,
                         band.displayName.uppercase()

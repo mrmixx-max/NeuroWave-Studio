@@ -842,7 +842,8 @@ class NeuroWaveViewModel(application: Application) : AndroidViewModel(applicatio
                 mixer = s.mixer,
                 timerConfig = s.timerConfig,
                 activeStages = s.activeProgram?.stages.orEmpty(),
-                activeProgramName = s.activeProgram?.name
+                activeProgramName = s.activeProgram?.name,
+                isEnglish = s.language.isEnglish
             )
         )
     }
