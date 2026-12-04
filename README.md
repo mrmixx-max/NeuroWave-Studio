@@ -18,26 +18,31 @@ Verfügbar für **Android** (Kotlin / Jetpack Compose) und **Windows** (Rust / e
 
 | Plattform | Technik | Artefakt | Einstieg |
 |---|---|---|---|
-| **Android** | Kotlin 2.4 · Jetpack Compose · Material 3 · AGP 9.1.1 | `NeuroWave-v1.0-debug.apk` (19 MB) | `app/` |
-| **Windows** | Rust · eframe/egui 0.38 · cpal 0.18 | `NeuroWave-Setup-x64.exe` (10,8 MB) | `windows/` |
+| **Android** | Kotlin 2.4 · Jetpack Compose · Material 3 · AGP 9.1.1 | `NeuroWave-Android-1.0.0-debug.apk` (19 MB) | `app/` |
+| **Windows** | Rust · eframe/egui 0.38 · cpal 0.18 | `NeuroWave-Windows-1.0.0-setup.exe` (11,2 MB) | `windows/` |
 
 Beide Apps teilen dieselbe Produktlogik: identische Frequenzbänder, dieselben 5 Entrainment-Methoden,
-dieselben 26 Programme und dieselbe LunarSight-Bibliothek mit 35 Frequenzen.
+dieselben 64 Programme in 13 Kategorien und dieselbe LunarSight-Bibliothek mit 35 Frequenzen.
 
 ---
 
 ## Downloads
 
-Alle Artefakte liegen im Ordner [`dist/`](dist/):
+Alle Programmpakete liegen als **[GitHub-Release](https://github.com/mrmixx-max/NeuroWave-Studio/releases/latest)**
+bereit — bewusst **nicht** im Repository, damit die Git-History nicht mit jeder
+Fassung um 19 MB wächst (siehe [`dist/README.md`](dist/README.md)):
 
 | Datei | Größe | Beschreibung |
 |---|---|---|
-| [`NeuroWave-Setup-x64.exe`](dist/NeuroWave-Setup-x64.exe) | 10,8 MB | **Windows-Installer** — installiert in `%LOCALAPPDATA%\Programs\NeuroWave Studio`, legt Startmenü- und Desktop-Verknüpfung an, registriert in *Apps & Features* |
-| [`NeuroWave-Windows-x64.exe`](dist/NeuroWave-Windows-x64.exe) | 5,6 MB | Portable Windows-App (keine Installation nötig) |
-| [`NeuroWave-v1.0-debug.apk`](dist/NeuroWave-v1.0-debug.apk) | 19 MB | Android-App (Debug-Signatur) |
+| `NeuroWave-Windows-1.0.0-setup.exe` | 11,2 MB | **Windows-Installer** — installiert in `%LOCALAPPDATA%\Programs\NeuroWave Studio`, legt Startmenü- und Desktop-Verknüpfung an, registriert in *Apps & Features* |
+| `NeuroWave-Windows-1.0.0-portable.exe` | 5,9 MB | Portable Windows-App (keine Installation nötig) |
+| `NeuroWave-Android-1.0.0-debug.apk` | 19 MB | Android-App (Debug-Signatur — vor einem Play-Store-Update deinstallieren) |
+| `NeuroWave-AmbientEngine-V2.exe` | 422 KB | Kommandozeilen-Engine, exportiert die 10 Klangwelten als WAV |
+| `SHA256SUMS.txt` | 584 B | Prüfsummen aller Dateien |
 
-📖 **Handbuch:** [`docs/NeuroWave-Studio-Handbuch.pdf`](docs/NeuroWave-Studio-Handbuch.pdf) — 36 Seiten,
-vollständige Referenz zu allen Bändern, Methoden, Programmen und zur Bedienung.
+📖 **Handbuch:** [`docs/NeuroWave-Studio-Handbuch.pdf`](docs/NeuroWave-Studio-Handbuch.pdf) — 41 Seiten,
+vollständige Referenz zu allen Bändern, Methoden, Programmen und zur Bedienung (auch als
+[EN-Fassung](docs/NeuroWave-Studio-Manual-EN.pdf)).
 
 ---
 
@@ -95,10 +100,12 @@ vollständige Referenz zu allen Bändern, Methoden, Programmen und zur Bedienung
 NeuroWave-Studio/
 ├── README.md                    ← diese Datei
 ├── docs/
-│   ├── NeuroWave-Studio-Handbuch.pdf     36-seitiges Handbuch
+│   ├── NeuroWave-Studio-Handbuch.pdf     41-seitiges Handbuch (DE)
+│   ├── NeuroWave-Studio-Manual-EN.pdf    41-seitiges Handbuch (EN)
 │   ├── NeuroWave-Handbuch.html           HTML-Quelle des Handbuchs
 │   └── screenshots/                      Bilder für dieses README
-├── dist/                        Fertige Artefakte (APK, Installer, EXE)
+├── store/                       Play-Store-Unterlagen (Texte, Grafik, Checkliste)
+├── dist/                        nur noch README — Binaries liegen als Release
 │
 ├── app/                         ── ANDROID (Kotlin) ──
 │   └── src/main/java/com/example/
@@ -115,7 +122,7 @@ NeuroWave-Studio/
         ├── app/src/             eframe/egui-GUI + cpal-DSP
         │   ├── audio.rs         Echtzeit-Synthese
         │   ├── model.rs         Datenmodelle
-        │   ├── programs.rs      Die 26 Programme
+        │   ├── programs.rs      Die 26 klassischen Programme
         │   ├── presets.rs       LunarSight-Bibliothek
         │   ├── theme.rs         Obsidian-Theme + Windows-Fonts
         │   └── app.rs           UI & Wiedergabelogik
@@ -158,7 +165,8 @@ cd windows/NeuroWave
 ./build.sh              # oder: powershell -File build-installer.ps1
 ```
 
-Ergebnis in `dist/`: `NeuroWave.exe` (portable) und `NeuroWaveSetup.exe` (Installer).
+Ergebnis in `windows/NeuroWave/target/release/`: `NeuroWave.exe` (portable) und
+`NeuroWaveSetup.exe` (Installer).
 
 > **Wichtig:** Der Installer bettet die App per `include_bytes!` ein. Die App **muss** daher
 > zuerst in `--release` gebaut werden, sonst schlägt die Kompilierung des Setup-Crates fehl.
@@ -168,8 +176,8 @@ Ergebnis in `dist/`: `NeuroWave.exe` (portable) und `NeuroWaveSetup.exe` (Instal
 cargo build -p neurowave-app --release
 cargo build -p neurowave-setup --release
 # Installer testen (still, ohne Rückstände)
-./dist/NeuroWaveSetup.exe --silent
-./dist/NeuroWave.exe --help 2>/dev/null; # App starten
+./target/release/NeuroWaveSetup.exe --silent
+./target/release/NeuroWave.exe --help 2>/dev/null; # App starten
 "%LOCALAPPDATA%/Programs/NeuroWave Studio/uninstall.exe" --uninstall --silent
 ```
 
@@ -177,7 +185,7 @@ cargo build -p neurowave-setup --release
 
 ## Handbuch
 
-Das 36-seitige Handbuch ([`docs/NeuroWave-Studio-Handbuch.pdf`](docs/NeuroWave-Studio-Handbuch.pdf))
+Das 41-seitige Handbuch ([`docs/NeuroWave-Studio-Handbuch.pdf`](docs/NeuroWave-Studio-Handbuch.pdf))
 ist die vollständige Referenz — inhaltlich aus dem Quellcode erzeugt, nicht generisch:
 
 1. Grundlagen der Gehirnwellen und des Entrainments
@@ -186,7 +194,7 @@ ist die vollständige Referenz — inhaltlich aus dem Quellcode erzeugt, nicht g
 4. Trägerwellen, Oszilloskop-Modi, 10 Ambient-Klangwelten
 5. Installation und App-Tour über alle fünf Bereiche
 6. Solfeggio-Lexikon und Schumann-Resonanzen
-7. **Vollständiger Programmkatalog** — alle 26 Programme mit Phasentabellen
+7. **Vollständiger Programmkatalog** — alle 64 Programme mit Phasentabellen
 8. Anwendungsrezepte, Sicherheit, FAQ, technische Spezifikationen, Glossar
 
 ---

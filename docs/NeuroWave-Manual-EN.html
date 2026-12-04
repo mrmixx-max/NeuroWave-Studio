@@ -1,0 +1,1238 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><title>NeuroWave Studio — User Manual</title><style>
+:root{
+ --base:#060912; --surface:#0C1220; --card:#121A2D; --card2:#18233B;
+ --border:#24324D; --t1:#F1F5FD; --t2:#9EB0CC; --t3:#637696;
+ --teal:#1EE3CF; --violet:#A970FF; --amber:#FFB84D; --green:#3EF08B; --coral:#FF5E99; --indigo:#5E8BFF;
+}
+*{box-sizing:border-box}
+@page{size:A4;margin:0}
+html,body{margin:0;padding:0;background:#20242e;}
+body{font-family:"Segoe UI","Segoe UI Variable",Arial,sans-serif;color:var(--t1);-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+.sheet{width:210mm;height:297mm;overflow:hidden;position:relative;background:var(--base);
+  break-after:page;page-break-after:always;display:flex;flex-direction:column;margin:0 auto 6mm;}
+.sheet:last-child{break-after:auto}
+.phead{display:flex;justify-content:space-between;align-items:center;padding:9mm 14mm 3mm;font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--t3);border-bottom:1px solid var(--border);}
+.phead .brand{color:var(--teal);font-weight:700}
+.pfoot{display:flex;justify-content:space-between;padding:4mm 14mm 8mm;font-size:8pt;color:var(--t3);border-top:1px solid var(--border);margin-top:auto}
+.pbody{padding:8mm 14mm 0;flex:1;min-height:0}
+
+h1,h2,h3,h4,h5{font-weight:700;line-height:1.12;margin:0 0 .5em}
+h2{font-size:24pt;letter-spacing:-.01em;margin-top:.1em;background:linear-gradient(90deg,#fff,#cfe6ff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+h3{font-size:13.5pt;color:#fff;margin-top:1.05em;margin-bottom:.35em;padding-bottom:.18em;border-bottom:2px solid var(--border)}
+h4{font-size:10.8pt;color:#fff}
+h5{font-size:9.4pt;color:var(--teal);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.3em}
+p{font-size:9.7pt;line-height:1.55;color:var(--t2);margin:.35em 0}
+.lead{font-size:11.4pt;line-height:1.5;color:#d7e3f6}
+.kicker{display:inline-block;font-size:8.4pt;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--teal);margin-bottom:.5em}
+.mono{font-family:"Consolas","Cascadia Mono",monospace}
+.small{font-size:8.4pt}.muted{color:var(--t3)}
+.pill{display:inline-block;font-size:7.8pt;padding:.18em .7em;border-radius:20px;border:1px solid var(--border);background:var(--card2);color:var(--t2)}
+.pill.sm{font-size:7.2pt;padding:.1em .6em}
+.pill.amb{border-color:#33507a;color:#9fc0ee}
+.chip{display:inline-block;font-weight:700;font-size:9pt;padding:.2em .8em;border-radius:6px;color:#04070e;background:var(--c,#1EE3CF)}
+
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:5mm;margin:.6em 0}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;margin:.6em 0}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:5mm 5.5mm}
+.card h4{margin-bottom:.35em}
+.card p{font-size:9.1pt;margin:.2em 0}
+.card.mini{padding:4mm}
+ul.tick{list-style:none;padding:0;margin:.3em 0}
+ul.tick li{position:relative;padding-left:1.5em;margin:.3em 0;font-size:9.3pt;color:var(--t2);line-height:1.45}
+ul.tick li:before{content:"▹";position:absolute;left:0;color:var(--teal);font-weight:700}
+ul.tick li b{color:#fff}
+table.kv{width:100%;border-collapse:collapse;font-size:9pt}
+table.kv td{padding:.32em 0;border-bottom:1px dashed var(--border);color:var(--t2);vertical-align:top}
+table.kv td:first-child{color:var(--t3);width:44%;padding-right:.6em}
+table.data{width:100%;border-collapse:collapse;font-size:9.1pt;margin:.6em 0}
+table.data th{text-align:left;background:var(--card2);color:#fff;font-size:8.4pt;text-transform:uppercase;letter-spacing:.05em;padding:.55em .7em;border-bottom:2px solid var(--border)}
+table.data td{padding:.5em .7em;border-bottom:1px solid var(--border);color:var(--t2)}
+table.data tr:nth-child(even) td{background:rgba(255,255,255,.018)}
+
+.callout{border-radius:10px;padding:3.6mm 4.4mm;margin:.7em 0;font-size:9.1pt;line-height:1.5;border-left:4px solid var(--teal);background:rgba(30,227,207,.07);color:#cdeee9}
+.callout strong{color:#fff}
+.callout.tip{border-color:var(--green);background:rgba(62,240,139,.07);color:#c9f2da}
+.callout.warn{border-color:var(--coral);background:rgba(255,94,153,.09);color:#f7cdd9}
+.callout.info{border-color:var(--indigo);background:rgba(94,139,255,.08);color:#cfdcf7}
+
+.feature-strip{display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin:.8em 0}
+.fs{background:linear-gradient(160deg,var(--card),var(--surface));border:1px solid var(--border);border-radius:12px;padding:4.5mm}
+.fs-ico{font-size:16pt;color:var(--teal);display:block;line-height:1}
+.fs b{display:block;font-size:10.2pt;color:#fff;margin:.25em 0}
+.fs p{font-size:8.9pt;margin:0}
+
+.bands td:first-child{width:16%}
+.farbbar{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm;margin:.8em 0}
+.fb{display:flex;align-items:center;gap:.5em;background:var(--card);border:1px solid var(--border);border-radius:9px;padding:2.8mm 3.4mm;border-left:4px solid var(--c)}
+.fb-sw{width:9px;height:9px;border-radius:50%;box-shadow:0 0 8px var(--c)}
+.fb-name{font-weight:700;font-size:9.4pt;color:#fff}
+.fb-r{font-size:7.8pt;color:var(--t3);margin-left:auto;font-family:Consolas,monospace}
+
+.bandcard{background:var(--card);border:1px solid var(--border);border-left:5px solid var(--c);border-radius:11px;padding:4.2mm 5mm;margin:.5em 0}
+.bc-head{display:flex;align-items:baseline;gap:.6em}
+.bc-head h4{font-size:12pt;margin:0}
+.bc-dot{width:11px;height:11px;border-radius:50%;box-shadow:0 0 10px var(--c);flex:0 0 auto}
+.bc-range{margin-left:auto;font-size:8.4pt;color:var(--t3)}
+.bc-effect{color:#e7f0ff;font-weight:600;font-size:9.4pt;margin:.3em 0 .2em}
+.bc-detail{font-size:9pt;margin:0}
+
+.mode-wrap{display:flex;flex-direction:column;gap:3.4mm}
+.modecard{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:4mm 5mm}
+.mc-head{display:flex;align-items:center;gap:.7em}
+.mc-head h4{margin:0;font-size:11pt}
+.hp,.nohp{margin-left:auto;font-size:7.4pt;padding:.18em .7em;border-radius:20px;text-transform:uppercase;letter-spacing:.06em}
+.hp{background:rgba(255,184,77,.16);color:var(--amber);border:1px solid rgba(255,184,77,.4)}
+.nohp{background:rgba(62,240,139,.14);color:var(--green);border:1px solid rgba(62,240,139,.35)}
+.mc-short{color:#dbe6f7;font-size:9.3pt;margin:.35em 0 .2em}
+.mc-long{font-size:8.8pt;margin:0}
+
+.wavegrid{display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin:.5em 0}
+.wcard{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:4mm;border-top:3px solid var(--c)}
+.wname{font-weight:700;color:#fff;font-size:10pt}
+.wsub{font-size:8pt;color:var(--t3);margin-bottom:.3em}
+.wcard p{font-size:8.6pt;margin:.3em 0 0}
+.wave{width:100%;height:38px;display:block;background:radial-gradient(ellipse at center,rgba(30,227,207,.07),transparent 70%);border-radius:6px}
+
+.ambgrid{display:grid;grid-template-columns:1fr 1fr;gap:3.4mm;margin:.5em 0}
+.amb{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:3.6mm 4mm;border-left:4px solid var(--c)}
+.amb-i{color:var(--c);font-size:11pt}
+.amb b{display:block;color:#fff;font-size:9.6pt;margin:.1em 0}
+.amb p{font-size:8.5pt;margin:0}
+
+.steps{margin:.5em 0}
+.step{display:flex;gap:4mm;padding:3mm 0;border-bottom:1px solid var(--border)}
+.step .sn{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:var(--teal);color:#04070e;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:10pt}
+.step b{display:block;color:#fff;font-size:9.8pt}
+.step p{font-size:8.9pt;margin:.15em 0}
+.steps.compact .step{padding:2mm 0}
+
+.navdemo{display:grid;grid-template-columns:repeat(5,1fr);gap:3mm;margin:.7em 0}
+.navitem{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:3.4mm 2mm;text-align:center;border-top:3px solid var(--c)}
+.navitem span{font-size:15pt;color:var(--c);display:block}
+.navitem b{display:block;font-size:9pt;color:#fff;margin-top:.2em}
+.navitem i{font-size:7.2pt;color:var(--t3);font-style:normal}
+
+.libgrid{display:grid;grid-template-columns:1fr 1fr;gap:3.4mm}
+.lg{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:3.4mm 4mm}
+.lg h5{margin-bottom:.3em}
+.lg ul{margin:0;padding-left:1.1em}
+.lg li{font-size:8.5pt;color:var(--t2);margin:.12em 0}
+
+.solrow{display:flex;gap:4mm;padding:2.6mm 0;border-bottom:1px solid var(--border);align-items:flex-start}
+.solfreq{flex:0 0 70px;font-weight:700;color:var(--coral);font-size:10pt}
+.solbody b{color:#fff;font-size:9.4pt}
+.solbody p{margin:.1em 0;font-size:8.7pt}
+
+.schugrid{display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin:.5em 0}
+.schu{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:4mm;border-top:3px solid var(--indigo)}
+.schufreq{display:block;color:var(--indigo);font-weight:700;font-size:11pt}
+.schu b{color:#fff;font-size:9.4pt}
+.schu p{font-size:8.6pt;margin:.2em 0 0}
+
+.prog{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:2.7mm 3.6mm;margin:.28em 0;border-left:5px solid var(--c)}
+.prog-top{display:flex;justify-content:space-between;align-items:baseline;gap:.6em}
+.prog-top b{color:#fff;font-size:9.9pt}
+.prog-dur{font-size:7.8pt;color:var(--t3);font-family:Consolas,monospace;flex:0 0 auto}
+.prog-desc{font-size:8.3pt;margin:.16em 0}
+.prog-meta{display:flex;gap:.4em;margin:.22em 0 .26em}
+table.stages{width:100%;border-collapse:collapse;font-size:8pt}
+table.stages th{text-align:left;color:var(--t3);font-weight:600;font-size:7pt;text-transform:uppercase;letter-spacing:.04em;padding:.16em .5em;border-bottom:1px solid var(--border)}
+table.stages td{padding:.15em .5em;border-bottom:1px solid rgba(36,50,77,.5);color:var(--t2)}
+.catsum{display:flex;flex-wrap:wrap;gap:2.4mm;margin:.2em 0 .35em}
+.cs{font-size:8pt;padding:.3em .8em;border-radius:20px;border:1px solid var(--c);color:var(--c);background:rgba(255,255,255,.02)}
+
+table.recipes td{font-size:8.6pt}
+.timeline{margin:.5em 0}
+.tl{display:flex;gap:4mm;padding:2.4mm 0;border-bottom:1px solid var(--border);align-items:baseline}
+.tlt{flex:0 0 46px;font-family:Consolas,monospace;font-weight:700;color:var(--teal);font-size:9.4pt}
+.tl b{color:#fff;font-size:9.4pt;flex:0 0 190px}
+.tl p{margin:0;font-size:8.8pt}
+
+.faq{margin:.3em 0}
+.qa{border-bottom:1px solid var(--border);padding:2.6mm 0}
+.qa .q{color:#fff;font-weight:700;font-size:9.6pt;margin:0 0 .15em}
+.qa .q:before{content:"? ";color:var(--teal)}
+.qa .a{margin:0;font-size:8.9pt}
+
+.glossar{display:grid;grid-template-columns:1fr 1fr;gap:3mm}
+.gl{background:var(--card);border:1px solid var(--border);border-radius:9px;padding:3mm 3.6mm}
+.gl b{color:var(--teal);font-size:9.2pt}
+.gl p{margin:.15em 0 0;font-size:8.5pt}
+
+.final-box{background:linear-gradient(150deg,rgba(30,227,207,.12),rgba(169,112,255,.12));border:1px solid var(--border);border-radius:16px;padding:8mm;text-align:center;margin:.5em 0 1em}
+.fb-icon{font-size:30pt;color:var(--teal)}
+.final-box h3{border:none;margin:.2em 0;color:#fff}
+.final-box p{max-width:150mm;margin:0 auto}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:3.4mm;margin:.6em 0}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:4mm;text-align:center}
+.stat b{display:block;font-size:20pt;color:var(--teal);line-height:1}
+.stat span{font-size:8.2pt;color:var(--t3)}
+.endline{text-align:center;color:var(--t3);font-size:8.4pt;margin-top:1.2em;letter-spacing:.05em}
+
+/* COVER */
+.cover{background:radial-gradient(circle at 30% 15%,#0e2036,#060912 62%)}
+.cover-glow{position:absolute;inset:0;background:radial-gradient(circle at 80% 90%,rgba(169,112,255,.22),transparent 45%),radial-gradient(circle at 15% 80%,rgba(30,227,207,.16),transparent 45%)}
+.cover-inner{position:relative;padding:20mm 18mm;display:flex;flex-direction:column;height:100%}
+.cover-top{display:flex;flex-direction:column;gap:3mm;align-items:flex-start}
+.dotline{color:var(--teal);letter-spacing:.5em;font-size:11pt}
+.cover-kicker{font-size:10.5pt;letter-spacing:.28em;text-transform:uppercase;color:var(--t2)}
+.cover-title{font-size:62pt;line-height:.92;font-weight:800;letter-spacing:-.02em;margin:14mm 0 0;background:linear-gradient(120deg,#fff 20%,#1EE3CF 60%,#A970FF);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.cover-sub{font-size:13pt;line-height:1.5;color:#c9d8ee;max-width:150mm;margin:8mm 0 0}
+.cover-badges{display:flex;flex-wrap:wrap;gap:3mm;margin-top:8mm}
+.cbadge{font-size:9pt;padding:.5em 1.1em;border-radius:30px;border:1px solid var(--border);color:#dbe6f7;background:rgba(255,255,255,.03)}
+.cover-wave{margin:10mm 0 0}
+.cover-wave .wave{height:70px}
+.cover-foot{margin-top:auto}
+.cover-meta{display:grid;grid-template-columns:1fr 1fr;gap:3mm 8mm;padding-top:8mm;border-top:1px solid var(--border)}
+.cover-meta>div{display:flex;flex-direction:column;gap:.15em}
+.mkey{font-size:7.8pt;letter-spacing:.14em;text-transform:uppercase;color:var(--t3)}
+.mval{font-size:9.4pt;color:#e7f0ff}
+.cover-seal{position:absolute;right:18mm;bottom:20mm;width:34mm;height:34mm;border:2px solid var(--teal);border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;font-size:8.5pt;font-weight:700;color:var(--teal);letter-spacing:.1em;line-height:1.35;box-shadow:0 0 24px rgba(30,227,207,.25)}
+
+/* TOC */
+.toc{margin-top:.4em;columns:2;column-gap:11mm}
+.toc-row{display:flex;align-items:baseline;gap:.5em;padding:.34em 0;border-bottom:1px dotted var(--border);break-inside:avoid}
+.toc-n{flex:0 0 22px;color:var(--teal);font-weight:700;font-family:Consolas,monospace;font-size:8.6pt}
+.toc-t{color:#dbe6f7;font-size:8.9pt;flex:1}
+.toc-p{color:var(--t3);font-family:Consolas,monospace;font-size:8.4pt}
+</style></head><body><section class="sheet cover">
+  <div class="cover-glow"></div>
+  <div class="cover-inner">
+    <div class="cover-top"><span class="dotline">◆ ◆ ◆</span><span class="cover-kicker">Precision audio laboratory for the mind</span></div>
+    <h1 class="cover-title">NEUROWAVE<br>STUDIO</h1>
+    <p class="cover-sub">Binaural &amp; isochronic brainwave engine with real-time oscilloscope, ambient sound worlds, LunarSight frequency library and meditation timer.</p>
+    <div class="cover-badges">
+      <span class="cbadge">64 Programmes</span>
+      <span class="cbadge">35 Frequencies</span>
+      <span class="cbadge">17 Ambient Layers</span>
+      <span class="cbadge">Real-Time DSP</span>
+    </div>
+    <div class="cover-wave"><svg viewBox="0 0 800 140" preserveAspectRatio="none" class="wave"><polyline points="0.0,50.0 2.0,44.1 4.0,38.2 6.0,32.4 8.0,26.8 10.0,21.4 12.0,16.2 14.0,11.4 16.0,6.9 18.0,2.7 20.0,-1.0 22.0,-4.2 24.0,-7.0 26.0,-9.3 28.0,-11.0 30.0,-12.2 32.0,-12.9 34.0,-13.0 36.0,-12.5 38.0,-11.5 40.0,-9.9 42.0,-7.8 44.0,-5.2 46.0,-2.1 48.0,1.5 50.0,5.5 52.0,9.8 54.0,14.6 56.0,19.6 58.0,25.0 60.0,30.5 62.0,36.3 64.0,42.1 66.0,48.0 68.0,54.0 70.0,59.9 72.0,65.7 74.0,71.3 76.0,76.8 78.0,82.1 80.0,87.0 82.0,91.7 84.0,95.9 86.0,99.8 88.0,103.2 90.0,106.1 92.0,108.6 94.0,110.5 96.0,111.9 98.0,112.7 100.0,113.0 102.0,112.7 104.0,111.9 106.0,110.5 108.0,108.6 110.0,106.1 112.0,103.2 114.0,99.8 116.0,95.9 118.0,91.7 120.0,87.0 122.0,82.1 124.0,76.8 126.0,71.3 128.0,65.7 130.0,59.9 132.0,54.0 134.0,48.0 136.0,42.1 138.0,36.3 140.0,30.5 142.0,25.0 144.0,19.6 146.0,14.6 148.0,9.8 150.0,5.5 152.0,1.5 154.0,-2.1 156.0,-5.2 158.0,-7.8 160.0,-9.9 162.0,-11.5 164.0,-12.5 166.0,-13.0 168.0,-12.9 170.0,-12.2 172.0,-11.0 174.0,-9.3 176.0,-7.0 178.0,-4.2 180.0,-1.0 182.0,2.7 184.0,6.9 186.0,11.4 188.0,16.2 190.0,21.4 192.0,26.8 194.0,32.4 196.0,38.2 198.0,44.1 200.0,50.0 202.0,55.9 204.0,61.8 206.0,67.6 208.0,73.2 210.0,78.6 212.0,83.8 214.0,88.6 216.0,93.1 218.0,97.3 220.0,101.0 222.0,104.2 224.0,107.0 226.0,109.3 228.0,111.0 230.0,112.2 232.0,112.9 234.0,113.0 236.0,112.5 238.0,111.5 240.0,109.9 242.0,107.8 244.0,105.2 246.0,102.1 248.0,98.5 250.0,94.5 252.0,90.2 254.0,85.4 256.0,80.4 258.0,75.0 260.0,69.5 262.0,63.7 264.0,57.9 266.0,52.0 268.0,46.0 270.0,40.1 272.0,34.3 274.0,28.7 276.0,23.2 278.0,17.9 280.0,13.0 282.0,8.3 284.0,4.1 286.0,0.2 288.0,-3.2 290.0,-6.1 292.0,-8.6 294.0,-10.5 296.0,-11.9 298.0,-12.7 300.0,-13.0 302.0,-12.7 304.0,-11.9 306.0,-10.5 308.0,-8.6 310.0,-6.1 312.0,-3.2 314.0,0.2 316.0,4.1 318.0,8.3 320.0,13.0 322.0,17.9 324.0,23.2 326.0,28.7 328.0,34.3 330.0,40.1 332.0,46.0 334.0,52.0 336.0,57.9 338.0,63.7 340.0,69.5 342.0,75.0 344.0,80.4 346.0,85.4 348.0,90.2 350.0,94.5 352.0,98.5 354.0,102.1 356.0,105.2 358.0,107.8 360.0,109.9 362.0,111.5 364.0,112.5 366.0,113.0 368.0,112.9 370.0,112.2 372.0,111.0 374.0,109.3 376.0,107.0 378.0,104.2 380.0,101.0 382.0,97.3 384.0,93.1 386.0,88.6 388.0,83.8 390.0,78.6 392.0,73.2 394.0,67.6 396.0,61.8 398.0,55.9 400.0,50.0 402.0,44.1 404.0,38.2 406.0,32.4 408.0,26.8 410.0,21.4 412.0,16.2 414.0,11.4 416.0,6.9 418.0,2.7 420.0,-1.0 422.0,-4.2 424.0,-7.0 426.0,-9.3 428.0,-11.0 430.0,-12.2 432.0,-12.9 434.0,-13.0 436.0,-12.5 438.0,-11.5 440.0,-9.9 442.0,-7.8 444.0,-5.2 446.0,-2.1 448.0,1.5 450.0,5.5 452.0,9.8 454.0,14.6 456.0,19.6 458.0,25.0 460.0,30.5 462.0,36.3 464.0,42.1 466.0,48.0 468.0,54.0 470.0,59.9 472.0,65.7 474.0,71.3 476.0,76.8 478.0,82.1 480.0,87.0 482.0,91.7 484.0,95.9 486.0,99.8 488.0,103.2 490.0,106.1 492.0,108.6 494.0,110.5 496.0,111.9 498.0,112.7 500.0,113.0 502.0,112.7 504.0,111.9 506.0,110.5 508.0,108.6 510.0,106.1 512.0,103.2 514.0,99.8 516.0,95.9 518.0,91.7 520.0,87.0 522.0,82.1 524.0,76.8 526.0,71.3 528.0,65.7 530.0,59.9 532.0,54.0 534.0,48.0 536.0,42.1 538.0,36.3 540.0,30.5 542.0,25.0 544.0,19.6 546.0,14.6 548.0,9.8 550.0,5.5 552.0,1.5 554.0,-2.1 556.0,-5.2 558.0,-7.8 560.0,-9.9 562.0,-11.5 564.0,-12.5 566.0,-13.0 568.0,-12.9 570.0,-12.2 572.0,-11.0 574.0,-9.3 576.0,-7.0 578.0,-4.2 580.0,-1.0 582.0,2.7 584.0,6.9 586.0,11.4 588.0,16.2 590.0,21.4 592.0,26.8 594.0,32.4 596.0,38.2 598.0,44.1 600.0,50.0 602.0,55.9 604.0,61.8 606.0,67.6 608.0,73.2 610.0,78.6 612.0,83.8 614.0,88.6 616.0,93.1 618.0,97.3 620.0,101.0 622.0,104.2 624.0,107.0 626.0,109.3 628.0,111.0 630.0,112.2 632.0,112.9 634.0,113.0 636.0,112.5 638.0,111.5 640.0,109.9 642.0,107.8 644.0,105.2 646.0,102.1 648.0,98.5 650.0,94.5 652.0,90.2 654.0,85.4 656.0,80.4 658.0,75.0 660.0,69.5 662.0,63.7 664.0,57.9 666.0,52.0 668.0,46.0 670.0,40.1 672.0,34.3 674.0,28.7 676.0,23.2 678.0,17.9 680.0,13.0 682.0,8.3 684.0,4.1 686.0,0.2 688.0,-3.2 690.0,-6.1 692.0,-8.6 694.0,-10.5 696.0,-11.9 698.0,-12.7 700.0,-13.0 702.0,-12.7 704.0,-11.9 706.0,-10.5 708.0,-8.6 710.0,-6.1 712.0,-3.2 714.0,0.2 716.0,4.1 718.0,8.3 720.0,13.0 722.0,17.9 724.0,23.2 726.0,28.7 728.0,34.3 730.0,40.1 732.0,46.0 734.0,52.0 736.0,57.9 738.0,63.7 740.0,69.5 742.0,75.0 744.0,80.4 746.0,85.4 748.0,90.2 750.0,94.5 752.0,98.5 754.0,102.1 756.0,105.2 758.0,107.8 760.0,109.9 762.0,111.5 764.0,112.5 766.0,113.0 768.0,112.9 770.0,112.2 772.0,111.0 774.0,109.3 776.0,107.0 778.0,104.2 780.0,101.0 782.0,97.3 784.0,93.1 786.0,88.6 788.0,83.8 790.0,78.6 792.0,73.2 794.0,67.6 796.0,61.8 798.0,55.9 800.0,50.0" fill="none" stroke="#1EE3CF" stroke-width="2.4"/></svg></div>
+    <div class="cover-foot">
+      <div class="cover-meta">
+        <div><span class="mkey">Document</span><span class="mval">User Manual &amp; Reference</span></div>
+        <div><span class="mkey">App Version</span><span class="mval">1.0 (VersionCode 1)</span></div>
+        <div><span class="mkey">Package</span><span class="mval">com.aistudio.neurowave.kzrtxm</span></div>
+        <div><span class="mkey">Platform</span><span class="mval">Android 7.0+ (API 24–36)</span></div>
+      </div>
+      <div class="cover-seal">ANDROID<br>BUILD<br>2026</div>
+    </div>
+  </div>
+</section><section class="sheet doc">
+  <div class="phead"><span class="brand">◆ NEUROWAVE STUDIO</span><span class="ph-sec">Document &amp; Legal</span></div>
+  <div class="pbody">
+<h2>About This Handbook</h2>
+<p class="lead">This manual walks you through every function of NeuroWave Studio — from installation and the five main areas to the 64 built-in programmes and the complete frequency reference.</p>
+<div class="grid-2">
+  <div class="card"><h4>What to Expect</h4>
+  <ul class="tick">
+    <li>Fundamentals of brainwave entrainment</li>
+    <li>Complete reference for all 6 frequency bands</li>
+    <li>Installation guide for the APK</li>
+    <li>Step-by-step tour of all five areas</li>
+    <li>Catalogue of all 64 programs with phases &amp; frequencies — 26 classic plus 38 Expansion Packs</li>
+    <li>Usage recipes, FAQ and safety notes</li>
+  </ul></div>
+  <div class="card"><h4>Document Information</h4>
+  <table class="kv">
+    <tr><td>Title</td><td>NeuroWave Studio — User Manual</td></tr>
+    <tr><td>Version</td><td>1.0</td></tr>
+    <tr><td>App Build</td><td>Debug APK, VersionCode 1</td></tr>
+    <tr><td>Language</td><td>English</td></tr>
+    <tr><td>Length</td><td>36 pages</td></tr>
+    <tr><td>Stack</td><td>Kotlin · Jetpack Compose · Material 3</td></tr>
+  </table></div>
+</div>
+<div class="callout info"><strong>Note on technology:</strong> NeuroWave Studio is a pure audio tool. No health data is collected, no account is required and no content is uploaded to any server. All programs and settings stay locally on the device.</div>
+<h3>Legal Notice</h3>
+<p>This document describes NeuroWave Studio version 1.0. Brainwave entrainment is a tool for relaxation and concentration support and <strong>does not replace medical diagnosis or treatment</strong>. With epilepsy, pacemakers, during pregnancy or with psychiatric conditions, seek medical advice first (see Chapter 28).</p>
+<p class="muted small">All frequencies in hertz (Hz). Band ranges follow the common neuroscience convention; effect descriptions are experiential reports from entrainment practice.</p>
+</div>
+  <div class="pfoot"><span>User Manual &amp; Reference</span><span>Version 1.0</span><span class="pg">2</span></div>
+</section><section class="sheet doc">
+  <div class="phead"><span class="brand">◆ NEUROWAVE STUDIO</span><span class="ph-sec">Contents</span></div>
+  <div class="pbody"><h2>Contents</h2><div class="toc"><div class="toc-row"><span class="toc-n">1</span><span class="toc-t">Introduction: Welcome to NeuroWave Studio</span><span class="toc-d"></span><span class="toc-p">4</span></div><div class="toc-row"><span class="toc-n">2</span><span class="toc-t">The Science of Brainwaves</span><span class="toc-d"></span><span class="toc-p">5</span></div><div class="toc-row"><span class="toc-n">3</span><span class="toc-t">The Six Frequency Bands at a Glance</span><span class="toc-d"></span><span class="toc-p">6</span></div><div class="toc-row"><span class="toc-n">4</span><span class="toc-t">Band Reference A — Epsilon, Delta &amp; Theta</span><span class="toc-d"></span><span class="toc-p">7</span></div><div class="toc-row"><span class="toc-n">5</span><span class="toc-t">Band Reference B — Alpha, Beta &amp; Gamma</span><span class="toc-d"></span><span class="toc-p">8</span></div><div class="toc-row"><span class="toc-n">6</span><span class="toc-t">The Five Entrainment Methods</span><span class="toc-d"></span><span class="toc-p">9</span></div><div class="toc-row"><span class="toc-n">7</span><span class="toc-t">Carrier Waves &amp; Tonal Character</span><span class="toc-d"></span><span class="toc-p">10</span></div><div class="toc-row"><span class="toc-n">8</span><span class="toc-t">Oscilloscope &amp; Visualisation</span><span class="toc-d"></span><span class="toc-p">11</span></div><div class="toc-row"><span class="toc-n">9</span><span class="toc-t">Ambient Sound Worlds — Nature Sounds</span><span class="toc-d"></span><span class="toc-p">12</span></div><div class="toc-row"><span class="toc-n">10</span><span class="toc-t">Ambient Sound Worlds — Generated Music &amp; Drones</span><span class="toc-d"></span><span class="toc-p">13</span></div><div class="toc-row"><span class="toc-n">11</span><span class="toc-t">Installing the APK</span><span class="toc-d"></span><span class="toc-p">14</span></div><div class="toc-row"><span class="toc-n">12</span><span class="toc-t">First Steps &amp; App Navigation</span><span class="toc-d"></span><span class="toc-p">15</span></div><div class="toc-row"><span class="toc-n">13</span><span class="toc-t">The Studio Area</span><span class="toc-d"></span><span class="toc-p">16</span></div><div class="toc-row"><span class="toc-n">14</span><span class="toc-t">The Mixer &amp; Ambient Area</span><span class="toc-d"></span><span class="toc-p">17</span></div><div class="toc-row"><span class="toc-n">15</span><span class="toc-t">The Presets Area — LunarSight Library</span><span class="toc-d"></span><span class="toc-p">18</span></div><div class="toc-row"><span class="toc-n">16</span><span class="toc-t">Solfeggio Frequency Lexicon</span><span class="toc-d"></span><span class="toc-p">19</span></div><div class="toc-row"><span class="toc-n">17</span><span class="toc-t">Schumann Resonances</span><span class="toc-d"></span><span class="toc-p">20</span></div><div class="toc-row"><span class="toc-n">18</span><span class="toc-t">The Program Editor</span><span class="toc-d"></span><span class="toc-p">21</span></div><div class="toc-row"><span class="toc-n">19</span><span class="toc-t">The Timer &amp; Session Control</span><span class="toc-d"></span><span class="toc-p">22</span></div><div class="toc-row"><span class="toc-n">20</span><span class="toc-t">Program Catalogue — Executive Focus</span><span class="toc-d"></span><span class="toc-p">23</span></div><div class="toc-row"><span class="toc-n">21</span><span class="toc-t">Program Catalogue — Cognition &amp; Learning</span><span class="toc-d"></span><span class="toc-p">24</span></div><div class="toc-row"><span class="toc-n">22</span><span class="toc-t">Program Catalogue — Energy &amp; Drive</span><span class="toc-d"></span><span class="toc-p">25</span></div><div class="toc-row"><span class="toc-n">23</span><span class="toc-t">Program Catalogue — Meditation</span><span class="toc-d"></span><span class="toc-p">26</span></div><div class="toc-row"><span class="toc-n">24</span><span class="toc-t">Program Catalogue — Sleep &amp; Regeneration</span><span class="toc-d"></span><span class="toc-p">27</span></div><div class="toc-row"><span class="toc-n">25</span><span class="toc-t">Program Catalogue — Mood &amp; Balance</span><span class="toc-d"></span><span class="toc-p">28</span></div><div class="toc-row"><span class="toc-n">26</span><span class="toc-t">Everyday Usage Recipes</span><span class="toc-d"></span><span class="toc-p">29</span></div><div class="toc-row"><span class="toc-n">27</span><span class="toc-t">Tips, Tricks &amp; Pro Workflows</span><span class="toc-d"></span><span class="toc-p">30</span></div><div class="toc-row"><span class="toc-n">28</span><span class="toc-t">Safety, Health &amp; Best Practices</span><span class="toc-d"></span><span class="toc-p">31</span></div><div class="toc-row"><span class="toc-n">29</span><span class="toc-t">Troubleshooting &amp; FAQ</span><span class="toc-d"></span><span class="toc-p">32</span></div><div class="toc-row"><span class="toc-n">30</span><span class="toc-t">Technical Specifications</span><span class="toc-d"></span><span class="toc-p">33</span></div><div class="toc-row"><span class="toc-n">31</span><span class="toc-t">Glossary</span><span class="toc-d"></span><span class="toc-p">34</span></div><div class="toc-row"><span class="toc-n">32</span><span class="toc-t">Gestures, Operation &amp; Accessibility</span><span class="toc-d"></span><span class="toc-p">35</span></div><div class="toc-row"><span class="toc-n">33</span><span class="toc-t">Expansion Packs — 38 Curated Presets</span><span class="toc-d"></span><span class="toc-p">36</span></div><div class="toc-row"><span class="toc-n">34</span><span class="toc-t">Support, Updates &amp; Closing</span><span class="toc-d"></span><span class="toc-p">41</span></div></div></div>
+  <div class="pfoot"><span>User Manual &amp; Reference</span><span>Version 1.0</span><span class="pg">3</span></div>
+</section><section class="sheet doc">
+  <div class="phead"><span class="brand">◆ NEUROWAVE STUDIO</span><span class="ph-sec">Introduction</span></div>
+  <div class="pbody">
+<span class="kicker">Chapter 1</span>
+<h2>Introduction: Welcome to NeuroWave Studio</h2>
+<p class="lead">NeuroWave Studio is a precision generator for binaural, isochronic and monaural brainwaves — combined with a real-time oscilloscope, seventeen ambient sound worlds, a curated frequency library and a full multi-stage program studio.</p>
+<h3>The Idea Behind It</h3>
+<p>Our brain works with electrical rhythms. Depending on the state — focused, relaxed, dreaming or deeply asleep — different frequency bands dominate. NeuroWave Studio generates acoustic stimuli at exactly these frequencies and invites the brain, through the mechanism of <em>frequency following</em> (entrainment), to follow into the desired state.</p>
+<div class="feature-strip">
+  <div class="fs"><span class="fs-ico">◎</span><b>Precise DSP Engine</b><p>Sample-accurate sine tones with selectable carrier, duty cycle and smooth crossfade logic — computed in real time.</p></div>
+  <div class="fs"><span class="fs-ico">∿</span><b>Real-Time Oscilloscope</b><p>Four visualisation modes show the left, right and summed channel plus a 28-band spectrum with aura.</p></div>
+  <div class="fs"><span class="fs-ico">❋</span><b>Ambient Universe</b><p>Six nature sounds, four composed music surfaces and six drone worlds, freely mixed through an equal-power crossfader.</p></div>
+  <div class="fs"><span class="fs-ico">☰</span><b>38 Expansion Packs</b><p>Curated multi-phase presets for business, leadership and sovereignty — presented as cards with a phase timeline and the real frequency curve.</p></div>
+</div>
+<h3>Who Is NeuroWave Studio For?</h3>
+<div class="grid-2">
+<div class="card"><h4>Focus &amp; Productivity</h4><p>Deep work, coding, study, exam preparation, creative sessions — with SMR, beta and gamma programs.</p></div>
+<div class="card"><h4>Relaxation &amp; Sleep</h4><p>Stress relief, sleep onset support, sleep maintenance and regeneration through alpha, theta and delta worlds.</p></div>
+<div class="card"><h4>Meditation &amp; Consciousness</h4><p>Zen meditation, mindfulness, Schumann grounding and dream induction with precise frequency guidance.</p></div>
+<div class="card"><h4>Exploration &amp; Experiment</h4><p>Design your own programs in the editor, compare carrier waves and watch frequency sweeps in the oscilloscope.</p></div>
+</div>
+</div>
+  <div class="pfoot"><span>User Manual &amp; Reference</span><span>Version 1.0</span><span class="pg">4</span></div>
+</section><section class="sheet doc">
+  <div class="phead"><span class="brand">◆ NEUROWAVE STUDIO</span><span class="ph-sec">Science</span></div>
+  <div class="pbody">
+<span class="kicker">Chapter 2</span>
+<h2>The Science of Brainwaves</h2>
+<p class="lead">What we measure in an EEG as "brainwaves" are the summed voltage fluctuations of many millions of neurons. Their frequency mirrors the state of the brain — and can be influenced by rhythmic acoustic stimuli.</p>
+<h3>The Brainwave Entrainment Effect</h3>
+<p>When the brain is offered a periodic stimulus — for example an evenly pulsing tone — its electrical activity tends to synchronise with that rhythm. This effect, known as the <strong>frequency following response</strong>, is the core of every brainwave stimulation: you play a target frequency and brain activity follows it.</p>
+<div class="callout tip"><strong>Key rule:</strong> the <em>beat frequency</em> determines the state (e.g. 7.83 Hz → theta / grounding), the <em>carrier</em> determines the tonal character (e.g. 136.1 Hz → warm om). Beat and carrier are set independently.</div>
+<h3>Three Routes to the Stimulus</h3>
+<div class="grid-3">
+  <div class="card mini"><h4>Binaural</h4><p>Two tones split across L &amp; R, difference = beat. Headphones required.</p></div>
+  <div class="card mini"><h4>Isochronic</h4><p>One tone pulses at exactly the target frequency. Strongest effect, works without headphones.</p></div>
+  <div class="card mini"><h4>Monaural</h4><p>Both tones physically mixed — the beat is directly audible, speaker friendly.</p></div>
+</div>
+<h3>Why Frequency Choice Matters</h3>
+<p>Each frequency band corresponds to a different state of consciousness. A program chosen too high feels stimulating where calm was wanted — and vice versa. The table below gives a first overview; Chapters 4 and 5 go into detail.</p>
+<table class="data">
+<thead><tr><th>State</th><th>Band</th><th>Frequency</th><th>Typical Use</th></tr></thead>
+<tbody>
+<tr><td>Deep sleep</td><td><span class="chip" style="--c:#5E8BFF">Delta</span></td><td>0.5 – 4 Hz</td><td>Sleep, regeneration</td></tr>
+<tr><td>Meditation</td><td><span class="chip" style="--c:#1EE3CF">Theta</span></td><td>4 – 8 Hz</td><td>Intuition, creativity</td></tr>
+<tr><td>Relaxation</td><td><span class="chip" style="--c:#3EF08B">Alpha</span></td><td>8 – 13 Hz</td><td>Flow, stress relief</td></tr>
+<tr><td>Focus</td><td><span class="chip" style="--c:#FFB84D">Beta</span></td><td>13 – 30 Hz</td><td>Work, analysis</td></tr>
+<tr><td>Peak performance</td><td><span class="chip" style="--c:#FF5E99">Gamma</span></td><td>30 – 100 Hz</td><td>Cognition, clarity</td></tr>
+</tbody></table>
+<p class="muted small">Note: effects are individual and cumulative. Regular, shorter sessions are usually more effective than rare, very long ones.</p>
+</div>
+  <div class="pfoot"><span>User Manual &amp; Reference</span><span>Version 1.0</span><span class="pg">5</span></div>
+</section><section class="sheet doc">
+  <div class="phead"><span class="brand">◆ NEUROWAVE STUDIO</span><span class="ph-sec">Frequency Bands</span></div>
+  <div class="pbody">
+<span class="kicker">Chapter 3</span>
+<h2>The Six Frequency Bands at a Glance</h2>
+<p class="lead">NeuroWave Studio works with six neurological frequency bands. Each band is colour-coded in the interface — the accent colour of the whole app follows the currently selected beat frequency.</p>
+<table class="data bands">
+<thead><tr><th>Band</th><th>Frequency Range</th><th>Effect at a Glance</th></tr></thead>
+<tbody><tr>
+<td><span class="chip" style="--c:#A970FF">Epsilon</span></td>
+<td class="mono">0.1 – 0.5 Hz</td>
+<td>Deep stillness, ecstatic meditation &amp; expanded awareness</td></tr><tr>
+<td><span class="chip" style="--c:#5E8BFF">Delta</span></td>
+<td class="mono">0.5 – 4.0 Hz</td>
+<td>Deep sleep, physical regeneration &amp; profound relaxation</td></tr><tr>
+<td><span class="chip" style="--c:#1EE3CF">Theta</span></td>
+<td class="mono">4.0 – 8.0 Hz</td>
+<td>Deep meditation, intuition, creativity &amp; dream states</td></tr><tr>
+<td><span class="chip" style="--c:#3EF08B">Alpha</span></td>
+<td class="mono">8.0 – 13.0 Hz</td>
+<td>Relaxed wakefulness, stress relief, flow &amp; readiness to learn</td></tr><tr>
+<td><span class="chip" style="--c:#FFB84D">Beta</span></td>
+<td class="mono">13.0 – 30.0 Hz</td>
+<td>Analytical focus, alertness, concentration &amp; energy</td></tr><tr>
+<td><span class="chip" style="--c:#FF5E99">Gamma</span></td>
+<td class="mono">30.0 – 100 Hz</td>
+<td>Peak performance, cognitive binding &amp; neural coherence</td></tr></tbody></table>
+<h3>The Colour Code as a Navigation Aid</h3>
+<p>As soon as you change the beat frequency, the accent colour of navigation, oscilloscope trace and mini-player switches to the corresponding band. You can therefore read the current state at a glance — without reading the numbers.</p>
+<div class="farbbar">
+  <div class="fb" style="--c:#A970FF"><span class="fb-sw" style="background:#A970FF"></span><span class="fb-name">Epsilon</span><span class="fb-r">0.1 – 0.5 Hz</span></div><div class="fb" style="--c:#5E8BFF"><span class="fb-sw" style="background:#5E8BFF"></span><span class="fb-name">Delta</span><span class="fb-r">0.5 – 4.0 Hz</span></div><div class="fb" style="--c:#1EE3CF"><span class="fb-sw" style="background:#1EE3CF"></span><span class="fb-name">Theta</span><span class="fb-r">4.0 – 8.0 Hz</span></div><div class="fb" style="--c:#3EF08B"><span class="fb-sw" style="background:#3EF08B"></span><span class="fb-name">Alpha</span><span class="fb-r">8.0 – 13.0 Hz</span></div><div class="fb" style="--c:#FFB84D"><span class="fb-sw" style="background:#FFB84D"></span><span class="fb-name">Beta</span><span class="fb-r">13.0 – 30.0 Hz</span></div><div class="fb" style="--c:#FF5E99"><span class="fb-sw" style="background:#FF5E99"></span><span class="fb-name">Gamma</span><span class="fb-r">30.0 – 100 Hz</span></div>
+</div>
+<div class="callout info"><strong>Practice:</strong> start with the band that matches your goal, and let a ramp (Timer &gt; "Ramp") ease you in if needed. Sudden large frequency jumps feel less pleasant than gliding transitions.</div>
+</div>
+  <div class="pfoot"><span>User Manual &amp; Reference</span><span>Version 1.0</span><span class="pg">6</span></div>
+</section><section class="sheet doc">
+  <div class="phead"><span class="brand">◆ NEUROWAVE STUDIO</span><span class="ph-sec">Band Reference A</span></div>
+  <div class="pbody">
+<span class="kicker">Chapter 4</span>
+<h2>Band Reference A — Epsilon, Delta &amp; Theta</h2>
+<p class="lead">The slow bands beyond ordinary waking consciousness: withdrawal, regeneration and the deep inner spaces.</p>
+<div class="bandcard" style="--c:#A970FF">
+  <div class="bc-head"><span class="bc-dot" style="background:#A970FF"></span><h4>Epsilon</h4><span class="bc-range mono">0.1 – 0.5 Hz</span></div>
+  <p class="bc-effect">Deep stillness, ecstatic meditation &amp; expanded awareness</p>
+  <p class="bc-detail">Reachable in advanced meditation. With 0.1–0.5 Hz, NeuroWave opens access to complete stillness. Recommended duration: 10–30 minutes in a quiet environment.</p>
+</div>
+<div class="bandcard" style="--c:#5E8BFF">
+  <div class="bc-head"><span class="bc-dot" style="background:#5E8BFF"></span><h4>Delta</h4><span class="bc-range mono">0.5 – 4.0 Hz</span></div>
+  <p class="bc-effect">Deep sleep, physical regeneration &amp; profound relaxation</p>
+  <p class="bc-detail">The sleep and repair band. 1.5–2.5 Hz is the core of deep sleep; 3.5 Hz suits physical regeneration while awake. Use the timer fade function for a gentle ending.</p>
+</div>
+<div class="bandcard" style="--c:#1EE3CF">
+  <div class="bc-head"><span class="bc-dot" style="background:#1EE3CF"></span><h4>Theta</h4><span class="bc-range mono">4.0 – 8.0 Hz</span></div>
+  <p class="bc-effect">Deep meditation, intuition, creativity &amp; dream states</p>
+  <p class="bc-detail">The gate between wakefulness and dream. 7.83 Hz (Schumann) grounds, 5–6.5 Hz opens creativity and intuition, 6–7 Hz is used classically for the alpha-theta learning bridge.</p>
+</div>
+<div class="callout warn"><strong>Important:</strong> never listen to delta or epsilon programs in road traffic or while operating machinery. They can be strongly sedating.</div>
+</div>
+  <div class="pfoot"><span>User Manual &amp; Reference</span><span>Version 1.0</span><span class="pg">7</span></div>
+</section><section class="sheet doc">
+  <div class="phead"><span class="brand">◆ NEUROWAVE STUDIO</span><span class="ph-sec">Band Reference B</span></div>
+  <div class="pbody">
+<span class="kicker">Chapter 5</span>
+<h2>Band Reference B — Alpha, Beta &amp; Gamma</h2>
+<p class="lead">The fast bands of waking life: calm with clarity, directed concentration and peak cognitive performance.</p>
+<div class="bandcard" style="--c:#3EF08B">
+  <div class="bc-head"><span class="bc-dot" style="background:#3EF08B"></span><h4>Alpha</h4><span class="bc-range mono">8.0 – 13.0 Hz</span></div>
+  <p class="bc-effect">Relaxed wakefulness, stress relief, flow &amp; readiness to learn</p>
+  <p class="bc-detail">The flow zone. 8–10 Hz for deep relaxation and mindfulness, 10–12 Hz for relaxed readiness to learn. The most rewarding band for beginners — pleasant and felt quickly.</p>
+</div>
+<div class="bandcard" style="--c:#FFB84D">
+  <div class="bc-head"><span class="bc-dot" style="background:#FFB84D"></span><h4>Beta</h4><span class="bc-range mono">13.0 – 30.0 Hz</span></div>
+  <p class="bc-effect">Analytical focus, alertness, concentration &amp; energy</p>
+  <p class="bc-detail">Directed, analytical thinking. 13–16 Hz (SMR / low beta) for calm focus without jitter, 16–22 Hz for alert activity, up to 30 Hz for intensive concentration.</p>
+</div>
+<div class="bandcard" style="--c:#FF5E99">
+  <div class="bc-head"><span class="bc-dot" style="background:#FF5E99"></span><h4>Gamma</h4><span class="bc-range mono">30.0 – 100 Hz</span></div>
+  <p class="bc-effect">Peak performance, cognitive binding &amp; neural coherence</p>
+  <p class="bc-detail">Peak performance and neural binding. The famous 40 Hz gamma is regarded as a marker of peak clarity. Short, intense sessions (20–30 min) are ideal here — do not overstimulate.</p>
+</div>
+<div class="callout tip"><strong>Recommendation:</strong> for everyday work the SMR range (13–16 Hz) is often more pleasant than high beta. It delivers focus without making you restless.</div>
+</div>
+  <div class="pfoot"><span>User Manual &amp; Reference</span><span>Version 1.0</span><span class="pg">8</span></div>
+</section><section class="sheet doc">
+  <div class="phead"><span class="brand">◆ NEUROWAVE STUDIO</span><span class="ph-sec">Entrainment Methods</span></div>
+  <div class="pbody">
+<span class="kicker">Chapter 6</span>
+<h2>The Five Entrainment Methods</h2>
+<p class="lead">NeuroWave Studio masters five stimulation methods. The choice of method influences how strongly the target frequency acts on the brain, and by which route.</p>
+<div class="mode-wrap">
+<div class="modecard req-hp">
+  <div class="mc-head"><h4>Binaural Beats <span class="mcsn">Binaural</span></h4><span class="hp">Headphones</span></div>
+  <p class="mc-short">Two slightly detuned frequencies (L &amp; R) create a soft mental beat inside the brain.</p>
+  <p class="mc-long">Pure sine tones on the left and right channel with a frequency difference equal to the beat frequency. The beat only emerges in the brainstem (superior olivary complex) — stereo headphones are therefore mandatory.</p>
+</div>
+<div class="modecard ">
+  <div class="mc-head"><h4>Isochronic Tones <span class="mcsn">Isochron</span></h4><span class="nohp">no headphones</span></div>
+  <p class="mc-short">Precise rhythmic amplitude pulses at the target frequency — very strong, and effective without headphones.</p>
+  <p class="mc-long">A single tone is switched on and off at exactly the target frequency. The duty cycle controls the pulse width; the sharp transients produce the strongest neural response pattern of all methods.</p>
+</div>
+<div class="modecard ">
+  <div class="mc-head"><h4>Monaural Beats <span class="mcsn">Monaural</span></h4><span class="nohp">no headphones</span></div>
+  <p class="mc-short">Both sine waves are acoustically superimposed on both channels for a clear physical beat.</p>
+  <p class="mc-long">Two tones are mixed in the signal itself, so the beat is physically audible. Works over speakers as well, because no separate channels are required.</p>
+</div>
+<div class="modecard req-hp">
+  <div class="mc-head"><h4>Bilateral 3D Pan <span class="mcsn">Bilateral</span></h4><span class="hp">Headphones</span></div>
+  <p class="mc-short">Gentle spatial left-right movement in the rhythm of the brainwave frequency for deep balance.</p>
+  <p class="mc-long">The carrier wanders rhythmically between the channels. Bilateral stimulation supports hemispheric synchronisation and a sense of spaciousness.</p>
+</div>
+<div class="modecard req-hp">
+  <div class="mc-head"><h4>Combined <span class="mcsn">Hybrid</span></h4><span class="hp">Headphones</span></div>
+  <p class="mc-short">Combines binaural phase offset with gentle isochronic pulses for maximum depth.</p>
+  <p class="mc-long">Superimposes both principles: the calm beat of binaural beats plus the strong transients of isochronic pulses. The most intense entrainment variant.</p>
+</div></div>
+</div>
+  <div class="pfoot"><span>User Manual &amp; Reference</span><span>Version 1.0</span><span class="pg">9</span></div>
+</section><section class="sheet doc">
+  <div class="phead"><span class="brand">◆ NEUROWAVE STUDIO</span><span class="ph-sec">Carrier Waves</span></div>
+  <div class="pbody">
+<span class="kicker">Chapter 7</span>
+<h2>Carrier Waves &amp; Tonal Character</h2>
+<p class="lead">The beat frequency determines the state — the carrier wave determines how pleasant the experience feels. Four curve shapes are available.</p>
+<div class="wavegrid">
+<div class="wcard" style="--c:#1EE3CF"><div class="wname">Pure Sine</div><div class="wsub">Crystal clear, no overtones</div><svg viewBox="0 0 800 140" preserveAspectRatio="none" class="wave"><polyline points="0.0,50.0 2.0,43.4 4.0,36.9 6.0,30.5 8.0,24.2 10.0,18.2 12.0,12.5 14.0,7.1 16.0,2.1 18.0,-2.5 20.0,-6.6 22.0,-10.3 24.0,-13.3 26.0,-15.9 28.0,-17.8 30.0,-19.1 32.0,-19.9 34.0,-20.0 36.0,-19.4 38.0,-18.3 40.0,-16.6 42.0,-14.2 44.0,-11.3 46.0,-7.9 48.0,-3.9 50.0,0.5 52.0,5.4 54.0,10.7 56.0,16.3 58.0,22.2 60.0,28.4 62.0,34.7 64.0,41.2 66.0,47.8 68.0,54.4 70.0,61.0 72.0,67.4 74.0,73.7 76.0,79.8 78.0,85.6 80.0,91.1 82.0,96.3 84.0,101.0 86.0,105.3 88.0,109.1 90.0,112.4 92.0,115.1 94.0,117.2 96.0,118.8 98.0,119.7 100.0,120.0 102.0,119.7 104.0,118.8 106.0,117.2 108.0,115.1 110.0,112.4 112.0,109.1 114.0,105.3 116.0,101.0 118.0,96.3 120.0,91.1 122.0,85.6 124.0,79.8 126.0,73.7 128.0,67.4 130.0,61.0 132.0,54.4 134.0,47.8 136.0,41.2 138.0,34.7 140.0,28.4 142.0,22.2 144.0,16.3 146.0,10.7 148.0,5.4 150.0,0.5 152.0,-3.9 154.0,-7.9 156.0,-11.3 158.0,-14.2 160.0,-16.6 162.0,-18.3 164.0,-19.4 166.0,-20.0 168.0,-19.9 170.0,-19.1 172.0,-17.8 174.0,-15.9 176.0,-13.3 178.0,-10.3 180.0,-6.6 182.0,-2.5 184.0,2.1 186.0,7.1 188.0,12.5 190.0,18.2 192.0,24.2 194.0,30.5 196.0,36.9 198.0,43.4 200.0,50.0 202.0,56.6 204.0,63.1 206.0,69.5 208.0,75.8 210.0,81.8 212.0,87.5 214.0,92.9 216.0,97.9 218.0,102.5 220.0,106.6 222.0,110.3 224.0,113.3 226.0,115.9 228.0,117.8 230.0,119.1 232.0,119.9 234.0,120.0 236.0,119.4 238.0,118.3 240.0,116.6 242.0,114.2 244.0,111.3 246.0,107.9 248.0,103.9 250.0,99.5 252.0,94.6 254.0,89.3 256.0,83.7 258.0,77.8 260.0,71.6 262.0,65.3 264.0,58.8 266.0,52.2 268.0,45.6 270.0,39.0 272.0,32.6 274.0,26.3 276.0,20.2 278.0,14.4 280.0,8.9 282.0,3.7 284.0,-1.0 286.0,-5.3 288.0,-9.1 290.0,-12.4 292.0,-15.1 294.0,-17.2 296.0,-18.8 298.0,-19.7 300.0,-20.0 302.0,-19.7 304.0,-18.8 306.0,-17.2 308.0,-15.1 310.0,-12.4 312.0,-9.1 314.0,-5.3 316.0,-1.0 318.0,3.7 320.0,8.9 322.0,14.4 324.0,20.2 326.0,26.3 328.0,32.6 330.0,39.0 332.0,45.6 334.0,52.2 336.0,58.8 338.0,65.3 340.0,71.6 342.0,77.8 344.0,83.7 346.0,89.3 348.0,94.6 350.0,99.5 352.0,103.9 354.0,107.9 356.0,111.3 358.0,114.2 360.0,116.6 362.0,118.3 364.0,119.4 366.0,120.0 368.0,119.9 370.0,119.1 372.0,117.8 374.0,115.9 376.0,113.3 378.0,110.3 380.0,106.6 382.0,102.5 384.0,97.9 386.0,92.9 388.0,87.5 390.0,81.8 392.0,75.8 394.0,69.5 396.0,63.1 398.0,56.6 400.0,50.0 402.0,43.4 404.0,36.9 406.0,30.5 408.0,24.2 410.0,18.2 412.0,12.5 414.0,7.1 416.0,2.1 418.0,-2.5 420.0,-6.6 422.0,-10.3 424.0,-13.3 426.0,-15.9 428.0,-17.8 430.0,-19.1 432.0,-19.9 434.0,-20.0 436.0,-19.4 438.0,-18.3 440.0,-16.6 442.0,-14.2 444.0,-11.3 446.0,-7.9 448.0,-3.9 450.0,0.5 452.0,5.4 454.0,10.7 456.0,16.3 458.0,22.2 460.0,28.4 462.0,34.7 464.0,41.2 466.0,47.8 468.0,54.4 470.0,61.0 472.0,67.4 474.0,73.7 476.0,79.8 478.0,85.6 480.0,91.1 482.0,96.3 484.0,101.0 486.0,105.3 488.0,109.1 490.0,112.4 492.0,115.1 494.0,117.2 496.0,118.8 498.0,119.7 500.0,120.0 502.0,119.7 504.0,118.8 506.0,117.2 508.0,115.1 510.0,112.4 512.0,109.1 514.0,105.3 516.0,101.0 518.0,96.3 520.0,91.1 522.0,85.6 524.0,79.8 526.0,73.7 528.0,67.4 530.0,61.0 532.0,54.4 534.0,47.8 536.0,41.2 538.0,34.7 540.0,28.4 542.0,22.2 544.0,16.3 546.0,10.7 548.0,5.4 550.0,0.5 552.0,-3.9 554.0,-7.9 556.0,-11.3 558.0,-14.2 560.0,-16.6 562.0,-18.3 564.0,-19.4 566.0,-20.0 568.0,-19.9 570.0,-19.1 572.0,-17.8 574.0,-15.9 576.0,-13.3 578.0,-10.3 580.0,-6.6 582.0,-2.5 584.0,2.1 586.0,7.1 588.0,12.5 590.0,18.2 592.0,24.2 594.0,30.5 596.0,36.9 598.0,43.4 600.0,50.0 602.0,56.6 604.0,63.1 606.0,69.5 608.0,75.8 610.0,81.8 612.0,87.5 614.0,92.9 616.0,97.9 618.0,102.5 620.0,106.6 622.0,110.3 624.0,113.3 626.0,115.9 628.0,117.8 630.0,119.1 632.0,119.9 634.0,120.0 636.0,119.4 638.0,118.3 640.0,116.6 642.0,114.2 644.0,111.3 646.0,107.9 648.0,103.9 650.0,99.5 652.0,94.6 654.0,89.3 656.0,83.7 658.0,77.8 660.0,71.6 662.0,65.3 664.0,58.8 666.0,52.2 668.0,45.6 670.0,39.0 672.0,32.6 674.0,26.3 676.0,20.2 678.0,14.4 680.0,8.9 682.0,3.7 684.0,-1.0 686.0,-5.3 688.0,-9.1 690.0,-12.4 692.0,-15.1 694.0,-17.2 696.0,-18.8 698.0,-19.7 700.0,-20.0 702.0,-19.7 704.0,-18.8 706.0,-17.2 708.0,-15.1 710.0,-12.4 712.0,-9.1 714.0,-5.3 716.0,-1.0 718.0,3.7 720.0,8.9 722.0,14.4 724.0,20.2 726.0,26.3 728.0,32.6 730.0,39.0 732.0,45.6 734.0,52.2 736.0,58.8 738.0,65.3 740.0,71.6 742.0,77.8 744.0,83.7 746.0,89.3 748.0,94.6 750.0,99.5 752.0,103.9 754.0,107.9 756.0,111.3 758.0,114.2 760.0,116.6 762.0,118.3 764.0,119.4 766.0,120.0 768.0,119.9 770.0,119.1 772.0,117.8 774.0,115.9 776.0,113.3 778.0,110.3 780.0,106.6 782.0,102.5 784.0,97.9 786.0,92.9 788.0,87.5 790.0,81.8 792.0,75.8 794.0,69.5 796.0,63.1 798.0,56.6 800.0,50.0" fill="none" stroke="#1EE3CF" stroke-width="2.4"/></svg><p>A mathematically pure sine wave — fundamental only, no harmonics at all. The most neutral choice and the optimum for binaural beats.</p></div><div class="wcard" style="--c:#FFB84D"><div class="wname">Warm Sine</div><div class="wsub">Gentle analogue overtone warmth</div><svg viewBox="0 0 800 140" preserveAspectRatio="none" class="wave"><polyline points="0.0,50.0 2.0,45.8 4.0,41.6 6.0,37.4 8.0,33.2 10.0,29.0 12.0,24.8 14.0,20.6 16.0,16.4 18.0,12.2 20.0,8.0 22.0,3.8 24.0,-0.4 26.0,-4.6 28.0,-8.8 30.0,-13.0 32.0,-17.2 34.0,-18.6 36.0,-14.4 38.0,-10.2 40.0,-6.0 42.0,-1.8 44.0,2.4 46.0,6.6 48.0,10.8 50.0,15.0 52.0,19.2 54.0,23.4 56.0,27.6 58.0,31.8 60.0,36.0 62.0,40.2 64.0,44.4 66.0,48.6 68.0,52.8 70.0,57.0 72.0,61.2 74.0,65.4 76.0,69.6 78.0,73.8 80.0,78.0 82.0,82.2 84.0,86.4 86.0,90.6 88.0,94.8 90.0,99.0 92.0,103.2 94.0,107.4 96.0,111.6 98.0,115.8 100.0,120.0 102.0,115.8 104.0,111.6 106.0,107.4 108.0,103.2 110.0,99.0 112.0,94.8 114.0,90.6 116.0,86.4 118.0,82.2 120.0,78.0 122.0,73.8 124.0,69.6 126.0,65.4 128.0,61.2 130.0,57.0 132.0,52.8 134.0,48.6 136.0,44.4 138.0,40.2 140.0,36.0 142.0,31.8 144.0,27.6 146.0,23.4 148.0,19.2 150.0,15.0 152.0,10.8 154.0,6.6 156.0,2.4 158.0,-1.8 160.0,-6.0 162.0,-10.2 164.0,-14.4 166.0,-18.6 168.0,-17.2 170.0,-13.0 172.0,-8.8 174.0,-4.6 176.0,-0.4 178.0,3.8 180.0,8.0 182.0,12.2 184.0,16.4 186.0,20.6 188.0,24.8 190.0,29.0 192.0,33.2 194.0,37.4 196.0,41.6 198.0,45.8 200.0,50.0 202.0,54.2 204.0,58.4 206.0,62.6 208.0,66.8 210.0,71.0 212.0,75.2 214.0,79.4 216.0,83.6 218.0,87.8 220.0,92.0 222.0,96.2 224.0,100.4 226.0,104.6 228.0,108.8 230.0,113.0 232.0,117.2 234.0,118.6 236.0,114.4 238.0,110.2 240.0,106.0 242.0,101.8 244.0,97.6 246.0,93.4 248.0,89.2 250.0,85.0 252.0,80.8 254.0,76.6 256.0,72.4 258.0,68.2 260.0,64.0 262.0,59.8 264.0,55.6 266.0,51.4 268.0,47.2 270.0,43.0 272.0,38.8 274.0,34.6 276.0,30.4 278.0,26.2 280.0,22.0 282.0,17.8 284.0,13.6 286.0,9.4 288.0,5.2 290.0,1.0 292.0,-3.2 294.0,-7.4 296.0,-11.6 298.0,-15.8 300.0,-20.0 302.0,-15.8 304.0,-11.6 306.0,-7.4 308.0,-3.2 310.0,1.0 312.0,5.2 314.0,9.4 316.0,13.6 318.0,17.8 320.0,22.0 322.0,26.2 324.0,30.4 326.0,34.6 328.0,38.8 330.0,43.0 332.0,47.2 334.0,51.4 336.0,55.6 338.0,59.8 340.0,64.0 342.0,68.2 344.0,72.4 346.0,76.6 348.0,80.8 350.0,85.0 352.0,89.2 354.0,93.4 356.0,97.6 358.0,101.8 360.0,106.0 362.0,110.2 364.0,114.4 366.0,118.6 368.0,117.2 370.0,113.0 372.0,108.8 374.0,104.6 376.0,100.4 378.0,96.2 380.0,92.0 382.0,87.8 384.0,83.6 386.0,79.4 388.0,75.2 390.0,71.0 392.0,66.8 394.0,62.6 396.0,58.4 398.0,54.2 400.0,50.0 402.0,45.8 404.0,41.6 406.0,37.4 408.0,33.2 410.0,29.0 412.0,24.8 414.0,20.6 416.0,16.4 418.0,12.2 420.0,8.0 422.0,3.8 424.0,-0.4 426.0,-4.6 428.0,-8.8 430.0,-13.0 432.0,-17.2 434.0,-18.6 436.0,-14.4 438.0,-10.2 440.0,-6.0 442.0,-1.8 444.0,2.4 446.0,6.6 448.0,10.8 450.0,15.0 452.0,19.2 454.0,23.4 456.0,27.6 458.0,31.8 460.0,36.0 462.0,40.2 464.0,44.4 466.0,48.6 468.0,52.8 470.0,57.0 472.0,61.2 474.0,65.4 476.0,69.6 478.0,73.8 480.0,78.0 482.0,82.2 484.0,86.4 486.0,90.6 488.0,94.8 490.0,99.0 492.0,103.2 494.0,107.4 496.0,111.6 498.0,115.8 500.0,120.0 502.0,115.8 504.0,111.6 506.0,107.4 508.0,103.2 510.0,99.0 512.0,94.8 514.0,90.6 516.0,86.4 518.0,82.2 520.0,78.0 522.0,73.8 524.0,69.6 526.0,65.4 528.0,61.2 530.0,57.0 532.0,52.8 534.0,48.6 536.0,44.4 538.0,40.2 540.0,36.0 542.0,31.8 544.0,27.6 546.0,23.4 548.0,19.2 550.0,15.0 552.0,10.8 554.0,6.6 556.0,2.4 558.0,-1.8 560.0,-6.0 562.0,-10.2 564.0,-14.4 566.0,-18.6 568.0,-17.2 570.0,-13.0 572.0,-8.8 574.0,-4.6 576.0,-0.4 578.0,3.8 580.0,8.0 582.0,12.2 584.0,16.4 586.0,20.6 588.0,24.8 590.0,29.0 592.0,33.2 594.0,37.4 596.0,41.6 598.0,45.8 600.0,50.0 602.0,54.2 604.0,58.4 606.0,62.6 608.0,66.8 610.0,71.0 612.0,75.2 614.0,79.4 616.0,83.6 618.0,87.8 620.0,92.0 622.0,96.2 624.0,100.4 626.0,104.6 628.0,108.8 630.0,113.0 632.0,117.2 634.0,118.6 636.0,114.4 638.0,110.2 640.0,106.0 642.0,101.8 644.0,97.6 646.0,93.4 648.0,89.2 650.0,85.0 652.0,80.8 654.0,76.6 656.0,72.4 658.0,68.2 660.0,64.0 662.0,59.8 664.0,55.6 666.0,51.4 668.0,47.2 670.0,43.0 672.0,38.8 674.0,34.6 676.0,30.4 678.0,26.2 680.0,22.0 682.0,17.8 684.0,13.6 686.0,9.4 688.0,5.2 690.0,1.0 692.0,-3.2 694.0,-7.4 696.0,-11.6 698.0,-15.8 700.0,-20.0 702.0,-15.8 704.0,-11.6 706.0,-7.4 708.0,-3.2 710.0,1.0 712.0,5.2 714.0,9.4 716.0,13.6 718.0,17.8 720.0,22.0 722.0,26.2 724.0,30.4 726.0,34.6 728.0,38.8 730.0,43.0 732.0,47.2 734.0,51.4 736.0,55.6 738.0,59.8 740.0,64.0 742.0,68.2 744.0,72.4 746.0,76.6 748.0,80.8 750.0,85.0 752.0,89.2 754.0,93.4 756.0,97.6 758.0,101.8 760.0,106.0 762.0,110.2 764.0,114.4 766.0,118.6 768.0,117.2 770.0,113.0 772.0,108.8 774.0,104.6 776.0,100.4 778.0,96.2 780.0,92.0 782.0,87.8 784.0,83.6 786.0,79.4 788.0,75.2 790.0,71.0 792.0,66.8 794.0,62.6 796.0,58.4 798.0,54.2 800.0,50.0" fill="none" stroke="#FFB84D" stroke-width="2.4"/></svg><p>A lightly saturated sine wave with subtle even-numbered overtones. Sounds warmer and more pleasant across longer sessions.</p></div><div class="wcard" style="--c:#1EE3CF"><div class="wname">Soft Triangle</div><div class="wsub">Gentle odd harmonics</div><svg viewBox="0 0 800 140" preserveAspectRatio="none" class="wave"><polyline points="0.0,50.0 2.0,43.4 4.0,36.9 6.0,30.5 8.0,24.2 10.0,18.2 12.0,12.5 14.0,7.1 16.0,2.1 18.0,-2.5 20.0,-6.6 22.0,-10.3 24.0,-13.3 26.0,-15.9 28.0,-17.8 30.0,-19.1 32.0,-19.9 34.0,-20.0 36.0,-19.4 38.0,-18.3 40.0,-16.6 42.0,-14.2 44.0,-11.3 46.0,-7.9 48.0,-3.9 50.0,0.5 52.0,5.4 54.0,10.7 56.0,16.3 58.0,22.2 60.0,28.4 62.0,34.7 64.0,41.2 66.0,47.8 68.0,54.4 70.0,61.0 72.0,67.4 74.0,73.7 76.0,79.8 78.0,85.6 80.0,91.1 82.0,96.3 84.0,101.0 86.0,105.3 88.0,109.1 90.0,112.4 92.0,115.1 94.0,117.2 96.0,118.8 98.0,119.7 100.0,120.0 102.0,119.7 104.0,118.8 106.0,117.2 108.0,115.1 110.0,112.4 112.0,109.1 114.0,105.3 116.0,101.0 118.0,96.3 120.0,91.1 122.0,85.6 124.0,79.8 126.0,73.7 128.0,67.4 130.0,61.0 132.0,54.4 134.0,47.8 136.0,41.2 138.0,34.7 140.0,28.4 142.0,22.2 144.0,16.3 146.0,10.7 148.0,5.4 150.0,0.5 152.0,-3.9 154.0,-7.9 156.0,-11.3 158.0,-14.2 160.0,-16.6 162.0,-18.3 164.0,-19.4 166.0,-20.0 168.0,-19.9 170.0,-19.1 172.0,-17.8 174.0,-15.9 176.0,-13.3 178.0,-10.3 180.0,-6.6 182.0,-2.5 184.0,2.1 186.0,7.1 188.0,12.5 190.0,18.2 192.0,24.2 194.0,30.5 196.0,36.9 198.0,43.4 200.0,50.0 202.0,56.6 204.0,63.1 206.0,69.5 208.0,75.8 210.0,81.8 212.0,87.5 214.0,92.9 216.0,97.9 218.0,102.5 220.0,106.6 222.0,110.3 224.0,113.3 226.0,115.9 228.0,117.8 230.0,119.1 232.0,119.9 234.0,120.0 236.0,119.4 238.0,118.3 240.0,116.6 242.0,114.2 244.0,111.3 246.0,107.9 248.0,103.9 250.0,99.5 252.0,94.6 254.0,89.3 256.0,83.7 258.0,77.8 260.0,71.6 262.0,65.3 264.0,58.8 266.0,52.2 268.0,45.6 270.0,39.0 272.0,32.6 274.0,26.3 276.0,20.2 278.0,14.4 280.0,8.9 282.0,3.7 284.0,-1.0 286.0,-5.3 288.0,-9.1 290.0,-12.4 292.0,-15.1 294.0,-17.2 296.0,-18.8 298.0,-19.7 300.0,-20.0 302.0,-19.7 304.0,-18.8 306.0,-17.2 308.0,-15.1 310.0,-12.4 312.0,-9.1 314.0,-5.3 316.0,-1.0 318.0,3.7 320.0,8.9 322.0,14.4 324.0,20.2 326.0,26.3 328.0,32.6 330.0,39.0 332.0,45.6 334.0,52.2 336.0,58.8 338.0,65.3 340.0,71.6 342.0,77.8 344.0,83.7 346.0,89.3 348.0,94.6 350.0,99.5 352.0,103.9 354.0,107.9 356.0,111.3 358.0,114.2 360.0,116.6 362.0,118.3 364.0,119.4 366.0,120.0 368.0,119.9 370.0,119.1 372.0,117.8 374.0,115.9 376.0,113.3 378.0,110.3 380.0,106.6 382.0,102.5 384.0,97.9 386.0,92.9 388.0,87.5 390.0,81.8 392.0,75.8 394.0,69.5 396.0,63.1 398.0,56.6 400.0,50.0 402.0,43.4 404.0,36.9 406.0,30.5 408.0,24.2 410.0,18.2 412.0,12.5 414.0,7.1 416.0,2.1 418.0,-2.5 420.0,-6.6 422.0,-10.3 424.0,-13.3 426.0,-15.9 428.0,-17.8 430.0,-19.1 432.0,-19.9 434.0,-20.0 436.0,-19.4 438.0,-18.3 440.0,-16.6 442.0,-14.2 444.0,-11.3 446.0,-7.9 448.0,-3.9 450.0,0.5 452.0,5.4 454.0,10.7 456.0,16.3 458.0,22.2 460.0,28.4 462.0,34.7 464.0,41.2 466.0,47.8 468.0,54.4 470.0,61.0 472.0,67.4 474.0,73.7 476.0,79.8 478.0,85.6 480.0,91.1 482.0,96.3 484.0,101.0 486.0,105.3 488.0,109.1 490.0,112.4 492.0,115.1 494.0,117.2 496.0,118.8 498.0,119.7 500.0,120.0 502.0,119.7 504.0,118.8 506.0,117.2 508.0,115.1 510.0,112.4 512.0,109.1 514.0,105.3 516.0,101.0 518.0,96.3 520.0,91.1 522.0,85.6 524.0,79.8 526.0,73.7 528.0,67.4 530.0,61.0 532.0,54.4 534.0,47.8 536.0,41.2 538.0,34.7 540.0,28.4 542.0,22.2 544.0,16.3 546.0,10.7 548.0,5.4 550.0,0.5 552.0,-3.9 554.0,-7.9 556.0,-11.3 558.0,-14.2 560.0,-16.6 562.0,-18.3 564.0,-19.4 566.0,-20.0 568.0,-19.9 570.0,-19.1 572.0,-17.8 574.0,-15.9 576.0,-13.3 578.0,-10.3 580.0,-6.6 582.0,-2.5 584.0,2.1 586.0,7.1 588.0,12.5 590.0,18.2 592.0,24.2 594.0,30.5 596.0,36.9 598.0,43.4 600.0,50.0 602.0,56.6 604.0,63.1 606.0,69.5 608.0,75.8 610.0,81.8 612.0,87.5 614.0,92.9 616.0,97.9 618.0,102.5 620.0,106.6 622.0,110.3 624.0,113.3 626.0,115.9 628.0,117.8 630.0,119.1 632.0,119.9 634.0,120.0 636.0,119.4 638.0,118.3 640.0,116.6 642.0,114.2 644.0,111.3 646.0,107.9 648.0,103.9 650.0,99.5 652.0,94.6 654.0,89.3 656.0,83.7 658.0,77.8 660.0,71.6 662.0,65.3 664.0,58.8 666.0,52.2 668.0,45.6 670.0,39.0 672.0,32.6 674.0,26.3 676.0,20.2 678.0,14.4 680.0,8.9 682.0,3.7 684.0,-1.0 686.0,-5.3 688.0,-9.1 690.0,-12.4 692.0,-15.1 694.0,-17.2 696.0,-18.8 698.0,-19.7 700.0,-20.0 702.0,-19.7 704.0,-18.8 706.0,-17.2 708.0,-15.1 710.0,-12.4 712.0,-9.1 714.0,-5.3 716.0,-1.0 718.0,3.7 720.0,8.9 722.0,14.4 724.0,20.2 726.0,26.3 728.0,32.6 730.0,39.0 732.0,45.6 734.0,52.2 736.0,58.8 738.0,65.3 740.0,71.6 742.0,77.8 744.0,83.7 746.0,89.3 748.0,94.6 750.0,99.5 752.0,103.9 754.0,107.9 756.0,111.3 758.0,114.2 760.0,116.6 762.0,118.3 764.0,119.4 766.0,120.0 768.0,119.9 770.0,119.1 772.0,117.8 774.0,115.9 776.0,113.3 778.0,110.3 780.0,106.6 782.0,102.5 784.0,97.9 786.0,92.9 788.0,87.5 790.0,81.8 792.0,75.8 794.0,69.5 796.0,63.1 798.0,56.6 800.0,50.0" fill="none" stroke="#1EE3CF" stroke-width="2.4"/></svg><p>A triangle wave with rounded peaks. Contains odd harmonics that sound brighter yet still soft.</p></div><div class="wcard" style="--c:#FFB84D"><div class="wname">Singing Bowl</div><div class="wsub">Tibetan overtone partials</div><svg viewBox="0 0 800 140" preserveAspectRatio="none" class="wave"><polyline points="0.0,50.0 2.0,45.8 4.0,41.6 6.0,37.4 8.0,33.2 10.0,29.0 12.0,24.8 14.0,20.6 16.0,16.4 18.0,12.2 20.0,8.0 22.0,3.8 24.0,-0.4 26.0,-4.6 28.0,-8.8 30.0,-13.0 32.0,-17.2 34.0,-18.6 36.0,-14.4 38.0,-10.2 40.0,-6.0 42.0,-1.8 44.0,2.4 46.0,6.6 48.0,10.8 50.0,15.0 52.0,19.2 54.0,23.4 56.0,27.6 58.0,31.8 60.0,36.0 62.0,40.2 64.0,44.4 66.0,48.6 68.0,52.8 70.0,57.0 72.0,61.2 74.0,65.4 76.0,69.6 78.0,73.8 80.0,78.0 82.0,82.2 84.0,86.4 86.0,90.6 88.0,94.8 90.0,99.0 92.0,103.2 94.0,107.4 96.0,111.6 98.0,115.8 100.0,120.0 102.0,115.8 104.0,111.6 106.0,107.4 108.0,103.2 110.0,99.0 112.0,94.8 114.0,90.6 116.0,86.4 118.0,82.2 120.0,78.0 122.0,73.8 124.0,69.6 126.0,65.4 128.0,61.2 130.0,57.0 132.0,52.8 134.0,48.6 136.0,44.4 138.0,40.2 140.0,36.0 142.0,31.8 144.0,27.6 146.0,23.4 148.0,19.2 150.0,15.0 152.0,10.8 154.0,6.6 156.0,2.4 158.0,-1.8 160.0,-6.0 162.0,-10.2 164.0,-14.4 166.0,-18.6 168.0,-17.2 170.0,-13.0 172.0,-8.8 174.0,-4.6 176.0,-0.4 178.0,3.8 180.0,8.0 182.0,12.2 184.0,16.4 186.0,20.6 188.0,24.8 190.0,29.0 192.0,33.2 194.0,37.4 196.0,41.6 198.0,45.8 200.0,50.0 202.0,54.2 204.0,58.4 206.0,62.6 208.0,66.8 210.0,71.0 212.0,75.2 214.0,79.4 216.0,83.6 218.0,87.8 220.0,92.0 222.0,96.2 224.0,100.4 226.0,104.6 228.0,108.8 230.0,113.0 232.0,117.2 234.0,118.6 236.0,114.4 238.0,110.2 240.0,106.0 242.0,101.8 244.0,97.6 246.0,93.4 248.0,89.2 250.0,85.0 252.0,80.8 254.0,76.6 256.0,72.4 258.0,68.2 260.0,64.0 262.0,59.8 264.0,55.6 266.0,51.4 268.0,47.2 270.0,43.0 272.0,38.8 274.0,34.6 276.0,30.4 278.0,26.2 280.0,22.0 282.0,17.8 284.0,13.6 286.0,9.4 288.0,5.2 290.0,1.0 292.0,-3.2 294.0,-7.4 296.0,-11.6 298.0,-15.8 300.0,-20.0 302.0,-15.8 304.0,-11.6 306.0,-7.4 308.0,-3.2 310.0,1.0 312.0,5.2 314.0,9.4 316.0,13.6 318.0,17.8 320.0,22.0 322.0,26.2 324.0,30.4 326.0,34.6 328.0,38.8 330.0,43.0 332.0,47.2 334.0,51.4 336.0,55.6 338.0,59.8 340.0,64.0 342.0,68.2 344.0,72.4 346.0,76.6 348.0,80.8 350.0,85.0 352.0,89.2 354.0,93.4 356.0,97.6 358.0,101.8 360.0,106.0 362.0,110.2 364.0,114.4 366.0,118.6 368.0,117.2 370.0,113.0 372.0,108.8 374.0,104.6 376.0,100.4 378.0,96.2 380.0,92.0 382.0,87.8 384.0,83.6 386.0,79.4 388.0,75.2 390.0,71.0 392.0,66.8 394.0,62.6 396.0,58.4 398.0,54.2 400.0,50.0 402.0,45.8 404.0,41.6 406.0,37.4 408.0,33.2 410.0,29.0 412.0,24.8 414.0,20.6 416.0,16.4 418.0,12.2 420.0,8.0 422.0,3.8 424.0,-0.4 426.0,-4.6 428.0,-8.8 430.0,-13.0 432.0,-17.2 434.0,-18.6 436.0,-14.4 438.0,-10.2 440.0,-6.0 442.0,-1.8 444.0,2.4 446.0,6.6 448.0,10.8 450.0,15.0 452.0,19.2 454.0,23.4 456.0,27.6 458.0,31.8 460.0,36.0 462.0,40.2 464.0,44.4 466.0,48.6 468.0,52.8 470.0,57.0 472.0,61.2 474.0,65.4 476.0,69.6 478.0,73.8 480.0,78.0 482.0,82.2 484.0,86.4 486.0,90.6 488.0,94.8 490.0,99.0 492.0,103.2 494.0,107.4 496.0,111.6 498.0,115.8 500.0,120.0 502.0,115.8 504.0,111.6 506.0,107.4 508.0,103.2 510.0,99.0 512.0,94.8 514.0,90.6 516.0,86.4 518.0,82.2 520.0,78.0 522.0,73.8 524.0,69.6 526.0,65.4 528.0,61.2 530.0,57.0 532.0,52.8 534.0,48.6 536.0,44.4 538.0,40.2 540.0,36.0 542.0,31.8 544.0,27.6 546.0,23.4 548.0,19.2 550.0,15.0 552.0,10.8 554.0,6.6 556.0,2.4 558.0,-1.8 560.0,-6.0 562.0,-10.2 564.0,-14.4 566.0,-18.6 568.0,-17.2 570.0,-13.0 572.0,-8.8 574.0,-4.6 576.0,-0.4 578.0,3.8 580.0,8.0 582.0,12.2 584.0,16.4 586.0,20.6 588.0,24.8 590.0,29.0 592.0,33.2 594.0,37.4 596.0,41.6 598.0,45.8 600.0,50.0 602.0,54.2 604.0,58.4 606.0,62.6 608.0,66.8 610.0,71.0 612.0,75.2 614.0,79.4 616.0,83.6 618.0,87.8 620.0,92.0 622.0,96.2 624.0,100.4 626.0,104.6 628.0,108.8 630.0,113.0 632.0,117.2 634.0,118.6 636.0,114.4 638.0,110.2 640.0,106.0 642.0,101.8 644.0,97.6 646.0,93.4 648.0,89.2 650.0,85.0 652.0,80.8 654.0,76.6 656.0,72.4 658.0,68.2 660.0,64.0 662.0,59.8 664.0,55.6 666.0,51.4 668.0,47.2 670.0,43.0 672.0,38.8 674.0,34.6 676.0,30.4 678.0,26.2 680.0,22.0 682.0,17.8 684.0,13.6 686.0,9.4 688.0,5.2 690.0,1.0 692.0,-3.2 694.0,-7.4 696.0,-11.6 698.0,-15.8 700.0,-20.0 702.0,-15.8 704.0,-11.6 706.0,-7.4 708.0,-3.2 710.0,1.0 712.0,5.2 714.0,9.4 716.0,13.6 718.0,17.8 720.0,22.0 722.0,26.2 724.0,30.4 726.0,34.6 728.0,38.8 730.0,43.0 732.0,47.2 734.0,51.4 736.0,55.6 738.0,59.8 740.0,64.0 742.0,68.2 744.0,72.4 746.0,76.6 748.0,80.8 750.0,85.0 752.0,89.2 754.0,93.4 756.0,97.6 758.0,101.8 760.0,106.0 762.0,110.2 764.0,114.4 766.0,118.6 768.0,117.2 770.0,113.0 772.0,108.8 774.0,104.6 776.0,100.4 778.0,96.2 780.0,92.0 782.0,87.8 784.0,83.6 786.0,79.4 788.0,75.2 790.0,71.0 792.0,66.8 794.0,62.6 796.0,58.4 798.0,54.2 800.0,50.0" fill="none" stroke="#FFB84D" stroke-width="2.4"/></svg><p>An additive blend of fundamental and inharmonic partials that recreates the sound of a Tibetan singing bowl.</p></div>
+</div>
+<div class="callout info"><strong>Tip:</strong> for binaural beats the <em>pure sine</em> is first choice — overtones can blur the fine beat. With isochronic programs, triangle or singing bowl give the pulse more character.</div>
+<h3>Carrier Frequency Recommendations</h3>
+<table class="data">
+<thead><tr><th>Purpose</th><th>Carrier</th><th>Rationale</th></tr></thead>
+<tbody>
+<tr><td>Neutral &amp; clear</td><td class="mono">200 Hz</td><td>Pleasant default, little fatigue</td></tr>
+<tr><td>Grounding / Om</td><td class="mono">136.1 Hz</td><td>Cosmic om of the earth year</td></tr>
+<tr><td>Regeneration</td><td class="mono">174 Hz</td><td>Foundation &amp; physical calming</td></tr>
+<tr><td>Heart / Harmony</td><td class="mono">528 Hz</td><td>Solfeggio "miracle frequency"</td></tr>
+<tr><td>Clear head space</td><td class="mono">432 Hz</td><td>Natural tone tuning</td></tr>
+</tbody></table>
+</div>
+  <div class="pfoot"><span>User Manual &amp; Reference</span><span>Version 1.0</span><span class="pg">10</span></div>
+</section><section class="sheet doc">
+  <div class="phead"><span class="brand">◆ NEUROWAVE STUDIO</span><span class="ph-sec">Oscilloscope</span></div>
+  <div class="pbody">
+<span class="kicker">Chapter 8</span>
+<h2>Oscilloscope &amp; Visualisation</h2>
+<p class="lead">The built-in oscilloscope makes the invisible visible: it draws the generated waveforms in real time and shows what the brain is hearing.</p>
+<div class="grid-2">
+<div class="card"><h4>Frequency Superposition</h4><span class="pill">Superposition</span><p>Shows the summed waveform of both channels and makes the amplitude beat visible.</p></div><div class="card"><h4>Dual L/R Audio</h4><span class="pill">Dual L/R</span><p>Separate traces for the left and right channel — the left tone appears in cyan, the right in violet.</p></div><div class="card"><h4>Lissajous X-Y</h4><span class="pill">Lissajous</span><p>Lissajous figure: L on the X axis, R on the Y axis. The shape reveals phase and frequency ratio directly.</p></div><div class="card"><h4>Spectrum &amp; Aura</h4><span class="pill">Spectrum</span><p>28-band spectrum analysis with a glowing aura that renders the frequency distribution as a coloured shell.</p></div>
+</div>
+<h3>What You Can Observe</h3>
+<ul class="tick">
+<li><b>The beat:</b> in superposition mode you see the amplitude pulsing in the beat rhythm — that is the actual entrainment stimulus.</li>
+<li><b>Channel comparison:</b> Dual L/R shows left (cyan) and right (violet) separately — useful to verify the binaural frequency difference.</li>
+<li><b>Phase position:</b> the Lissajous figure reveals phase offset and frequency ratio at a glance.</li>
+<li><b>Frequency distribution:</b> Spectrum &amp; Aura plot energy across 28 bands — ideal for comparing carrier overtones.</li>
+</ul>
+<div class="callout tip"><strong>Freeze:</strong> the freeze function holds a moment still — handy for comparing two carrier waves.</div>
+</div>
+  <div class="pfoot"><span>User Manual &amp; Reference</span><span>Version 1.0</span><span class="pg">11</span></div>
+</section><section class="sheet doc">
+  <div class="phead"><span class="brand">◆ NEUROWAVE STUDIO</span><span class="ph-sec">Ambient — Nature</span></div>
+  <div class="pbody">
+<span class="kicker">Chapter 9</span>
+<h2>Ambient Sound Worlds — Nature Sounds</h2>
+<p class="lead">Six procedurally generated nature sounds can be mixed freely onto the tone layer. They mask the environment and create a quiet sound space.</p>
+<div class="ambgrid">
+<div class="amb" style="--c:#5E8BFF"><span class="amb-i">❊</span><b>Ocean Surf</b><p>Rolling waves over a deep rumble — masks the environment and grounds.</p></div><div class="amb" style="--c:#5E8BFF"><span class="amb-i">❊</span><b>Summer Night Rain</b><p>Steady rain with soft droplet accents — calming and shielding.</p></div><div class="amb" style="--c:#5E8BFF"><span class="amb-i">❊</span><b>Mountain Wind &amp; Forest</b><p>Moving wind through rustling foliage — fresh and wide.</p></div><div class="amb" style="--c:#5E8BFF"><span class="amb-i">❊</span><b>Crackling Campfire</b><p>Warm crackle over a quiet fundamental — shelter and evening mood.</p></div><div class="amb" style="--c:#5E8BFF"><span class="amb-i">❊</span><b>Pink Noise</b><p>Balanced energy per octave — pleasantly soft for focus and sleep.</p></div><div class="amb" style="--c:#5E8BFF"><span class="amb-i">❊</span><b>Dark Brown Noise</b><p>Low-weighted noise with a velvety character — strong sound masking.</p></div>
+</div>
+<h3>Use &amp; Levels</h3>
+<p>Nature sounds are purely supportive decoration and carry no beat information themselves. They are well suited to covering office, city or neighbourhood noise. A level around 40–60 % of total volume is usually enough.</p>
+<table class="data">
+<thead><tr><th>Sound</th><th>Best Use</th><th>Rec. Mixer Level</th></tr></thead>
+<tbody>
+<tr><td>Ocean Surf</td><td>Meditation, falling asleep</td><td class="mono">50–70 %</td></tr>
+<tr><td>Summer Night Rain</td><td>Sleep, stress relief</td><td class="mono">55–70 %</td></tr>
+<tr><td>Mountain Wind &amp; Forest</td><td>Focus, refreshment</td><td class="mono">40–60 %</td></tr>
+<tr><td>Campfire</td><td>Evening, comfort</td><td class="mono">50–65 %</td></tr>
+<tr><td>Pink Noise</td><td>Focus, sleep masking</td><td class="mono">35–55 %</td></tr>
+<tr><td>Brown Noise</td><td>Sleeping through, masking</td><td class="mono">45–65 %</td></tr>
+</tbody></table>
+</div>
+  <div class="pfoot"><span>User Manual &amp; Reference</span><span>Version 1.0</span><span class="pg">12</span></div>
+</section><section class="sheet doc">
+  <div class="phead"><span class="brand">◆ NEUROWAVE STUDIO</span><span class="ph-sec">Ambient — Music &amp; Drones</span></div>
+  <div class="pbody">
+<span class="kicker">Chapter 10</span>
+<h2>Ambient Sound Worlds — Generated Music &amp; Drones</h2>
+<p class="lead">Four composed, algorithmically generated music surfaces plus six static drone worlds give the programs a harmonic shell — endless, without repetition, without distraction.</p>
+<div class="ambgrid">
+<div class="amb" style="--c:#A970FF"><span class="amb-i">✧</span><b>Sphere Chant (Ambient Pad)</b><p>Floating surfaces, slowly modulated — expanse and timelessness.</p></div><div class="amb" style="--c:#A970FF"><span class="amb-i">✧</span><b>Aether Harp</b><p>Delicate, glassy arpeggios — clarity, lightness, inspiration.</p></div><div class="amb" style="--c:#A970FF"><span class="amb-i">✧</span><b>Temple Singing Bowls</b><p>Struck plates with long decay — ceremony and depth.</p></div><div class="amb" style="--c:#A970FF"><span class="amb-i">✧</span><b>Generative Deep Drone</b><p>A low, slowly drifting drone bed — foundation and stability.</p></div>
+</div>
+<h3>Drone Worlds</h3>
+<ul class="tick">
+<li><b>Deep Space Drone</b> — Vast, slowly breathing sub-bass field — weightless cosmic width.</li><li><b>Tibetan Monochord</b> — Sustained overtone chant on a single string — archaic stillness.</li><li><b>Cathedral Organ</b> — Broad, airy pipe ranks — sacred space and reverberant calm.</li><li><b>Deep Gong</b> — Slowly blooming metallic swell — release and deep resonance.</li><li><b>Choir Drone</b> — Distant vowel choir without words — warmth and devotion.</li><li><b>Crystal Shimmer</b> — High, glittering partials over a quiet bed — clarity and light.</li><li><b>Blade Runner Pad</b> — Detuned analogue saw pads on a Dm9–Bbmaj7–Gm9–Am7 cycle with a slow filter sweep, sub-bass, sparse bells and rain hiss — nocturnal, cinematic, neon-lit.</li>
+</ul>
+<h3>Why Generative Music?</h3>
+<p>Unlike played-back tracks, this music never repeats and never ends. It follows the beat frequency in real time and always stays in the background — designed not to capture attention but to carry it.</p>
+<div class="grid-2">
+<div class="card"><h4>Perfect Pairings</h4><ul class="tick">
+<li>Sphere Chant → alpha, meditation programs</li>
+<li>Aether Harp → learning, creativity</li>
+<li>Temple Singing Bowls → zen, Schumann</li>
+<li>Deep Drone → sleep, regeneration</li>
+</ul></div>
+<div class="card"><h4>The Crossfader</h4>
+<p>The harmonic equal-power crossfader balances between track A (frequency generator) and track B (ambient) at constant perceived loudness:</p>
+<p class="mono small">−1.0 = 100 % generator · 0.0 = 50/50 · +1.0 = 100 % ambient</p>
+</div></div>
+</div>
+  <div class="pfoot"><span>User Manual &amp; Reference</span><span>Version 1.0</span><span class="pg">13</span></div>
+</section><section class="sheet doc">
+  <div class="phead"><span class="brand">◆ NEUROWAVE STUDIO</span><span class="ph-sec">Installation</span></div>
+  <div class="pbody">
+<span class="kicker">Chapter 11</span>
+<h2>Installing the APK</h2>
+<p class="lead">The app installs as a standalone APK file — no Play Store, no account required. The file is named <span class="mono">NeuroWave-v1.0-debug.apk</span>.</p>
+<div class="steps">
+  <div class="step"><span class="sn">1</span><div><b>Transfer the file</b><p>Copy the APK to your Android device (via USB, cloud or a direct download into the "Downloads" folder).</p></div></div>
+  <div class="step"><span class="sn">2</span><div><b>Allow unknown sources</b><p>Open <span class="mono">Settings → Apps → Special access → Install unknown apps</span> and allow it for your file manager or browser.</p></div></div>
+  <div class="step"><span class="sn">3</span><div><b>Open the APK</b><p>Tap the APK in the file manager. The install prompt appears — confirm to start.</p></div></div>
+  <div class="step"><span class="sn">4</span><div><b>Confirm Play Protect</b><p>Android may ask. Choose "Install anyway" — the app is not harmful, it is simply not signed through the store.</p></div></div>
+  <div class="step"><span class="sn">5</span><div><b>Allow notifications</b><p>On first playback the app asks for notification permission for the playback notice (audio keeps running without it).</p></div></div>
+  <div class="step"><span class="sn">6</span><div><b>Done — launch the app</b><p>"NeuroWave" appears in the app drawer. On start, the Studio area greets you.</p></div></div>
+</div>
+<div class="callout info"><strong>Alternative via ADB:</strong> with USB debugging enabled, <span class="mono">adb install -r NeuroWave-v1.0-debug.apk</span> is enough.</div>
+<div class="callout warn"><strong>Storage:</strong> about 55 MB installed. Supports Android 7.0 (API 24) through Android 16 (API 36).</div>
+</div>
+  <div class="pfoot"><span>User Manual &amp; Reference</span><span>Version 1.0</span><span class="pg">14</span></div>
+</section><section class="sheet doc">
+  <div class="phead"><span class="brand">◆ NEUROWAVE STUDIO</span><span class="ph-sec">First Steps</span></div>
+  <div class="pbody">
+<span class="kicker">Chapter 12</span>
+<h2>First Steps &amp; App Navigation</h2>
+<p class="lead">The app is divided into five areas, reachable via the bottom navigation bar (phone) or the side rail (tablet from 720 dp width).</p>
+<div class="navdemo">
+  <div class="navitem" style="--c:#3EF08B"><span>◎</span><b>Studio</b><i>Generator &amp; playback</i></div>
+  <div class="navitem" style="--c:#FFB84D"><span>≡</span><b>Mixer</b><i>Ambient &amp; crossfader</i></div>
+  <div class="navitem" style="--c:#1EE3CF"><span>☰</span><b>Presets</b><i>Frequency library</i></div>
+  <div class="navitem" style="--c:#A970FF"><span>✎</span><b>Editor</b><i>Build programs</i></div>
+  <div class="navitem" style="--c:#FF5E99"><span>◷</span><b>Timer</b><i>Control sessions</i></div>
+</div>
+<h3>The Five Areas</h3>
+<table class="data">
+<thead><tr><th>Area</th><th>Task</th><th>Typical Use</th></tr></thead>
+<tbody>
+<tr><td><b>Studio</b></td><td>Core generator: beat, carrier, mode, wave, playback</td><td>Quick start &amp; manual adjustment</td></tr>
+<tr><td><b>Mixer</b></td><td>Ambient layers, volumes, crossfader</td><td>Shaping the sound space</td></tr>
+<tr><td><b>Presets</b></td><td>LunarSight library with 35 frequencies</td><td>Loading proven targets</td></tr>
+<tr><td><b>Editor</b></td><td>Designing multi-phase programs</td><td>Creating your own programs</td></tr>
+<tr><td><b>Timer</b></td><td>Duration, fades, end chime, ramp</td><td>Controlling sessions</td></tr>
+</tbody></table>
+<h3>Always Visible: the Mini-Player</h3>
+<p>If you leave the Studio area during playback, a compact bar appears at the top of the navigation bar showing program name, current beat frequency, phase (e.g. "Phase 1/3"), remaining time and a play/pause button. Tapping it returns you to the Studio.</p>
+</div>
+  <div class="pfoot"><span>User Manual &amp; Reference</span><span>Version 1.0</span><span class="pg">15</span></div>
+</section><section class="sheet doc">
+  <div class="phead"><span class="brand">◆ NEUROWAVE STUDIO</span><span class="ph-sec">Studio Area</span></div>
+  <div class="pbody">
+<span class="kicker">Chapter 13</span>
+<h2>The Studio Area</h2>
+<p class="lead">The Studio is the heart of the app. Here you set beat frequency, carrier frequency, mode and waveform, and start playback.</p>
+<h3>The Controls</h3>
+<table class="data">
+<thead><tr><th>Element</th><th>Function</th></tr></thead>
+<tbody>
+<tr><td><b>Beat frequency</b></td><td>Slider 0.1–100 Hz — determines the target band and the accent colour.</td></tr>
+<tr><td><b>Carrier frequency</b></td><td>40–963 Hz — the audible fundamental; shapes timbre &amp; comfort.</td></tr>
+<tr><td><b>Entrainment mode</b></td><td>Binaural, isochronic, monaural, bilateral or hybrid.</td></tr>
+<tr><td><b>Waveform</b></td><td>Sine, warm sine, triangle or singing bowl.</td></tr>
+<tr><td><b>Band display</b></td><td>Shows the current band live, including its effect description.</td></tr>
+<tr><td><b>Play / Pause</b></td><td>Starts and stops the signal immediately.</td></tr>
+<tr><td><b>Oscilloscope</b></td><td>Real-time visualisation (see Chapter 8).</td></tr>
+</tbody></table>
+<div class="callout tip"><strong>Ten-second quick start:</strong> open the app → tap a band tile in the Studio (e.g. Alpha) → press play. The app sets sensible defaults for beat and carrier and starts instantly.</div>
+<h3>The Headphone Notice</h3>
+<p>If you choose a mode that requires headphones (binaural, bilateral, hybrid), the app shows a discreet note. Without stereo headphones binaural beats lose their effect — switch to <b>Isochron</b> or <b>Monaural</b> instead.</p>
+</div>
+  <div class="pfoot"><span>User Manual &amp; Reference</span><span>Version 1.0</span><span class="pg">16</span></div>
+</section><section class="sheet doc">
+  <div class="phead"><span class="brand">◆ NEUROWAVE STUDIO</span><span class="ph-sec">Mixer Area</span></div>
+  <div class="pbody">
+<span class="kicker">Chapter 14</span>
+<h2>The Mixer &amp; Ambient Area</h2>
+<p class="lead">The mixer shapes the sound space: sixteen ambient layers, separate volumes for tone and ambient, and an equal-power crossfader.</p>
+<h3>Volumes</h3>
+<table class="data">
+<thead><tr><th>Control</th><th>Scope</th><th>Default</th></tr></thead>
+<tbody>
+<tr><td>Tone volume</td><td>Frequency generator</td><td class="mono">72 %</td></tr>
+<tr><td>Ambient volume</td><td>Nature &amp; music surfaces</td><td class="mono">68 %</td></tr>
+<tr><td>Master volume</td><td>Overall output</td><td class="mono">85 %</td></tr>
+<tr><td>Stereo balance</td><td>L/R distribution</td><td class="mono">Centre</td></tr>
+<tr><td>Crossfader</td><td>Generator ↔ ambient</td><td class="mono">−1.0 … +1.0</td></tr>
+</tbody></table>
+<h3>Mute Functions</h3>
+<p>Tone and ambient can be muted separately — so you can hear only the frequency without the sound bed, or the other way round. This is useful for testing the effect of the beat frequency on its own (pure mode).</p>
+<h3>16 Layers in Three Families</h3>
+<div class="grid-3">
+<div class="card mini"><h4>Nature (6)</h4><p>Ocean, rain, wind, fire, pink &amp; brown noise — for masking and grounding. Details in Chapter 9.</p></div>
+<div class="card mini"><h4>Music (4)</h4><p>Sphere Chant, Aether Harp, Temple Bowls, Deep Drone — harmonic shells. Details in Chapter 10.</p></div>
+<div class="card mini"><h4>Drones (7)</h4><p>Deep Space, Monochord, Cathedral Organ, Deep Gong, Choir, Crystal Shimmer, Blade Runner Pad.</p></div>
+</div>
+<div class="callout info"><strong>Practice:</strong> a slightly negative crossfader (−0.10 to −0.25) keeps the frequency tone present behind a discreet soundscape — ideal for focus. For sleep, tend towards positive (+0.15 to +0.25).</div>
+</div>
+  <div class="pfoot"><span>User Manual &amp; Reference</span><span>Version 1.0</span><span class="pg">17</span></div>
+</section><section class="sheet doc">
+  <div class="phead"><span class="brand">◆ NEUROWAVE STUDIO</span><span class="ph-sec">Presets / LunarSight</span></div>
+  <div class="pbody">
+<span class="kicker">Chapter 15</span>
+<h2>The Presets Area — LunarSight Library</h2>
+<p class="lead">35 curated frequency presets, sorted by theme and playable with a single tap. Each preset brings its beat frequency, recommended carrier, band and mode.</p>
+<div class="libgrid"><div class="lg"><h5>Epsilon / Delta</h5><ul><li>Epsilon Deep Stillness</li><li>Deep Relaxation &amp; Relief</li><li>Vitality &amp; Regeneration</li><li>Delta Deep-Sleep Base</li><li>Deep Sleep &amp; Soothing</li><li>Restful Night Sleep</li></ul></div><div class="lg"><h5>Theta</h5><ul><li>Shamanic Consciousness</li><li>Deep Introspection</li><li>Inner Guidance &amp; Intuition</li><li>Memory &amp; Accelerated Learning</li><li>Creative Problem Solving</li></ul></div><div class="lg"><h5>Schumann</h5><ul><li>Schumann Resonance (Earth Frequency)</li><li>Schumann II · Earth Overtone</li><li>Schumann III · Energy Resonance</li><li>Schumann V · Pyramid Resonance</li></ul></div><div class="lg"><h5>Alpha</h5><ul><li>Creativity &amp; Expression</li><li>Harmonic Calm</li><li>Alpha Core Relaxation</li><li>Mind-Body Harmony</li><li>Centering &amp; Mental Stability</li></ul></div><div class="lg"><h5>Beta</h5><ul><li>SMR Relaxed Focus</li><li>Concentrated Thinking</li><li>Beta Activation &amp; Alertness</li><li>Energy Boost Against Fatigue</li></ul></div><div class="lg"><h5>Gamma</h5><ul><li>40 Hz Gamma Peak Performance</li><li>Tantric Energy &amp; Presence</li><li>Gamma Crystal Clarity</li></ul></div><div class="lg"><h5>Solfeggio</h5><ul><li>136.1 Hz · Cosmic Om (Earth Year)</li><li>174 Hz · Foundation &amp; Shelter</li><li>396 Hz · Liberation &amp; Lightness</li><li>432 Hz · Natural Tone Harmony</li><li>528 Hz · Transformation &amp; Heart Sound</li><li>639 Hz · Connection &amp; Empathy</li><li>852 Hz · Intuition &amp; Alertness</li><li>963 Hz · Pure Stillness &amp; Space</li></ul></div><div class="lg"><h5>Ambient Scenes</h5><ul><li>Deep Sea &amp; Spheres</li><li>Summer Night Rain</li><li>Monastery in the Mist</li><li>Fireplace &amp; Starry Calm</li><li>Cosmic Focus</li><li>Pure (No Ambient)</li></ul></div></div>
+<div class="callout info"><strong>Favourites:</strong> use the "Favourites" category to mark frequently used presets. "Custom" collects everything you have created or duplicated yourself.</div>
+</div>
+  <div class="pfoot"><span>User Manual &amp; Reference</span><span>Version 1.0</span><span class="pg">18</span></div>
+</section><section class="sheet doc">
+  <div class="phead"><span class="brand">◆ NEUROWAVE STUDIO</span><span class="ph-sec">Solfeggio</span></div>
+  <div class="pbody">
+<span class="kicker">Chapter 16</span>
+<h2>Solfeggio Frequency Lexicon</h2>
+<p class="lead">The solfeggio frequencies are an old scale used in modern sound work for emotional and energetic effect. Eight of them are included in the LunarSight library, spanning 136.1 to 963 Hz.</p>
+<div class="solrow" style="--c:#FF5E99"><span class="solfreq mono">136.1 Hz</span><div class="solbody"><b>Cosmic Om / Earth Year</b><p>The frequency of the terrestrial year (the &quot;om&quot;), carried by 32 years of 432 Hz tuning. For grounding and cosmic expanse.</p></div></div><div class="solrow" style="--c:#FF5E99"><span class="solfreq mono">174 Hz</span><div class="solbody"><b>Foundation &amp; Shelter</b><p>The lowest solfeggio frequency. Works like an energetic anaesthetic — it calms and gives security.</p></div></div><div class="solrow" style="--c:#FF5E99"><span class="solfreq mono">396 Hz</span><div class="solbody"><b>Liberation &amp; Lightness</b><p>Releases deep-seated fear and guilt. Supports letting go of burdensome patterns.</p></div></div><div class="solrow" style="--c:#FF5E99"><span class="solfreq mono">432 Hz</span><div class="solbody"><b>Natural Tone Harmony</b><p>An alternative tuning to the 440 Hz concert pitch. Regarded as more natural, warmer and more relaxing.</p></div></div><div class="solrow" style="--c:#FF5E99"><span class="solfreq mono">528 Hz</span><div class="solbody"><b>Transformation &amp; Heart Sound</b><p>The &quot;miracle frequency&quot; — associated with DNA repair, heart opening and emotional healing. The most popular solfeggio tone.</p></div></div><div class="solrow" style="--c:#FF5E99"><span class="solfreq mono">639 Hz</span><div class="solbody"><b>Connection &amp; Empathy</b><p>Encourages understanding, relationship skills and interpersonal harmony.</p></div></div><div class="solrow" style="--c:#FF5E99"><span class="solfreq mono">852 Hz</span><div class="solbody"><b>Intuition &amp; Alertness</b><p>Strengthens inner order, intuition and spiritual reconnection.</p></div></div><div class="solrow" style="--c:#FF5E99"><span class="solfreq mono">963 Hz</span><div class="solbody"><b>Pure Stillness &amp; Space</b><p>The highest solfeggio frequency. For unity experience, the pineal gland and highest consciousness.</p></div></div>
+<div class="callout tip"><strong>Application:</strong> combine a solfeggio frequency as carrier with a matching beat — for example a 528 Hz carrier + 10.5 Hz alpha (the "Heart Coherence" program).</div>
+</div>
+  <div class="pfoot"><span>User Manual &amp; Reference</span><span>Version 1.0</span><span class="pg">19</span></div>
+</section><section class="sheet doc">
+  <div class="phead"><span class="brand">◆ NEUROWAVE STUDIO</span><span class="ph-sec">Schumann Resonances</span></div>
+  <div class="pbody">
+<span class="kicker">Chapter 17</span>
+<h2>Schumann Resonances</h2>
+<p class="lead">The Schumann resonances are the natural frequencies of the cavity between the Earth's surface and the ionosphere. They are considered the "pulse of the Earth" and are used for grounding.</p>
+<div class="schugrid">
+<div class="schu"><span class="schufreq mono">I · 7.83 Hz</span><b>Fundamental oscillation of the Earth&#x27;s atmosphere</b><p>The fundamental Schumann resonance. Associated with relaxation, grounding and the alpha-theta transition.</p></div><div class="schu"><span class="schufreq mono">II · 14.1 Hz</span><b>Earth overtone</b><p>The first overtone — corresponds to the beta / SMR range for calm alertness.</p></div><div class="schu"><span class="schufreq mono">III · 20.3 Hz</span><b>Energy resonance</b><p>The second overtone in the low-beta range for regulation and drive.</p></div><div class="schu"><span class="schufreq mono">V · 32.4 Hz</span><b>Pyramid resonance</b><p>The fourth overtone in the gamma range — for radiance and energetic presence.</p></div>
+</div>
+<h3>The Fundamental 7.83 Hz</h3>
+<p>7.83 Hz sits exactly on the border between theta and alpha — in the state of relaxed wakefulness. Precisely this program (Meditation &gt; "Schumann Resonance Grounding") pairs the earth frequency with a warm 136.1 Hz om carrier.</p>
+<div class="callout info"><strong>Why headphones?</strong> The Schumann programs use the binaural method and therefore need stereo headphones for the full beat.</div>
+</div>
+  <div class="pfoot"><span>User Manual &amp; Reference</span><span>Version 1.0</span><span class="pg">20</span></div>
+</section><section class="sheet doc">
+  <div class="phead"><span class="brand">◆ NEUROWAVE STUDIO</span><span class="ph-sec">Program Editor</span></div>
+  <div class="pbody">
+<span class="kicker">Chapter 18</span>
+<h2>The Program Editor</h2>
+<p class="lead">In the editor you build your own multi-phase programs: any number of phases, each with its own duration, frequency ramp, carrier and duty cycle.</p>
+<h3>Anatomy of a Program</h3>
+<p>A program consists of an ordered list of <b>phases</b>. Each phase defines a time span and a frequency movement — fixed or gliding.</p>
+<table class="data">
+<thead><tr><th>Phase Field</th><th>Meaning</th><th>Range</th></tr></thead>
+<tbody>
+<tr><td>Label</td><td>Name of the phase (e.g. "Focus Entry")</td><td>Text</td></tr>
+<tr><td>Duration</td><td>Length in minutes</td><td class="mono">1 – 120 min</td></tr>
+<tr><td>Start frequency</td><td>Beat at the beginning of the phase</td><td class="mono">0.1 – 100 Hz</td></tr>
+<tr><td>End frequency</td><td>Beat at the end — if it differs, a ramp is created</td><td class="mono">0.1 – 100 Hz</td></tr>
+<tr><td>Carrier</td><td>Fundamental of the phase</td><td class="mono">40 – 963 Hz</td></tr>
+<tr><td>Duty cycle</td><td>Pulse width with isochronic phases</td><td class="mono">20 – 80 %</td></tr>
+<tr><td>Gamma overlay</td><td>Adds discreet 40 Hz impulses over the phase</td><td>On / Off</td></tr>
+</tbody></table>
+<h3>Ramps: the Heart of Automation</h3>
+<p>If start and end frequency of a phase differ, the beat frequency glides linearly between the two values — automatically, in real time. This produces gentle transitions: <span class="mono">11.0 → 14.0 Hz</span> over five minutes, for instance, eases you from alpha into SMR focus.</p>
+<div class="callout tip"><strong>Export &amp; import:</strong> programs can be exported as JSON and read back in — perfect for sharing or backing up your own creations. "Duplicate" creates an editable copy of a built-in program.</div>
+</div>
+  <div class="pfoot"><span>User Manual &amp; Reference</span><span>Version 1.0</span><span class="pg">21</span></div>
+</section><section class="sheet doc">
+  <div class="phead"><span class="brand">◆ NEUROWAVE STUDIO</span><span class="ph-sec">Timer Area</span></div>
+  <div class="pbody">
+<span class="kicker">Chapter 19</span>
+<h2>The Timer &amp; Session Control</h2>
+<p class="lead">The timer governs the course of a session: duration, gentle fade in and out, end chime, automatic frequency ramp and screen-on.</p>
+<table class="data">
+<thead><tr><th>Setting</th><th>Function</th><th>Default</th></tr></thead>
+<tbody>
+<tr><td>Session duration</td><td>Total length of the session (1–120 min)</td><td class="mono">30 min</td></tr>
+<tr><td>Infinite (∞)</td><td>Runs until manually stopped</td><td class="mono">Off</td></tr>
+<tr><td>Fade in</td><td>Gentle increase in volume at the start</td><td class="mono">5 s</td></tr>
+<tr><td>Fade out</td><td>Gentle decrease towards the end</td><td class="mono">10 s</td></tr>
+<tr><td>End chime</td><td>Audible signal on completion</td><td class="mono">On</td></tr>
+<tr><td>Ramp</td><td>Gliding transition to the target frequency</td><td class="mono">Off (4.5 Hz)</td></tr>
+<tr><td>Screen on</td><td>Prevents sleep mode during playback</td><td class="mono">On</td></tr>
+</tbody></table>
+<h3>Fade &amp; Chime</h3>
+<p>Smooth fade in and out prevent abrupt level changes that can startle the nervous system — especially important with sleep and meditation programs. The optional end chime signals the end of a session without you having to look at the display.</p>
+<h3>The Ramp</h3>
+<p>When enabled, the ramp glides the beat frequency towards the target frequency within the session (default 4.5 Hz theta), independent of a program's phase structure. Ideal for gentle sleep onset.</p>
+<div class="callout info"><strong>Background playback:</strong> a foreground service keeps the audio playing when you leave the app — controllable via the notification notice. The screen stays on only during active playback and with the option enabled.</div>
+</div>
+  <div class="pfoot"><span>User Manual &amp; Reference</span><span>Version 1.0</span><span class="pg">22</span></div>
+</section><section class="sheet doc">
+  <div class="phead"><span class="brand">◆ NEUROWAVE STUDIO</span><span class="ph-sec">Catalogue 1/6</span></div>
+  <div class="pbody">
+<span class="kicker">Chapter 20</span>
+<h2>Program Catalogue — Executive Focus</h2>
+<p class="lead">Five programs for concentrated work, confident decisions and the professional everyday.</p>
+<div class="catsum"><span class="cs" style="--c:#FFB84D">Business &amp; Executive Focus · 5 programs</span></div>
+<div class="prog" style="--c:#FFB84D">
+  <div class="prog-top"><b>Deep Work Laser</b><span class="prog-dur">45 min · 3 phases</span></div>
+  <p class="prog-desc">Concentrated, deep work without jitter in the SMR / low-beta range (14–16 Hz), with a gentle entry and a calm landing.</p>
+  <div class="prog-meta"><span class="pill sm">Isochron</span><span class="pill sm amb">Pink Noise</span></div>
+  <table class="stages"><thead><tr><th>Phase</th><th>Duration</th><th>Frequency</th><th>Carrier</th></tr></thead><tbody>
+  <tr><td>Focus Entry</td><td class="mono">5 min</td><td class="mono">11.00 → 14.00 Hz</td><td class="mono">280 Hz</td></tr><tr><td>SMR Deep-Work Core</td><td class="mono">35 min</td><td class="mono">14.00 → 16.00 Hz</td><td class="mono">300 Hz</td></tr><tr><td>Clear Landing</td><td class="mono">5 min</td><td class="mono">16.00 → 12.00 Hz</td><td class="mono">280 Hz</td></tr>
+  </tbody></table>
+</div><div class="prog" style="--c:#FFB84D">
+  <div class="prog-top"><b>Executive Decision Strength</b><span class="prog-dur">25 min · 3 phases</span></div>
+  <p class="prog-desc">Analytical sharpness at 18 Hz beta paired with calm 10 Hz alpha stabilisation for confident strategic decisions.</p>
+  <div class="prog-meta"><span class="pill sm">Hybrid</span><span class="pill sm amb">Sphere Chant</span></div>
+  <table class="stages"><thead><tr><th>Phase</th><th>Duration</th><th>Frequency</th><th>Carrier</th></tr></thead><tbody>
+  <tr><td>Alpha Centering</td><td class="mono">5 min</td><td class="mono">10.00 → 10.00 Hz</td><td class="mono">256 Hz</td></tr><tr><td>Beta Analysis</td><td class="mono">15 min</td><td class="mono">14.00 → 18.00 Hz</td><td class="mono">320 Hz</td></tr><tr><td>Alpha Stabilisation</td><td class="mono">5 min</td><td class="mono">18.00 → 10.00 Hz</td><td class="mono">256 Hz</td></tr>
+  </tbody></table>
+</div><div class="prog" style="--c:#FFB84D">
+  <div class="prog-top"><b>Negotiation Calm &amp; Presence</b><span class="prog-dur">20 min · 2 phases</span></div>
+  <p class="prog-desc">Targeted stress release and a calm aura at 10.5 Hz alpha before important meetings, pitches or negotiations.</p>
+  <div class="prog-meta"><span class="pill sm">Binaural</span><span class="pill sm amb">Ocean Surf</span></div>
+  <table class="stages"><thead><tr><th>Phase</th><th>Duration</th><th>Frequency</th><th>Carrier</th></tr></thead><tbody>
+  <tr><td>Settling the Pulse</td><td class="mono">5 min</td><td class="mono">13.50 → 10.50 Hz</td><td class="mono">256 Hz</td></tr><tr><td>Composed Alpha Presence</td><td class="mono">15 min</td><td class="mono">10.50 → 10.50 Hz</td><td class="mono">256 Hz</td></tr>
+  </tbody></table>
+</div><div class="prog" style="--c:#FFB84D">
+  <div class="prog-top"><b>20-Minute Business Power Nap</b><span class="prog-dur">20 min · 3 phases</span></div>
+  <p class="prog-desc">An efficient midday reset: a ramp from 12 Hz down into restorative 4.5 Hz theta, then a fresh wake-up at 15 Hz.</p>
+  <div class="prog-meta"><span class="pill sm">Binaural</span><span class="pill sm amb">Summer Night Rain</span></div>
+  <table class="stages"><thead><tr><th>Phase</th><th>Duration</th><th>Frequency</th><th>Carrier</th></tr></thead><tbody>
+  <tr><td>Gentle Shutdown</td><td class="mono">5 min</td><td class="mono">12.00 → 4.50 Hz</td><td class="mono">200 Hz</td></tr><tr><td>Deep Theta Regeneration</td><td class="mono">10 min</td><td class="mono">4.50 → 4.50 Hz</td><td class="mono">174 Hz</td></tr><tr><td>Fresh Awakening</td><td class="mono">5 min</td><td class="mono">4.50 → 15.00 Hz</td><td class="mono">280 Hz</td></tr>
+  </tbody></table>
+</div><div class="prog" style="--c:#FFB84D">
+  <div class="prog-top"><b>After-Work Decompression</b><span class="prog-dur">15 min · 2 phases</span></div>
+  <p class="prog-desc">Dissolves the pressure of the working day in 15 minutes: a flowing ramp from active 18 Hz beta into relaxed 8 Hz alpha.</p>
+  <div class="prog-meta"><span class="pill sm">Binaural</span><span class="pill sm amb">Crackling Campfire</span></div>
+  <table class="stages"><thead><tr><th>Phase</th><th>Duration</th><th>Frequency</th><th>Carrier</th></tr></thead><tbody>
+  <tr><td>Release the Tension</td><td class="mono">8 min</td><td class="mono">18.00 → 10.00 Hz</td><td class="mono">240 Hz</td></tr><tr><td>Evening Alpha Calm</td><td class="mono">7 min</td><td class="mono">10.00 → 8.00 Hz</td><td class="mono">210 Hz</td></tr>
+  </tbody></table>
+</div>
+</div>
+  <div class="pfoot"><span>User Manual &amp; Reference</span><span>Version 1.0</span><span class="pg">23</span></div>
+</section><section class="sheet doc">
+  <div class="phead"><span class="brand">◆ NEUROWAVE STUDIO</span><span class="ph-sec">Catalogue 2/6</span></div>
+  <div class="pbody">
+<span class="kicker">Chapter 21</span>
+<h2>Program Catalogue — Cognition &amp; Learning</h2>
+<p class="lead">Four programs for learning, memory and peak cognitive performance.</p>
+<div class="catsum"><span class="cs" style="--c:#FF5E99">Intelligence, Learning &amp; Cognition · 4 programs</span></div>
+<div class="prog" style="--c:#FF5E99">
+  <div class="prog-top"><b>Gamma Peak Cognition</b><span class="prog-dur">30 min · 3 phases</span></div>
+  <p class="prog-desc">Maximum mental clarity, fast information processing and neural coherence through precise 40 Hz gamma stimulation.</p>
+  <div class="prog-meta"><span class="pill sm">Hybrid</span><span class="pill sm amb">Pink Noise</span></div>
+  <table class="stages"><thead><tr><th>Phase</th><th>Duration</th><th>Frequency</th><th>Carrier</th></tr></thead><tbody>
+  <tr><td>Alert Preparation</td><td class="mono">4 min</td><td class="mono">16.00 → 32.00 Hz</td><td class="mono">360 Hz</td></tr><tr><td>40 Hz Gamma Synthesis</td><td class="mono">22 min</td><td class="mono">40.00 → 40.00 Hz</td><td class="mono">432 Hz</td></tr><tr><td>Integration</td><td class="mono">4 min</td><td class="mono">40.00 → 14.00 Hz</td><td class="mono">320 Hz</td></tr>
+  </tbody></table>
+</div><div class="prog" style="--c:#FF5E99">
+  <div class="prog-top"><b>Super-Learning &amp; Memory</b><span class="prog-dur">40 min · 3 phases</span></div>
+  <p class="prog-desc">The classic alpha-theta bridge (7.83–10 Hz) for effortless absorption, vocabulary learning and long-term storage.</p>
+  <div class="prog-meta"><span class="pill sm">Binaural</span><span class="pill sm amb">Aether Harp</span></div>
+  <table class="stages"><thead><tr><th>Phase</th><th>Duration</th><th>Frequency</th><th>Carrier</th></tr></thead><tbody>
+  <tr><td>Relaxed Openness</td><td class="mono">8 min</td><td class="mono">11.00 → 10.00 Hz</td><td class="mono">256 Hz</td></tr><tr><td>Alpha-Theta Memory Bridge</td><td class="mono">24 min</td><td class="mono">10.00 → 7.83 Hz</td><td class="mono">220 Hz</td></tr><tr><td>Knowledge Anchoring</td><td class="mono">8 min</td><td class="mono">7.83 → 10.00 Hz</td><td class="mono">256 Hz</td></tr>
+  </tbody></table>
+</div><div class="prog" style="--c:#FF5E99">
+  <div class="prog-top"><b>Analytical Problem Solving</b><span class="prog-dur">35 min · 3 phases</span></div>
+  <p class="prog-desc">Systematic performance ramp from 15 Hz to 20 Hz beta for coding, mathematics, research and complex structures.</p>
+  <div class="prog-meta"><span class="pill sm">Isochron</span><span class="pill sm amb">Sphere Chant</span></div>
+  <table class="stages"><thead><tr><th>Phase</th><th>Duration</th><th>Frequency</th><th>Carrier</th></tr></thead><tbody>
+  <tr><td>Building Structure</td><td class="mono">7 min</td><td class="mono">13.00 → 15.00 Hz</td><td class="mono">300 Hz</td></tr><tr><td>Logic Peak</td><td class="mono">23 min</td><td class="mono">15.00 → 20.00 Hz</td><td class="mono">340 Hz</td></tr><tr><td>Cognitive Grounding</td><td class="mono">5 min</td><td class="mono">20.00 → 14.00 Hz</td><td class="mono">288 Hz</td></tr>
+  </tbody></table>
+</div><div class="prog" style="--c:#FF5E99">
+  <div class="prog-top"><b>Creative Breakthrough &amp; Flow</b><span class="prog-dur">30 min · 3 phases</span></div>
+  <p class="prog-desc">Opens intuitive idea spaces in 6.5 Hz theta and guides inspiration gently into actionable 10 Hz alpha flow.</p>
+  <div class="prog-meta"><span class="pill sm">Binaural</span><span class="pill sm amb">Aether Harp</span></div>
+  <table class="stages"><thead><tr><th>Phase</th><th>Duration</th><th>Frequency</th><th>Carrier</th></tr></thead><tbody>
+  <tr><td>Idea Depth (Theta)</td><td class="mono">12 min</td><td class="mono">9.00 → 6.50 Hz</td><td class="mono">216 Hz</td></tr><tr><td>Creative Vision</td><td class="mono">8 min</td><td class="mono">6.50 → 6.50 Hz</td><td class="mono">216 Hz</td></tr><tr><td>Design Flow (Alpha)</td><td class="mono">10 min</td><td class="mono">6.50 → 10.00 Hz</td><td class="mono">256 Hz</td></tr>
+  </tbody></table>
+</div>
+</div>
+  <div class="pfoot"><span>User Manual &amp; Reference</span><span>Version 1.0</span><span class="pg">24</span></div>
+</section><section class="sheet doc">
+  <div class="phead"><span class="brand">◆ NEUROWAVE STUDIO</span><span class="ph-sec">Catalogue 3/6</span></div>
+  <div class="pbody">
+<span class="kicker">Chapter 22</span>
+<h2>Program Catalogue — Energy &amp; Drive</h2>
+<p class="lead">Four programs for alertness, drive and physical activation.</p>
+<div class="catsum"><span class="cs" style="--c:#FF8C42">Stimulation, Energy &amp; Drive · 4 programs</span></div>
+<div class="prog" style="--c:#FF8C42">
+  <div class="prog-top"><b>Digital Espresso / Wake-Up Call</b><span class="prog-dur">15 min · 2 phases</span></div>
+  <p class="prog-desc">A caffeine-free energy boost in 15 minutes: a dynamic ramp from 10 Hz alpha to invigorating 20 Hz high beta.</p>
+  <div class="prog-meta"><span class="pill sm">Isochron</span><span class="pill sm amb">Pink Noise</span></div>
+  <table class="stages"><thead><tr><th>Phase</th><th>Duration</th><th>Frequency</th><th>Carrier</th></tr></thead><tbody>
+  <tr><td>Rising Impulse</td><td class="mono">5 min</td><td class="mono">10.00 → 16.00 Hz</td><td class="mono">300 Hz</td></tr><tr><td>High-Beta Alertness</td><td class="mono">10 min</td><td class="mono">16.00 → 20.00 Hz</td><td class="mono">360 Hz</td></tr>
+  </tbody></table>
+</div><div class="prog" style="--c:#FF8C42">
+  <div class="prog-top"><b>Morning Activation &amp; Drive</b><span class="prog-dur">20 min · 2 phases</span></div>
+  <p class="prog-desc">A clear, positive start to the day with rhythmic isochronic pulses from 14 Hz to 18 Hz for immediate readiness to act.</p>
+  <div class="prog-meta"><span class="pill sm">Isochron</span><span class="pill sm amb">Mountain Wind &amp; Forest</span></div>
+  <table class="stages"><thead><tr><th>Phase</th><th>Duration</th><th>Frequency</th><th>Carrier</th></tr></thead><tbody>
+  <tr><td>Gentle Awakening</td><td class="mono">6 min</td><td class="mono">10.00 → 14.00 Hz</td><td class="mono">285 Hz</td></tr><tr><td>Drive &amp; Momentum</td><td class="mono">14 min</td><td class="mono">14.00 → 18.00 Hz</td><td class="mono">340 Hz</td></tr>
+  </tbody></table>
+</div><div class="prog" style="--c:#FF8C42">
+  <div class="prog-top"><b>Afternoon Slump Killer</b><span class="prog-dur">15 min · 2 phases</span></div>
+  <p class="prog-desc">Drives away post-lunch fatigue with a direct, clean 16 Hz beta boost.</p>
+  <div class="prog-meta"><span class="pill sm">Monaural</span><span class="pill sm amb">No Ambient</span></div>
+  <table class="stages"><thead><tr><th>Phase</th><th>Duration</th><th>Frequency</th><th>Carrier</th></tr></thead><tbody>
+  <tr><td>Activation</td><td class="mono">4 min</td><td class="mono">12.00 → 16.00 Hz</td><td class="mono">310 Hz</td></tr><tr><td>16 Hz Beta Boost</td><td class="mono">11 min</td><td class="mono">16.00 → 16.00 Hz</td><td class="mono">330 Hz</td></tr>
+  </tbody></table>
+</div><div class="prog" style="--c:#FF8C42">
+  <div class="prog-top"><b>Sport &amp; Endurance Drive</b><span class="prog-dur">30 min · 3 phases</span></div>
+  <p class="prog-desc">A driving 22 Hz beta pulse with a powerful isochronic rhythm for workouts, running and maximum motivation.</p>
+  <div class="prog-meta"><span class="pill sm">Isochron</span><span class="pill sm amb">Generative Deep Drone</span></div>
+  <table class="stages"><thead><tr><th>Phase</th><th>Duration</th><th>Frequency</th><th>Carrier</th></tr></thead><tbody>
+  <tr><td>Warm-Up Drive</td><td class="mono">5 min</td><td class="mono">14.00 → 19.00 Hz</td><td class="mono">340 Hz</td></tr><tr><td>Peak Performance</td><td class="mono">20 min</td><td class="mono">22.00 → 22.00 Hz</td><td class="mono">396 Hz</td></tr><tr><td>Cool-Down Balance</td><td class="mono">5 min</td><td class="mono">22.00 → 12.00 Hz</td><td class="mono">285 Hz</td></tr>
+  </tbody></table>
+</div>
+</div>
+  <div class="pfoot"><span>User Manual &amp; Reference</span><span>Version 1.0</span><span class="pg">25</span></div>
+</section><section class="sheet doc">
+  <div class="phead"><span class="brand">◆ NEUROWAVE STUDIO</span><span class="ph-sec">Catalogue 4/6</span></div>
+  <div class="pbody">
+<span class="kicker">Chapter 23</span>
+<h2>Program Catalogue — Meditation</h2>
+<p class="lead">Four programs for meditation, mindfulness and conscious depth.</p>
+<div class="catsum"><span class="cs" style="--c:#1EE3CF">Meditation &amp; Consciousness · 4 programs</span></div>
+<div class="prog" style="--c:#1EE3CF">
+  <div class="prog-top"><b>Schumann Resonance Grounding</b><span class="prog-dur">30 min · 2 phases</span></div>
+  <p class="prog-desc">The classic 7.83 Hz earth frequency from LunarSight on a warm 136.1 Hz om carrier for deep grounding and regeneration.</p>
+  <div class="prog-meta"><span class="pill sm">Binaural</span><span class="pill sm amb">Temple Singing Bowls</span></div>
+  <table class="stages"><thead><tr><th>Phase</th><th>Duration</th><th>Frequency</th><th>Carrier</th></tr></thead><tbody>
+  <tr><td>Arriving</td><td class="mono">5 min</td><td class="mono">10.00 → 7.83 Hz</td><td class="mono">136.1 Hz</td></tr><tr><td>7.83 Hz Earth Frequency</td><td class="mono">25 min</td><td class="mono">7.83 → 7.83 Hz</td><td class="mono">136.1 Hz</td></tr>
+  </tbody></table>
+</div><div class="prog" style="--c:#1EE3CF">
+  <div class="prog-top"><b>Deep Zen Meditation</b><span class="prog-dur">45 min · 3 phases</span></div>
+  <p class="prog-desc">Forty-five minutes of guided stillness: a careful ramp from 10 Hz alpha down into spacious 5.5 Hz theta and a quiet return.</p>
+  <div class="prog-meta"><span class="pill sm">Binaural</span><span class="pill sm amb">Temple Singing Bowls</span></div>
+  <table class="stages"><thead><tr><th>Phase</th><th>Duration</th><th>Frequency</th><th>Carrier</th></tr></thead><tbody>
+  <tr><td>Gathering the Mind (Alpha)</td><td class="mono">10 min</td><td class="mono">10.00 → 7.50 Hz</td><td class="mono">192 Hz</td></tr><tr><td>Deep Theta Stillness</td><td class="mono">28 min</td><td class="mono">7.50 → 5.50 Hz</td><td class="mono">174 Hz</td></tr><tr><td>Gentle Return</td><td class="mono">7 min</td><td class="mono">5.50 → 9.00 Hz</td><td class="mono">200 Hz</td></tr>
+  </tbody></table>
+</div><div class="prog" style="--c:#1EE3CF">
+  <div class="prog-top"><b>Mindfulness &amp; Breath Focus</b><span class="prog-dur">20 min · 2 phases</span></div>
+  <p class="prog-desc">A clear, present 8.5 Hz alpha field to accompany breath meditation, body scans and conscious presence.</p>
+  <div class="prog-meta"><span class="pill sm">Bilateral</span><span class="pill sm amb">Ocean Surf</span></div>
+  <table class="stages"><thead><tr><th>Phase</th><th>Duration</th><th>Frequency</th><th>Carrier</th></tr></thead><tbody>
+  <tr><td>Breath Centering</td><td class="mono">4 min</td><td class="mono">10.50 → 8.50 Hz</td><td class="mono">256 Hz</td></tr><tr><td>Still Presence</td><td class="mono">16 min</td><td class="mono">8.50 → 8.50 Hz</td><td class="mono">256 Hz</td></tr>
+  </tbody></table>
+</div><div class="prog" style="--c:#1EE3CF">
+  <div class="prog-top"><b>Lucid Dreaming / Dream Induction</b><span class="prog-dur">60 min · 4 phases</span></div>
+  <p class="prog-desc">A sixty-minute dream journey: a gentle descent from 8 Hz to 4 Hz theta with discreet 40 Hz gamma clarity impulses during REM.</p>
+  <div class="prog-meta"><span class="pill sm">Hybrid</span><span class="pill sm amb">Sphere Chant</span></div>
+  <table class="stages"><thead><tr><th>Phase</th><th>Duration</th><th>Frequency</th><th>Carrier</th></tr></thead><tbody>
+  <tr><td>Hypnagogic Transition</td><td class="mono">12 min</td><td class="mono">8.00 → 5.50 Hz</td><td class="mono">210 Hz</td></tr><tr><td>Deep Theta Dream Gate</td><td class="mono">18 min</td><td class="mono">5.50 → 4.00 Hz</td><td class="mono">180 Hz</td></tr><tr><td>Lucid 40 Hz Gamma Impulses</td><td class="mono">20 min</td><td class="mono">4.50 → 4.50 Hz</td><td class="mono">200 Hz</td></tr><tr><td>Dream Recall</td><td class="mono">10 min</td><td class="mono">4.50 → 7.00 Hz</td><td class="mono">210 Hz</td></tr>
+  </tbody></table>
+</div>
+</div>
+  <div class="pfoot"><span>User Manual &amp; Reference</span><span>Version 1.0</span><span class="pg">26</span></div>
+</section><section class="sheet doc">
+  <div class="phead"><span class="brand">◆ NEUROWAVE STUDIO</span><span class="ph-sec">Catalogue 5/6</span></div>
+  <div class="pbody">
+<span class="kicker">Chapter 24</span>
+<h2>Program Catalogue — Sleep &amp; Regeneration</h2>
+<p class="lead">Four programs for falling asleep, staying asleep and nightly regeneration.</p>
+<div class="catsum"><span class="cs" style="--c:#5E8BFF">Sleep &amp; Deep Regeneration · 4 programs</span></div>
+<div class="prog" style="--c:#5E8BFF">
+  <div class="prog-top"><b>Gentle Sleep Onset</b><span class="prog-dur">45 min · 3 phases</span></div>
+  <p class="prog-desc">Accompanies the brain naturally into sleep: a stepless ramp from 12 Hz alpha through 6 Hz theta into calm 2 Hz delta.</p>
+  <div class="prog-meta"><span class="pill sm">Binaural</span><span class="pill sm amb">Ocean Surf</span></div>
+  <table class="stages"><thead><tr><th>Phase</th><th>Duration</th><th>Frequency</th><th>Carrier</th></tr></thead><tbody>
+  <tr><td>Evening Relaxation (Alpha)</td><td class="mono">10 min</td><td class="mono">12.00 → 6.00 Hz</td><td class="mono">192 Hz</td></tr><tr><td>Sleep Threshold (Theta)</td><td class="mono">15 min</td><td class="mono">6.00 → 3.00 Hz</td><td class="mono">160 Hz</td></tr><tr><td>Deep Sleep Transition (Delta)</td><td class="mono">20 min</td><td class="mono">3.00 → 2.00 Hz</td><td class="mono">136.1 Hz</td></tr>
+  </tbody></table>
+</div><div class="prog" style="--c:#5E8BFF">
+  <div class="prog-top"><b>Deep Sleep Maintenance</b><span class="prog-dur">90 min · 3 phases</span></div>
+  <p class="prog-desc">A complete ninety-minute cycle at 1.5–2.5 Hz delta, embedded in velvety dark brown noise for quiet sound masking.</p>
+  <div class="prog-meta"><span class="pill sm">Binaural</span><span class="pill sm amb">Dark Brown Noise</span></div>
+  <table class="stages"><thead><tr><th>Phase</th><th>Duration</th><th>Frequency</th><th>Carrier</th></tr></thead><tbody>
+  <tr><td>Gentle Descent</td><td class="mono">15 min</td><td class="mono">4.50 → 2.50 Hz</td><td class="mono">150 Hz</td></tr><tr><td>Deepest Delta Sleep</td><td class="mono">55 min</td><td class="mono">2.50 → 1.50 Hz</td><td class="mono">128 Hz</td></tr><tr><td>Stable Night Rest</td><td class="mono">20 min</td><td class="mono">1.50 → 2.00 Hz</td><td class="mono">128 Hz</td></tr>
+  </tbody></table>
+</div><div class="prog" style="--c:#5E8BFF">
+  <div class="prog-top"><b>Physical Regeneration</b><span class="prog-dur">40 min · 3 phases</span></div>
+  <p class="prog-desc">A soothing 3.5 Hz delta oscillation on a 174 Hz grounding carrier for deep muscular and autonomic recovery.</p>
+  <div class="prog-meta"><span class="pill sm">Binaural</span><span class="pill sm amb">Generative Deep Drone</span></div>
+  <table class="stages"><thead><tr><th>Phase</th><th>Duration</th><th>Frequency</th><th>Carrier</th></tr></thead><tbody>
+  <tr><td>Body Unloading</td><td class="mono">8 min</td><td class="mono">7.00 → 3.50 Hz</td><td class="mono">174 Hz</td></tr><tr><td>3.5 Hz Deep Regeneration</td><td class="mono">27 min</td><td class="mono">3.50 → 3.50 Hz</td><td class="mono">174 Hz</td></tr><tr><td>Gentle Fade Out</td><td class="mono">5 min</td><td class="mono">3.50 → 5.00 Hz</td><td class="mono">174 Hz</td></tr>
+  </tbody></table>
+</div><div class="prog" style="--c:#5E8BFF">
+  <div class="prog-top"><b>Stop the Racing Mind</b><span class="prog-dur">25 min · 3 phases</span></div>
+  <p class="prog-desc">Collects circling thoughts gently (14 Hz) and guides them purposefully into still 4 Hz theta calm in 25 minutes.</p>
+  <div class="prog-meta"><span class="pill sm">Hybrid</span><span class="pill sm amb">Summer Night Rain</span></div>
+  <table class="stages"><thead><tr><th>Phase</th><th>Duration</th><th>Frequency</th><th>Carrier</th></tr></thead><tbody>
+  <tr><td>Collecting Thoughts</td><td class="mono">5 min</td><td class="mono">14.00 → 10.00 Hz</td><td class="mono">220 Hz</td></tr><tr><td>Slowing the Mind</td><td class="mono">10 min</td><td class="mono">10.00 → 6.00 Hz</td><td class="mono">190 Hz</td></tr><tr><td>Stillness &amp; Release</td><td class="mono">10 min</td><td class="mono">6.00 → 4.00 Hz</td><td class="mono">160 Hz</td></tr>
+  </tbody></table>
+</div>
+</div>
+  <div class="pfoot"><span>User Manual &amp; Reference</span><span>Version 1.0</span><span class="pg">27</span></div>
+</section><section class="sheet doc">
+  <div class="phead"><span class="brand">◆ NEUROWAVE STUDIO</span><span class="ph-sec">Catalogue 6/6</span></div>
+  <div class="pbody">
+<span class="kicker">Chapter 25</span>
+<h2>Program Catalogue — Mood &amp; Balance</h2>
+<p class="lead">Five programs for stress relief, balance and emotional stability.</p>
+<div class="catsum"><span class="cs" style="--c:#3EF08B">Mood &amp; Balance · 5 programs</span></div>
+<div class="prog" style="--c:#3EF08B">
+  <div class="prog-top"><b>Anti-Stress &amp; Cortisol Reset</b><span class="prog-dur">20 min · 2 phases</span></div>
+  <p class="prog-desc">Soothes the nervous system with soft 9 Hz alpha waves and atmospheric summer night rain.</p>
+  <div class="prog-meta"><span class="pill sm">Binaural</span><span class="pill sm amb">Summer Night Rain</span></div>
+  <table class="stages"><thead><tr><th>Phase</th><th>Duration</th><th>Frequency</th><th>Carrier</th></tr></thead><tbody>
+  <tr><td>Stress Release</td><td class="mono">6 min</td><td class="mono">12.00 → 9.00 Hz</td><td class="mono">240 Hz</td></tr><tr><td>9 Hz Nervous System Reset</td><td class="mono">14 min</td><td class="mono">9.00 → 9.00 Hz</td><td class="mono">240 Hz</td></tr>
+  </tbody></table>
+</div><div class="prog" style="--c:#3EF08B">
+  <div class="prog-top"><b>Self-Confidence &amp; Inner Calm</b><span class="prog-dur">20 min · 2 phases</span></div>
+  <p class="prog-desc">Harmonic 10 Hz alpha stability carried by a warm sphere-chant pad for composure and confidence.</p>
+  <div class="prog-meta"><span class="pill sm">Binaural</span><span class="pill sm amb">Sphere Chant</span></div>
+  <table class="stages"><thead><tr><th>Phase</th><th>Duration</th><th>Frequency</th><th>Carrier</th></tr></thead><tbody>
+  <tr><td>Heart Rhythm Calm</td><td class="mono">5 min</td><td class="mono">11.50 → 10.00 Hz</td><td class="mono">285 Hz</td></tr><tr><td>10 Hz Inner Strength</td><td class="mono">15 min</td><td class="mono">10.00 → 10.00 Hz</td><td class="mono">285 Hz</td></tr>
+  </tbody></table>
+</div><div class="prog" style="--c:#3EF08B">
+  <div class="prog-top"><b>Clear-Head Reset</b><span class="prog-dur">15 min · 2 phases</span></div>
+  <p class="prog-desc">A short fifteen-minute restart between appointments: starts grounding at 7.83 Hz and lifts you fresh to 11 Hz alpha.</p>
+  <div class="prog-meta"><span class="pill sm">Binaural</span><span class="pill sm amb">Mountain Wind &amp; Forest</span></div>
+  <table class="stages"><thead><tr><th>Phase</th><th>Duration</th><th>Frequency</th><th>Carrier</th></tr></thead><tbody>
+  <tr><td>Grounding (Schumann)</td><td class="mono">7 min</td><td class="mono">7.83 → 7.83 Hz</td><td class="mono">200 Hz</td></tr><tr><td>Fresh Clarity</td><td class="mono">8 min</td><td class="mono">7.83 → 11.00 Hz</td><td class="mono">256 Hz</td></tr>
+  </tbody></table>
+</div><div class="prog" style="--c:#3EF08B">
+  <div class="prog-top"><b>Heart Coherence (528 Hz Solfeggio)</b><span class="prog-dur">25 min · 2 phases</span></div>
+  <p class="prog-desc">A radiant 528 Hz solfeggio carrier paired with 10.5 Hz alpha and a soft aether harp for emotional balance.</p>
+  <div class="prog-meta"><span class="pill sm">Bilateral</span><span class="pill sm amb">Aether Harp</span></div>
+  <table class="stages"><thead><tr><th>Phase</th><th>Duration</th><th>Frequency</th><th>Carrier</th></tr></thead><tbody>
+  <tr><td>Expanse &amp; Warmth</td><td class="mono">10 min</td><td class="mono">9.00 → 10.50 Hz</td><td class="mono">528 Hz</td></tr><tr><td>Harmonic Coherence</td><td class="mono">15 min</td><td class="mono">10.50 → 10.50 Hz</td><td class="mono">528 Hz</td></tr>
+  </tbody></table>
+</div><div class="prog" style="--c:#3EF08B">
+  <div class="prog-top"><b>Evening Warmth by the Fire</b><span class="prog-dur">25 min · 2 phases</span></div>
+  <p class="prog-desc">A gentle fade into the late evening with a 7.5 Hz theta-alpha transition and a crackling campfire.</p>
+  <div class="prog-meta"><span class="pill sm">Binaural</span><span class="pill sm amb">Crackling Campfire</span></div>
+  <table class="stages"><thead><tr><th>Phase</th><th>Duration</th><th>Frequency</th><th>Carrier</th></tr></thead><tbody>
+  <tr><td>Warmth &amp; Calm</td><td class="mono">10 min</td><td class="mono">9.50 → 7.50 Hz</td><td class="mono">174 Hz</td></tr><tr><td>Deep Serenity</td><td class="mono">15 min</td><td class="mono">7.50 → 6.50 Hz</td><td class="mono">174 Hz</td></tr>
+  </tbody></table>
+</div>
+</div>
+  <div class="pfoot"><span>User Manual &amp; Reference</span><span>Version 1.0</span><span class="pg">28</span></div>
+</section><section class="sheet doc">
+  <div class="phead"><span class="brand">◆ NEUROWAVE STUDIO</span><span class="ph-sec">Usage Recipes</span></div>
+  <div class="pbody">
+<span class="kicker">Chapter 26</span>
+<h2>Everyday Usage Recipes</h2>
+<p class="lead">Concrete combinations of program, mode and duration for the most common situations — ready to adopt as they are.</p>
+<table class="data recipes">
+<thead><tr><th>Situation</th><th>Program</th><th>Mode</th><th>Setup</th><th>Goal</th></tr></thead>
+<tbody><tr><td><b>Deep work / Coding</b></td><td>Deep Work Laser</td><td><span class="pill sm">Isochron</span></td><td>60 min, headphones recommended</td><td>Focus without jitter</td></tr><tr><td><b>Before an important appointment</b></td><td>Negotiation Calm &amp; Presence</td><td><span class="pill sm">Binaural</span></td><td>20 min, stereo headphones</td><td>Composed sovereignty</td></tr><tr><td><b>Midday reset</b></td><td>20-Minute Business Power Nap</td><td><span class="pill sm">Binaural</span></td><td>20 min lying on your back</td><td>Freshness for the rest of the day</td></tr><tr><td><b>Exam preparation</b></td><td>Super-Learning &amp; Memory</td><td><span class="pill sm">Binaural</span></td><td>40 min while studying</td><td>Better absorption</td></tr><tr><td><b>Creative session</b></td><td>Creative Breakthrough &amp; Flow</td><td><span class="pill sm">Binaural</span></td><td>30 min, ambient harp</td><td>Flow of ideas</td></tr><tr><td><b>Evening relaxation</b></td><td>Anti-Stress &amp; Cortisol Reset</td><td><span class="pill sm">Binaural</span></td><td>20 min, rain ambient</td><td>Nervous system soothed</td></tr><tr><td><b>Falling asleep</b></td><td>Gentle Sleep Onset</td><td><span class="pill sm">Binaural</span></td><td>45 min, end chime off</td><td>Natural sleep onset</td></tr><tr><td><b>Staying asleep</b></td><td>Deep Sleep Maintenance</td><td><span class="pill sm">Binaural</span></td><td>90 min, brown noise</td><td>Stable night rest</td></tr><tr><td><b>Meditation</b></td><td>Deep Zen Meditation</td><td><span class="pill sm">Binaural</span></td><td>45 min seated</td><td>Stillness &amp; depth</td></tr><tr><td><b>Workout</b></td><td>Sport &amp; Endurance Drive</td><td><span class="pill sm">Isochron</span></td><td>30 min, high volume fine</td><td>Motivation &amp; stamina</td></tr></tbody></table>
+<h3>A Day with NeuroWave Studio</h3>
+<div class="timeline">
+  <div class="tl"><span class="tlt">07:00</span><b>Morning Activation</b><p>14–18 Hz isochron, 20 min — awake and energetic into the day.</p></div>
+  <div class="tl"><span class="tlt">09:30</span><b>Deep Work Laser</b><p>14–16 Hz SMR, 45 min — concentrated work without jitter.</p></div>
+  <div class="tl"><span class="tlt">13:00</span><b>Power Nap</b><p>12 → 4.5 → 15 Hz, 20 min — midday reset.</p></div>
+  <div class="tl"><span class="tlt">17:00</span><b>After-Work Decompression</b><p>18 → 8 Hz, 15 min — releasing the pressure of the day.</p></div>
+  <div class="tl"><span class="tlt">22:30</span><b>Gentle Sleep Onset</b><p>12 → 2 Hz with end chime off, 45 min — falling asleep naturally.</p></div>
+</div>
+</div>
+  <div class="pfoot"><span>User Manual &amp; Reference</span><span>Version 1.0</span><span class="pg">29</span></div>
+</section><section class="sheet doc">
+  <div class="phead"><span class="brand">◆ NEUROWAVE STUDIO</span><span class="ph-sec">Tips &amp; Workflows</span></div>
+  <div class="pbody">
+<span class="kicker">Chapter 27</span>
+<h2>Tips, Tricks &amp; Pro Workflows</h2>
+<div class="grid-2">
+<div class="card"><h4>Choose the Right Volume</h4><p>Always work <em>quietly</em> — the stimulus works at low levels too. Rule of thumb: you should be able to comfortably "overhear" the tone.</p></div>
+<div class="card"><h4>Band First, Then Fine-Tune</h4><p>Start with a band preset, not with the sliders. Rough direction first, then fine-tune in 0.5 Hz steps.</p></div>
+<div class="card"><h4>Headphone Quality</h4><p>For binaural beats, channel separation matters more than bass. Closed-back stereo headphones are ideal.</p></div>
+<div class="card"><h4>Frequency Journal</h4><p>Note which frequencies work for you. Effects are individual — your optimum may differ from any recommendation.</p></div>
+<div class="card"><h4>Short Sessions, Often</h4><p>15–30 minutes daily achieve more than one long weekend session.</p></div>
+<div class="card"><h4>Vary the Carrier</h4><p>The same beat feels different at 200 Hz than at 432 Hz. Experiment with the tonal character.</p></div>
+</div>
+<h3>Pro Workflow: Your Own Focus Program</h3>
+<div class="steps compact">
+  <div class="step"><span class="sn">1</span><div><b>Duplicate a Template</b><p>In the editor, duplicate "Deep Work Laser" as a starting point.</p></div></div>
+  <div class="step"><span class="sn">2</span><div><b>Adjust the Phases</b><p>Extend the core phase to 40 min, lower the start frequency to 13 Hz.</p></div></div>
+  <div class="step"><span class="sn">3</span><div><b>Pick a Carrier</b><p>300 Hz for clear focus, warm sine for comfort if needed.</p></div></div>
+  <div class="step"><span class="sn">4</span><div><b>Assign Ambient</b><p>Pink noise at a low level for masking.</p></div></div>
+  <div class="step"><span class="sn">5</span><div><b>Save &amp; Test</b><p>Save, listen through once, fine-tune by feel.</p></div></div>
+</div>
+</div>
+  <div class="pfoot"><span>User Manual &amp; Reference</span><span>Version 1.0</span><span class="pg">30</span></div>
+</section><section class="sheet doc">
+  <div class="phead"><span class="brand">◆ NEUROWAVE STUDIO</span><span class="ph-sec">Safety</span></div>
+  <div class="pbody">
+<span class="kicker">Chapter 28</span>
+<h2>Safety, Health &amp; Best Practices</h2>
+<p class="lead">Brainwave entrainment is an established relaxation and concentration tool — when used mindfully. Please observe the following notes.</p>
+<div class="callout warn"><strong>Do not use with:</strong> epilepsy or other seizure disorders, implanted pacemakers / defibrillators, during pregnancy, or with acute psychiatric conditions — only after medical consultation.</div>
+<h3>Basic Rules</h3>
+<ul class="tick">
+<li><b>Never in road traffic:</b> do not listen to delta, theta or epsilon programs while driving, cycling or operating machinery.</li>
+<li><b>Listen quietly:</b> 60 % volume is enough. Sustained high levels damage hearing regardless of content.</li>
+<li><b>Do not fall asleep with headphones in your ears:</b> with sleep programs, limit the timer duration or use in-ear phones with care.</li>
+<li><b>Listen to your body:</b> stop and pause immediately on headache, dizziness or discomfort.</li>
+<li><b>No substitute for medicine:</b> the app treats no illnesses and replaces no medical therapy.</li>
+</ul>
+<h3>Recommended Session Lengths</h3>
+<table class="data">
+<thead><tr><th>Band</th><th>Recommended Duration</th><th>Frequency</th></tr></thead>
+<tbody>
+<tr><td>Gamma</td><td class="mono">20 – 30 min</td><td>1–2× daily</td></tr>
+<tr><td>Beta</td><td class="mono">15 – 45 min</td><td>As needed</td></tr>
+<tr><td>Alpha</td><td class="mono">20 – 60 min</td><td>Daily</td></tr>
+<tr><td>Theta</td><td class="mono">15 – 45 min</td><td>1× daily</td></tr>
+<tr><td>Delta</td><td class="mono">30 – 90 min</td><td>For night rest</td></tr>
+<tr><td>Epsilon</td><td class="mono">10 – 30 min</td><td>Occasionally</td></tr>
+</tbody></table>
+</div>
+  <div class="pfoot"><span>User Manual &amp; Reference</span><span>Version 1.0</span><span class="pg">31</span></div>
+</section><section class="sheet doc">
+  <div class="phead"><span class="brand">◆ NEUROWAVE STUDIO</span><span class="ph-sec">FAQ</span></div>
+  <div class="pbody">
+<span class="kicker">Chapter 29</span>
+<h2>Troubleshooting &amp; FAQ</h2>
+<div class="faq">
+  <div class="qa"><p class="q">I hear no difference between the channels — no binaural beats.</p><p class="a">Check that <em>stereo</em> headphones are connected (not a mono headset) and that the mode is set to "Binaural". Alternatively switch to "Isochron" — it works without headphones.</p></div>
+  <div class="qa"><p class="q">The app asks for notification permission. Why?</p><p class="a">The foreground service shows the playback notice so audio keeps running in the background. Playback works without the permission — only the notice is omitted.</p></div>
+  <div class="qa"><p class="q">The tone is too quiet / distorted.</p><p class="a">Adjust master volume in the mixer and check the device media volume. If distorted, lower the tone volume — isochronic pulses can briefly appear louder.</p></div>
+  <div class="qa"><p class="q">Can I run the app in the background?</p><p class="a">Yes. A foreground service keeps playback alive when you leave the app. Control it via the notification notice.</p></div>
+  <div class="qa"><p class="q">How do I back up my own programs?</p><p class="a">Open a program in the editor and choose "Export as JSON". The file stays local — no cloud, no account.</p></div>
+  <div class="qa"><p class="q">Installation is blocked by Play Protect.</p><p class="a">This is normal for apps not signed through the store. Confirm with "Install anyway" or briefly disable Play Protect for this source.</p></div>
+  <div class="qa"><p class="q">Does the app drain the battery?</p><p class="a">The DSP engine is lean and runs in the background service. For maximum runtime, disable "screen on" and reduce brightness.</p></div>
+  <div class="qa"><p class="q">Is any data sent?</p><p class="a">No. The app works fully offline; no usage data is transmitted.</p></div>
+</div>
+</div>
+  <div class="pfoot"><span>User Manual &amp; Reference</span><span>Version 1.0</span><span class="pg">32</span></div>
+</section><section class="sheet doc">
+  <div class="phead"><span class="brand">◆ NEUROWAVE STUDIO</span><span class="ph-sec">Technical Specifications</span></div>
+  <div class="pbody">
+<span class="kicker">Chapter 30</span>
+<h2>Technical Specifications</h2>
+<div class="grid-2">
+<div class="card"><h4>App &amp; Platform</h4><table class="kv">
+<tr><td>Package</td><td class="mono">com.aistudio.neurowave.kzrtxm</td></tr>
+<tr><td>Version</td><td>1.0 (Code 1)</td></tr>
+<tr><td>minSdk</td><td class="mono">24 (Android 7.0)</td></tr>
+<tr><td>targetSdk</td><td class="mono">36 (Android 16)</td></tr>
+<tr><td>Language</td><td>Kotlin 2.4</td></tr>
+</table></div>
+<div class="card"><h4>Build Toolchain</h4><table class="kv">
+<tr><td>Android Gradle Plugin</td><td class="mono">9.1.1</td></tr>
+<tr><td>Gradle</td><td class="mono">9.3.1</td></tr>
+<tr><td>Java / JDK</td><td class="mono">21 (Temurin)</td></tr>
+<tr><td>Build-Tools</td><td class="mono">36.0.0</td></tr>
+<tr><td>Compile SDK</td><td class="mono">36.1</td></tr>
+</table></div>
+<div class="card"><h4>UI &amp; Architecture</h4><table class="kv">
+<tr><td>UI Framework</td><td>Jetpack Compose</td></tr>
+<tr><td>Design System</td><td>Material 3 (Obsidian theme)</td></tr>
+<tr><td>Architecture</td><td>MVVM, unidirectional data flow</td></tr>
+<tr><td>State</td><td>Kotlin StateFlow / Flow</td></tr>
+<tr><td>Persistence</td><td>Jetpack DataStore (JSON)</td></tr>
+</table></div>
+<div class="card"><h4>Audio Engine</h4><table class="kv">
+<tr><td>API</td><td class="mono">android.media.AudioTrack</td></tr>
+<tr><td>Signal path</td><td>Real-time DSP, low latency</td></tr>
+<tr><td>Beat range</td><td class="mono">0.1 – 100 Hz</td></tr>
+<tr><td>Carrier range</td><td class="mono">40 – 963 Hz</td></tr>
+<tr><td>Ambient layers</td><td class="mono">16 (6 nature + 4 music + 6 drone)</td></tr>
+</table></div>
+</div>
+<h3>Permissions</h3>
+<table class="data">
+<thead><tr><th>Permission</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td class="mono">FOREGROUND_SERVICE</td><td>Background playback</td></tr>
+<tr><td class="mono">FOREGROUND_SERVICE_MEDIA_PLAYBACK</td><td>Media playback type of the service</td></tr>
+<tr><td class="mono">POST_NOTIFICATIONS</td><td>Playback notice (Android 13+)</td></tr>
+<tr><td class="mono">WAKE_LOCK</td><td>Audio playback during sleep state</td></tr>
+</tbody></table>
+<div class="callout info"><strong>Privacy:</strong> no internet permission, no analytics, no accounts. All settings and custom programs live exclusively on the device.</div>
+</div>
+  <div class="pfoot"><span>User Manual &amp; Reference</span><span>Version 1.0</span><span class="pg">33</span></div>
+</section><section class="sheet doc">
+  <div class="phead"><span class="brand">◆ NEUROWAVE STUDIO</span><span class="ph-sec">Glossary</span></div>
+  <div class="pbody">
+<span class="kicker">Chapter 31</span>
+<h2>Glossary</h2>
+<p class="lead">The most important terms around NeuroWave Studio and brainwave entrainment.</p>
+<div class="glossar"><div class="gl"><b>Beat frequency</b><p>The frequency difference or pulse rate that determines the target band (e.g. 7.83 Hz).</p></div><div class="gl"><b>Carrier frequency</b><p>The audible fundamental on which the beat sits (e.g. 200 Hz).</p></div><div class="gl"><b>Entrainment</b><p>Frequency following: the brain follows a periodic stimulus.</p></div><div class="gl"><b>Binaural</b><p>Two tones split across L/R — the beat arises in the brain.</p></div><div class="gl"><b>Isochronic</b><p>A tone pulses at exactly the target frequency.</p></div><div class="gl"><b>Monaural</b><p>Both tones physically mixed — the beat is directly audible.</p></div><div class="gl"><b>Duty cycle</b><p>Pulse width of isochronic tones, in percent.</p></div><div class="gl"><b>Ramp</b><p>A gliding transition between two beat frequencies.</p></div><div class="gl"><b>Crossfader</b><p>Equal-power control between generator and ambient.</p></div><div class="gl"><b>Oscilloscope</b><p>Real-time display of the waveforms.</p></div><div class="gl"><b>Solfeggio</b><p>An old scale with frequencies such as 528 Hz.</p></div><div class="gl"><b>Schumann resonance</b><p>Natural frequency of the Earth&#x27;s atmosphere, base 7.83 Hz.</p></div><div class="gl"><b>SMR</b><p>Sensorimotor rhythm (13–16 Hz) for calm focus.</p></div></div>
+</div>
+  <div class="pfoot"><span>User Manual &amp; Reference</span><span>Version 1.0</span><span class="pg">34</span></div>
+</section><section class="sheet doc">
+  <div class="phead"><span class="brand">◆ NEUROWAVE STUDIO</span><span class="ph-sec">Operation &amp; Accessibility</span></div>
+  <div class="pbody">
+<span class="kicker">Chapter 32</span>
+<h2>Gestures, Operation &amp; Accessibility</h2>
+<h3>Navigation &amp; Gestures</h3>
+<table class="data">
+<thead><tr><th>Gesture / Action</th><th>Effect</th></tr></thead>
+<tbody>
+<tr><td>Tap the bottom bar</td><td>Switch between the five areas</td></tr>
+<tr><td>Back gesture on a sub-page</td><td>Returns gently to the Studio</td></tr>
+<tr><td>Tap the mini-player</td><td>Opens the Studio</td></tr>
+<tr><td>Play/pause in the mini-player</td><td>Control playback without changing area</td></tr>
+<tr><td>Drag a slider</td><td>Fine adjustment of beat &amp; carrier</td></tr>
+</tbody></table>
+<h3>Responsive Layouts</h3>
+<p>The app adapts automatically: on phones the navigation bar appears at the bottom, on tablets from 720 dp width a side rail with a wider content area up to 760 dp.</p>
+<h3>Eye &amp; Reading Comfort</h3>
+<ul class="tick">
+<li>The dark "Obsidian" theme reduces blue light and glare — ideal for evening and night sessions.</li>
+<li>The band colour code provides an additional visual cue alongside the number.</li>
+<li>Labels are short and high-contrast; the mini-player summarises the status compactly.</li>
+<li>For visually impaired users, playback can be controlled entirely through the notification notice.</li>
+</ul>
+<h3>Language &amp; Numerals</h3>
+<p>All frequency values use the decimal point (e.g. 7.83 Hz). Times are displayed as MM:SS.</p>
+</div>
+  <div class="pfoot"><span>User Manual &amp; Reference</span><span>Version 1.0</span><span class="pg">35</span></div>
+</section><section class="sheet doc">
+  <div class="phead"><span class="brand">◆ NEUROWAVE STUDIO</span><span class="ph-sec">Expansion Packs</span></div>
+  <div class="pbody">
+<span class="kicker">Chapter 33</span>
+<h2>Expansion Packs — 38 Curated Presets</h2>
+<p class="lead">Alongside the classic programmes, NeuroWave Studio ships two curated preset packs: fifteen multi-phase presets for everyday use, learning and sleep (Vol. 2), plus twenty-three presets for business, leadership and sovereign decision-making.</p>
+<h3>Opening the packs</h3>
+<p>Go to the <strong>Presets</strong> area and tap the third switch, <strong>“Expansion Packs (38)”</strong>. The cards appear below a category bar that acts as a filter — tapping the same category again clears it.</p>
+<h3>Anatomy of a card</h3>
+<div class="feature-strip">
+  <div class="fs"><span class="fs-ico">▮</span><b>Category colour</b><p>The stripe on the left and the header carry the category colour: Executive amber, Leadership green, Sovereign violet — below those Fokus, Lernen, Tiefe, Schlaf, Kreativität and Ausgleich.</p></div><div class="fs"><span class="fs-ico">◷</span><b>Duration &amp; method</b><p>Top right shows total duration in minutes and the entrainment method: Binaural, Isochronic, Monaural, Bilateral 3D or Hybrid.</p></div><div class="fs"><span class="fs-ico">≋</span><b>Phase timeline</b><p>The coloured bar is the time axis: each segment is as wide as its phase and carries the colour of its frequency band. A wide segment means a long phase.</p></div><div class="fs"><span class="fs-ico">◈</span><b>Key figures</b><p>The last line names frequency range, carrier frequency, waveform, plus the recommended ambient world and starting level.</p></div>
+</div>
+<h3>Categories at a glance</h3>
+<table class="data"><thead><tr><th>Category</th><th>Presets</th><th>Focus</th></tr></thead><tbody>
+<tr><td><b>Executive</b></td><td class="mono">12</td><td>Founders, executives, decision makers</td></tr>
+<tr><td><b>Leadership</b></td><td class="mono">8</td><td>Leaders, teams, conflict</td></tr>
+<tr><td><b>Fokus</b></td><td class="mono">4</td><td>Concentration, coding, analysis</td></tr>
+<tr><td><b>Schlaf</b></td><td class="mono">3</td><td>Falling asleep, recovery, power nap</td></tr>
+<tr><td><b>Sovereign</b></td><td class="mono">3</td><td>Sole authority, strategy, immunity</td></tr>
+<tr><td><b>Tiefe</b></td><td class="mono">3</td><td>Theta, intuition, lucid states</td></tr>
+<tr><td><b>Ausgleich</b></td><td class="mono">2</td><td>Grounding, calming, wind-down</td></tr>
+<tr><td><b>Lernen</b></td><td class="mono">2</td><td>Intake, recall, exams</td></tr>
+<tr><td><b>Kreativitaet</b></td><td class="mono">1</td><td></td></tr>
+</tbody></table>
+</div>
+  <div class="pfoot"><span>User Manual &amp; Reference</span><span>Version 1.0</span><span class="pg">36</span></div>
+</section><section class="sheet doc">
+  <div class="phead"><span class="brand">◆ NEUROWAVE STUDIO</span><span class="ph-sec">Expansion Packs</span></div>
+  <div class="pbody">
+<span class="kicker">Chapter 33</span>
+<h2>Expansion Packs — Vol. 2 (15 presets)</h2>
+<p>Diese fünfzehn Presets decken Alltag, Lernen, Kreativität, Schlaf und Ausgleich ab.</p>
+<table class="data"><thead><tr><th>Preset</th><th>Min</th><th>Method</th><th>Beat</th><th>Carrier</th><th>Wave</th><th>Ambient</th><th>Level</th></tr></thead><tbody>
+<tr><td><b>Hyper-Coding Sprint</b></td><td class="mono">45</td><td>Hybrid</td><td class="mono">12–40</td><td class="mono">200 Hz</td><td>Warm</td><td>Orbital-Brücke</td><td class="mono">-14</td></tr>
+<tr><td><b>Laser-Analyse</b></td><td class="mono">30</td><td>Isochronic</td><td class="mono">14–16,5</td><td class="mono">240 Hz</td><td>Sine</td><td>Neon-Megacity</td><td class="mono">-16</td></tr>
+<tr><td><b>ADHS-Anker / SMR</b></td><td class="mono">35</td><td>Monaural</td><td class="mono">10–13,5</td><td class="mono">180 Hz</td><td>Sine</td><td>Orbital-Brücke</td><td class="mono">-12</td></tr>
+<tr><td><b>40-Hz-Gamma-Zuendung</b></td><td class="mono">20</td><td>Hybrid</td><td class="mono">10–40</td><td class="mono">256 Hz</td><td>Triangle</td><td>Kristall-Dom</td><td class="mono">-18</td></tr>
+<tr><td><b>Super-Learning</b></td><td class="mono">40</td><td>Binaural</td><td class="mono">7,83–12</td><td class="mono">216 Hz</td><td>Warm</td><td>Aurora-Chor</td><td class="mono">-15</td></tr>
+<tr><td><b>Pruefungs-Recall</b></td><td class="mono">25</td><td>Isochronic</td><td class="mono">10–20</td><td class="mono">220 Hz</td><td>Sine</td><td>Gletscher-Höhle</td><td class="mono">-16</td></tr>
+<tr><td><b>Theta-Durchbruch</b></td><td class="mono">35</td><td>Binaural</td><td class="mono">4,5–10</td><td class="mono">174 Hz</td><td>Saw</td><td>Tape-Kosmos</td><td class="mono">-12</td></tr>
+<tr><td><b>Bilateraler Schreib-Flow</b></td><td class="mono">50</td><td>Bilateral 3D</td><td class="mono">9,5–11</td><td class="mono">192 Hz</td><td>Warm</td><td>Neon-Megacity</td><td class="mono">-14</td></tr>
+<tr><td><b>Kosmische Synaesthesie</b></td><td class="mono">30</td><td>Hybrid</td><td class="mono">5,5–40</td><td class="mono">288 Hz</td><td>Warm</td><td>Gravitation</td><td class="mono">-13</td></tr>
+<tr><td><b>Tiefschlaf-Abstieg</b></td><td class="mono">60</td><td>Binaural</td><td class="mono">1,2–10</td><td class="mono">136,1 Hz</td><td>Sine</td><td>Nachtzug</td><td class="mono">-10</td></tr>
+<tr><td><b>Epsilon-Koma-Reset</b></td><td class="mono">45</td><td>Monaural</td><td class="mono">0,4–6</td><td class="mono">110 Hz</td><td>Sine</td><td>Tiefsee-Abyss</td><td class="mono">-11</td></tr>
+<tr><td><b>20-Minuten-Powernap</b></td><td class="mono">20</td><td>Hybrid</td><td class="mono">4,5–15</td><td class="mono">160 Hz</td><td>Sine</td><td>Nachtwald</td><td class="mono">-12</td></tr>
+<tr><td><b>Schumann-Erdung</b></td><td class="mono">30</td><td>Binaural</td><td class="mono">7,83–11</td><td class="mono">136,1 Hz</td><td>Sine</td><td>Nachtwald</td><td class="mono">-12</td></tr>
+<tr><td><b>Vagus-Reset</b></td><td class="mono">25</td><td>Bilateral 3D</td><td class="mono">6,3–12</td><td class="mono">174 Hz</td><td>Warm</td><td>Tiefsee-Abyss</td><td class="mono">-13</td></tr>
+<tr><td><b>Luzide Schwelle</b></td><td class="mono">40</td><td>Binaural</td><td class="mono">3,8–10</td><td class="mono">144 Hz</td><td>Warm</td><td>Aurora-Chor</td><td class="mono">-14</td></tr>
+</tbody></table>
+</div>
+  <div class="pfoot"><span>User Manual &amp; Reference</span><span>Version 1.0</span><span class="pg">37</span></div>
+</section><section class="sheet doc">
+  <div class="phead"><span class="brand">◆ NEUROWAVE STUDIO</span><span class="ph-sec">Expansion Packs</span></div>
+  <div class="pbody">
+<span class="kicker">Chapter 33</span>
+<h2>Expansion Packs — Executive pack (23 presets) — part 1</h2>
+<p>Twelve presets for business and executive work, eight for leaders, three for sovereign sole authority.</p>
+<table class="data"><thead><tr><th>Preset</th><th>Min</th><th>Method</th><th>Beat</th><th>Carrier</th><th>Wave</th><th>Ambient</th><th>Level</th></tr></thead><tbody>
+<tr><td><b>C-Level Morning Ignition</b></td><td class="mono">15</td><td>Isochronic</td><td class="mono">8–22</td><td class="mono">220 Hz</td><td>Triangle</td><td>Kristall-Dom</td><td class="mono">-16</td></tr>
+<tr><td><b>Verhandlungs-Souveränität</b></td><td class="mono">15</td><td>Isochronic</td><td class="mono">10,5–15</td><td class="mono">210 Hz</td><td>Warm</td><td>Orbital-Brücke</td><td class="mono">-15</td></tr>
+<tr><td><b>Deep-Strategy &amp; Zahlen-Sprint</b></td><td class="mono">45</td><td>Hybrid</td><td class="mono">12–40</td><td class="mono">240 Hz</td><td>Sine</td><td>Neon-Megacity</td><td class="mono">-16</td></tr>
+<tr><td><b>Pitch- &amp; Keynote-Zündung</b></td><td class="mono">12</td><td>Bilateral 3D</td><td class="mono">11–18</td><td class="mono">256 Hz</td><td>Triangle</td><td>Kristall-Dom</td><td class="mono">-17</td></tr>
+<tr><td><b>Krisen-Kälte / Druck-Immunität</b></td><td class="mono">15</td><td>Monaural</td><td class="mono">13–18</td><td class="mono">180 Hz</td><td>Warm</td><td>Gletscher-Höhle</td><td class="mono">-15</td></tr>
+<tr><td><b>Post-Lunch-Fokus-Boost</b></td><td class="mono">20</td><td>Isochronic</td><td class="mono">10–19</td><td class="mono">230 Hz</td><td>Saw</td><td>Neon-Megacity</td><td class="mono">-15</td></tr>
+<tr><td><b>Boardroom-Vision / Querdenker-Flow</b></td><td class="mono">30</td><td>Binaural</td><td class="mono">6,5–40</td><td class="mono">192 Hz</td><td>Warm</td><td>Tape-Kosmos</td><td class="mono">-13</td></tr>
+<tr><td><b>Schwieriges Gespräch / Führungs-Klarheit</b></td><td class="mono">15</td><td>Bilateral 3D</td><td class="mono">9,5–14</td><td class="mono">174 Hz</td><td>Sine</td><td>Aurora-Chor</td><td class="mono">-14</td></tr>
+<tr><td><b>CEO-Powernap ohne Kater</b></td><td class="mono">20</td><td>Hybrid</td><td class="mono">4,5–16</td><td class="mono">160 Hz</td><td>Sine</td><td>Nachtzug</td><td class="mono">-11</td></tr>
+<tr><td><b>Jetlag- &amp; Langstrecken-Reset</b></td><td class="mono">30</td><td>Binaural</td><td class="mono">5,5–15</td><td class="mono">136,1 Hz</td><td>Warm</td><td>Tiefsee-Abyss</td><td class="mono">-12</td></tr>
+<tr><td><b>Feierabend-Cut / Cortisol-Abschaltung</b></td><td class="mono">20</td><td>Bilateral 3D</td><td class="mono">6,2–18</td><td class="mono">174 Hz</td><td>Sine</td><td>Nachtwald</td><td class="mono">-12</td></tr>
+<tr><td><b>Executive Deep-Sleep Recovery</b></td><td class="mono">50</td><td>Binaural</td><td class="mono">1–10</td><td class="mono">128 Hz</td><td>Sine</td><td>Tiefsee-Abyss</td><td class="mono">-10</td></tr>
+</tbody></table>
+</div>
+  <div class="pfoot"><span>User Manual &amp; Reference</span><span>Version 1.0</span><span class="pg">38</span></div>
+</section><section class="sheet doc">
+  <div class="phead"><span class="brand">◆ NEUROWAVE STUDIO</span><span class="ph-sec">Expansion Packs</span></div>
+  <div class="pbody">
+<span class="kicker">Chapter 33</span>
+<h2>Expansion Packs — Executive pack (23 presets) — part 2</h2>
+<p>Continued: leadership and sovereign presets.</p>
+<table class="data"><thead><tr><th>Preset</th><th>Min</th><th>Method</th><th>Beat</th><th>Carrier</th><th>Wave</th><th>Ambient</th><th>Level</th></tr></thead><tbody>
+<tr><td><b>Empathische Führung / Aktives Zuhören</b></td><td class="mono">15</td><td>Binaural</td><td class="mono">9–12</td><td class="mono">174 Hz</td><td>Warm</td><td>Aurora-Chor</td><td class="mono">-14</td></tr>
+<tr><td><b>Konflikt-Mediation / Deeskalation</b></td><td class="mono">15</td><td>Bilateral 3D</td><td class="mono">8,5–15</td><td class="mono">180 Hz</td><td>Sine</td><td>Tiefsee-Abyss</td><td class="mono">-14</td></tr>
+<tr><td><b>Anti-Decision-Fatigue / Entscheidungs-Reset</b></td><td class="mono">20</td><td>Hybrid</td><td class="mono">10–40</td><td class="mono">220 Hz</td><td>Sine</td><td>Orbital-Brücke</td><td class="mono">-15</td></tr>
+<tr><td><b>Townhall- &amp; Team-Charisma</b></td><td class="mono">12</td><td>Isochronic</td><td class="mono">11–18</td><td class="mono">240 Hz</td><td>Triangle</td><td>Kristall-Dom</td><td class="mono">-16</td></tr>
+<tr><td><b>Loslassen &amp; Delegieren</b></td><td class="mono">20</td><td>Monaural</td><td class="mono">7,83–16</td><td class="mono">136,1 Hz</td><td>Warm</td><td>Nachtwald</td><td class="mono">-12</td></tr>
+<tr><td><b>Change-Management-Resilienz</b></td><td class="mono">25</td><td>Hybrid</td><td class="mono">10–14</td><td class="mono">192 Hz</td><td>Warm</td><td>Gletscher-Höhle</td><td class="mono">-15</td></tr>
+<tr><td><b>Mitarbeiter-Coaching &amp; Menschenkenntnis</b></td><td class="mono">25</td><td>Binaural</td><td class="mono">7,2–11</td><td class="mono">210 Hz</td><td>Sine</td><td>Tape-Kosmos</td><td class="mono">-13</td></tr>
+<tr><td><b>Führungs-Regeneration / Burnout-Schutz</b></td><td class="mono">30</td><td>Binaural</td><td class="mono">3,5–12</td><td class="mono">144 Hz</td><td>Sine</td><td>Nachtzug</td><td class="mono">-11</td></tr>
+<tr><td><b>Eiserner Thron / Absolute Entschlusskraft</b></td><td class="mono">20</td><td>Isochronic</td><td class="mono">14–19</td><td class="mono">220 Hz</td><td>Saw</td><td>Orbital-Brücke</td><td class="mono">-15</td></tr>
+<tr><td><b>Machiavelli-Schachbrett / Großstrategie</b></td><td class="mono">40</td><td>Hybrid</td><td class="mono">7,5–40</td><td class="mono">256 Hz</td><td>Warm</td><td>Gravitation</td><td class="mono">-14</td></tr>
+<tr><td><b>Souveräne Einsamkeit / Stoische Immunität</b></td><td class="mono">25</td><td>Monaural</td><td class="mono">8,5–15</td><td class="mono">160 Hz</td><td>Sine</td><td>Gletscher-Höhle</td><td class="mono">-13</td></tr>
+</tbody></table>
+</div>
+  <div class="pfoot"><span>User Manual &amp; Reference</span><span>Version 1.0</span><span class="pg">39</span></div>
+</section><section class="sheet doc">
+  <div class="phead"><span class="brand">◆ NEUROWAVE STUDIO</span><span class="ph-sec">Expansion Packs</span></div>
+  <div class="pbody">
+<span class="kicker">Chapter 33</span>
+<h2>Expansion Packs — Usage &amp; Notes</h2>
+<h3>Applying a preset to the studio</h3>
+<p>Tap a card. The dialog shows the description, the key figures, the <strong>real frequency curve</strong> across the whole runtime, and every phase individually with duration, frequency range and ramp shape (linear, smooth, exponential).<br><br><strong>“Im Studio anwenden”</strong> (Apply in studio) transfers method, carrier waveform, carrier frequency, starting beat and ambient level straight into the studio area and switches there.</p>
+<div class="callout info"><strong>What the curve shows:</strong> the graph is not an estimate — it is computed by the app's actual ramp evaluator, the same function that drives playback.</div>
+<div class="callout warn"><strong>Please note:</strong> these packs are suggestions for frequency ramps, not medical applications and not a substitute for medical advice. If you have epilepsy, a pacemaker or are pregnant, consult a doctor first.</div>
+<div class="callout tip"><strong>Tip:</strong> Combine a pack preset with a matching ambient world — each card suggests one.</div>
+</div>
+  <div class="pfoot"><span>User Manual &amp; Reference</span><span>Version 1.0</span><span class="pg">40</span></div>
+</section><section class="sheet doc">
+  <div class="phead"><span class="brand">◆ NEUROWAVE STUDIO</span><span class="ph-sec">Closing</span></div>
+  <div class="pbody">
+<span class="kicker">Chapter 34</span>
+<h2>Support, Updates &amp; Closing</h2>
+<div class="final-box">
+  <div class="fb-icon">◆</div>
+  <h3>Enjoy NeuroWave Studio</h3>
+  <p>You now have everything at hand to guide your brainwaves deliberately — from a quick focus program to a multi-phase tool you designed yourself. Just begin: open the app, pick a band, press play.</p>
+</div>
+<h3>Quick Reference — Numbers &amp; Facts</h3>
+<div class="stats">
+  <div class="stat"><b>64</b><span>programmes in total</span></div>
+  <div class="stat"><b>35</b><span>LunarSight frequencies</span></div>
+  <div class="stat"><b>6</b><span>frequency bands</span></div>
+  <div class="stat"><b>5</b><span>entrainment modes</span></div>
+  <div class="stat"><b>16</b><span>ambient layers</span></div>
+  <div class="stat"><b>100 Hz</b><span>max. beat frequency</span></div>
+</div>
+<h3>Update &amp; Reinstall</h3>
+<p>Newer APK versions simply install over the existing one — settings and custom programs are preserved. On conflicts a reinstall is enough; stored data lives in the app directory.</p>
+<div class="callout info"><strong>Contact &amp; feedback:</strong> suggestions for frequency programs or operation are welcome. Describe the situation as precisely as you can (band, mode, carrier) — that way a program can be tuned specifically.</div>
+<div class="endline">— End of the manual · NeuroWave Studio v1.0 · 33 chapters —</div>
+</div>
+  <div class="pfoot"><span>User Manual &amp; Reference</span><span>Version 1.0</span><span class="pg">41</span></div>
+</section></body></html>
