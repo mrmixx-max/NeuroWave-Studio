@@ -19,3 +19,6 @@ debug.keystore
 
 # Rust-Build-Artefakte der Vol.-2-Engine
 windows/AmbientEngineV2/target/
+
+# Editor-/Generator-Temporaerdateien
+.chapter_*.tmp
