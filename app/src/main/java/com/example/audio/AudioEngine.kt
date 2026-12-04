@@ -99,6 +99,35 @@ object AudioEngine {
     private val pauseRequested = AtomicBoolean(false)
     private val lifecycleLock = Any()
 
+    // --- Aufnahme / Export (WAV bzw. M4A/AAC) ---
+    @Volatile
+    var recorder: PcmRecorder? = null
+        private set
+
+    val isRecording: Boolean get() = recorder != null
+
+    /**
+     * Startet eine Aufnahme der fertig gemischten Ausgabe.
+     * Ohne Wirkung, wenn bereits eine Aufnahme laeuft.
+     */
+    fun startRecording(dir: java.io.File, format: RecordFormat): PcmRecorder {
+        recorder?.let { return it }
+        val rec = PcmRecorder.start(
+            dir, "NeuroWave", format,
+            SAMPLE_RATE, 2, CHUNK_FRAMES * 2
+        )
+        recorder = rec
+        return rec
+    }
+
+    /** Beendet die Aufnahme und gibt den Recorder (mit fertiger Datei) zurueck. */
+    fun stopRecording(): PcmRecorder? {
+        val r = recorder ?: return null
+        recorder = null
+        r.stop()
+        return r
+    }
+
     @Volatile
     private var audioThread: Thread? = null
 
@@ -628,6 +657,9 @@ object AudioEngine {
                 }
 
                 audioTrack.write(pcmBuffer, 0, pcmBuffer.size)
+
+                // Aufnahme mitschreiben (nicht blockierend, eigener Thread)
+                recorder?.write(pcmBuffer, 0, pcmBuffer.size)
 
                 // Graceful click-free pause completion
                 if (pauseRequested.get() && pauseFade <= 0.001) {

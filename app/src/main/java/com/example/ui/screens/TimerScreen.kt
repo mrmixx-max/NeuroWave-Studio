@@ -44,7 +44,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.font.FontWeight
+import com.example.audio.RecordFormat
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.audio.EnginePlaybackStatus
@@ -545,6 +555,103 @@ fun TimerScreen(
                             checkedThumbColor = ObsidianBase,
                             checkedTrackColor = band.color
                         )
+                    )
+                }
+            }
+        }
+
+        // ---------------- Aufnahme / Export der Ausgabe ----------------
+        item {
+            val recording by viewModel.recording.collectAsState()
+            val lastExport by viewModel.lastExport.collectAsState()
+            val exportError by viewModel.exportError.collectAsState()
+            var format by remember { mutableStateOf(RecordFormat.WAV) }
+
+            // Halbsekundentakt fuer die Laufzeitanzeige
+            var tick by remember { mutableIntStateOf(0) }
+            LaunchedEffect(recording != null) {
+                while (recording != null) {
+                    kotlinx.coroutines.delay(500)
+                    tick++
+                }
+            }
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(ObsidianCard)
+                    .border(1.dp, ObsidianBorder, RoundedCornerShape(20.dp))
+                    .padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    text = "AUFNAHME / EXPORT",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = TextSecondary
+                )
+                Text(
+                    text = "Die Aufnahme erfasst exakt das, was du hörst - inklusive Ambient und Lautstärke. WAV ist verlustfrei (16 Bit), M4A spart Platz (AAC 192 kbit/s).",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextMuted
+                )
+
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    RecordFormat.values().forEach { f ->
+                        FadeChip(f.label(), format == f, band.color) { format = f }
+                    }
+                }
+
+                Button(
+                    onClick = {
+                        if (recording == null) viewModel.startExport(format)
+                        else viewModel.stopExport()
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (recording == null) band.color else Color(0xFFE5484D),
+                        contentColor = ObsidianBase
+                    )
+                ) {
+                    Text(
+                        text = if (recording == null) "Aufnahme starten" else "Aufnahme stoppen",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
+                recording?.let { rec ->
+                    // tick erzwingt die Neuberechnung der Laufzeit
+                    val secs = rec.elapsedSeconds() + tick * 0L
+                    Text(
+                        text = String.format(
+                            java.util.Locale.GERMANY,
+                            "\u25CF Aufnahme läuft   %02d:%02d",
+                            secs / 60,
+                            secs % 60
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Color(0xFFE5484D),
+                        fontFamily = JetBrainsMonoFontFamily
+                    )
+                }
+
+                lastExport?.let { path ->
+                    Text(
+                        text = "Gespeichert in: $path",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color(0xFF3DD68C)
+                    )
+                }
+
+                exportError?.let { err ->
+                    Text(
+                        text = "Fehler: $err",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color(0xFFE5484D)
                     )
                 }
             }

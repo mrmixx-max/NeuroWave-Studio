@@ -5,6 +5,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.audio.AudioEngine
 import com.example.audio.AudioEngineService
+import com.example.audio.AudioExporter
+import com.example.audio.RecordFormat
 import com.example.audio.DspParams
 import com.example.audio.EnginePlaybackStatus
 import com.example.data.PreferencesRepository
@@ -144,6 +146,64 @@ class NeuroWaveViewModel(application: Application) : AndroidViewModel(applicatio
 
     val playbackStatus: StateFlow<EnginePlaybackStatus> = AudioEngine.status
     val oscilloscopeSnapshot: StateFlow<OscilloscopeSnapshot> = AudioEngine.oscilloscope
+
+    // --- Aufnahme / Export der Ausgabe (WAV bzw. M4A/AAC) ---
+
+    /** Laufende Aufnahme (null = keine). */
+    data class RecordingUi(
+        val format: RecordFormat,
+        val startedAtMs: Long = android.os.SystemClock.elapsedRealtime()
+    ) {
+        fun elapsedSeconds(): Long =
+            (android.os.SystemClock.elapsedRealtime() - startedAtMs) / 1000L
+    }
+
+    private val _recording = MutableStateFlow<RecordingUi?>(null)
+    val recording: StateFlow<RecordingUi?> = _recording.asStateFlow()
+
+    private val _lastExport = MutableStateFlow<String?>(null)
+    val lastExport: StateFlow<String?> = _lastExport.asStateFlow()
+
+    private val _exportError = MutableStateFlow<String?>(null)
+    val exportError: StateFlow<String?> = _exportError.asStateFlow()
+
+    /** Startet die Aufnahme der hörbaren Ausgabe. Startet bei Bedarf die Wiedergabe. */
+    fun startExport(format: RecordFormat) {
+        if (AudioEngine.isRecording) return
+        val ctx = getApplication<Application>()
+        _exportError.value = null
+        _lastExport.value = null
+        runCatching {
+            if (!playbackStatus.value.isPlaying) {
+                AudioEngineService.startPlayback(ctx)
+            }
+            AudioEngine.startRecording(AudioExporter.workDir(ctx), format)
+        }.onSuccess {
+            _recording.value = RecordingUi(format)
+        }.onFailure {
+            _exportError.value = it.message ?: it.javaClass.simpleName
+        }
+    }
+
+    /** Beendet die Aufnahme und veröffentlicht die Datei in der Musikbibliothek. */
+    fun stopExport() {
+        val st = _recording.value ?: return
+        _recording.value = null
+        val ctx = getApplication<Application>()
+        val rec = AudioEngine.stopRecording()
+        if (rec == null) {
+            _exportError.value = "Keine Aufnahme aktiv"
+            return
+        }
+        runCatching { AudioExporter.publish(ctx, rec.file, st.format) }
+            .onSuccess { _lastExport.value = it }
+            .onFailure { _exportError.value = it.message ?: it.javaClass.simpleName }
+    }
+
+    fun clearExportMessage() {
+        _lastExport.value = null
+        _exportError.value = null
+    }
 
     private var saveJob: Job? = null
 

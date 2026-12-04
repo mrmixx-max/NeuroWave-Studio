@@ -194,7 +194,36 @@ enum class DefaultAmbientSound(val displayName: String) {
     CELESTIAL_PAD("Sphärenklang (Ambient-Pad)"),
     AETHER_HARP("Äther-Harfe"),
     TEMPLE_BOWLS("Tempel-Klangschalen"),
-    HARMONIC_DRONE("Generativer Tiefen-Drone");
+    HARMONIC_DRONE("Generativer Tiefen-Drone"),
+    // --- Zusätzliche Drone-Klangwelten ---
+    SPACE_DRONE("Weltraum-Drohne"),
+    MONOCHORD("Tibetisches Monochord"),
+    CATHEDRAL_ORGAN("Kathedralen-Orgel"),
+    DEEP_GONG("Tiefer Gong"),
+    CHOIR_DRONE("Chor-Drone"),
+    CRYSTAL("Kristall-Klang");
+
+    /** Englische Bezeichnung (für die englische App-Variante). */
+    val displayNameEn: String
+        get() = when (this) {
+            NONE -> "No ambience (pure)"
+            OCEAN -> "Ocean surf"
+            RAIN -> "Summer night rain"
+            WIND -> "Mountain wind & forest"
+            FIRE -> "Crackling campfire"
+            PINK_NOISE -> "Pink noise"
+            BROWN_NOISE -> "Dark brown noise"
+            CELESTIAL_PAD -> "Celestial pad"
+            AETHER_HARP -> "Aether harp"
+            TEMPLE_BOWLS -> "Temple singing bowls"
+            HARMONIC_DRONE -> "Generative deep drone"
+            SPACE_DRONE -> "Deep space drone"
+            MONOCHORD -> "Tibetan monochord"
+            CATHEDRAL_ORGAN -> "Cathedral organ"
+            DEEP_GONG -> "Deep gong"
+            CHOIR_DRONE -> "Choir drone"
+            CRYSTAL -> "Crystal shimmer"
+        }
 
     fun toAmbientLayers(): AmbientLayers = when (this) {
         NONE -> AmbientLayers(0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f)
@@ -208,6 +237,13 @@ enum class DefaultAmbientSound(val displayName: String) {
         AETHER_HARP -> AmbientLayers(aetherHarp = 0.58f, celestialPad = 0.32f, ocean = 0f, templeBowls = 0.12f)
         TEMPLE_BOWLS -> AmbientLayers(templeBowls = 0.62f, harmonicDrone = 0.32f, wind = 0.18f, ocean = 0f, celestialPad = 0f)
         HARMONIC_DRONE -> AmbientLayers(harmonicDrone = 0.62f, celestialPad = 0.28f, brownNoise = 0.16f, ocean = 0f, templeBowls = 0f)
+        // --- Zusätzliche Drone-Klangwelten ---
+        SPACE_DRONE -> AmbientLayers(spaceDrone = 0.72f, harmonicDrone = 0.30f, crystal = 0.10f, ocean = 0f, celestialPad = 0f, templeBowls = 0f)
+        MONOCHORD -> AmbientLayers(monochord = 0.68f, harmonicDrone = 0.24f, deepGong = 0.14f, ocean = 0f, celestialPad = 0f, templeBowls = 0f)
+        CATHEDRAL_ORGAN -> AmbientLayers(cathedralOrgan = 0.66f, choirDrone = 0.24f, crystal = 0.12f, ocean = 0f, celestialPad = 0f, templeBowls = 0f)
+        DEEP_GONG -> AmbientLayers(deepGong = 0.64f, harmonicDrone = 0.28f, spaceDrone = 0.22f, ocean = 0f, celestialPad = 0f, templeBowls = 0f)
+        CHOIR_DRONE -> AmbientLayers(choirDrone = 0.64f, celestialPad = 0.30f, crystal = 0.16f, ocean = 0f, templeBowls = 0f)
+        CRYSTAL -> AmbientLayers(crystal = 0.58f, choirDrone = 0.26f, celestialPad = 0.24f, ocean = 0f, templeBowls = 0f)
     }
 }
 
@@ -289,12 +325,21 @@ data class AmbientLayers(
     val celestialPad: Float = 0.35f,
     val aetherHarp: Float = 0.0f,
     val templeBowls: Float = 0.15f,
-    val harmonicDrone: Float = 0.0f
+    val harmonicDrone: Float = 0.0f,
+    // Zusätzliche Drone-Klangwelten
+    val spaceDrone: Float = 0.0f,
+    val monochord: Float = 0.0f,
+    val cathedralOrgan: Float = 0.0f,
+    val deepGong: Float = 0.0f,
+    val choirDrone: Float = 0.0f,
+    val crystal: Float = 0.0f
 ) {
     val hasActiveSound: Boolean
         get() = ocean > 0.005f || rain > 0.005f || wind > 0.005f || fire > 0.005f ||
             pinkNoise > 0.005f || brownNoise > 0.005f || celestialPad > 0.005f ||
-            aetherHarp > 0.005f || templeBowls > 0.005f || harmonicDrone > 0.005f
+            aetherHarp > 0.005f || templeBowls > 0.005f || harmonicDrone > 0.005f ||
+            spaceDrone > 0.005f || monochord > 0.005f || cathedralOrgan > 0.005f ||
+            deepGong > 0.005f || choirDrone > 0.005f || crystal > 0.005f
 }
 
 data class MixerState(

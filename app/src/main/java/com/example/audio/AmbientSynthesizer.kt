@@ -137,6 +137,34 @@ class AmbientSynthesizer(private val sampleRate: Int = 44100) {
     private var dronePhaseDetune = 0.0
     private var droneLfo = 0.0
 
+    // --- Zusätzliche Drone-Klangwelten ---
+    // 5) Deep Space Drone (zwei Subbass-Oszillatoren + Rausch-Sweep)
+    private var spacePh1 = 0.0
+    private var spacePh2 = 0.0
+    private var spaceLpL = 0.0
+    private var spaceLpR = 0.0
+    // 6) Tibetan Monochord (gestrichene Saite)
+    private val monPhases = DoubleArray(5)
+    private var monBow = 0.0
+    private var monLfo = 0.0
+    // 7) Cathedral Organ (sechs Register + Tremolo)
+    private val organRegs = doubleArrayOf(65.41, 130.81, 196.0, 261.63, 392.0, 523.25)
+    private val organPhases = DoubleArray(6)
+    private var organTrem = 0.0
+    // 8) Deep Gong (inharmonische Teiltöne mit Langnachhall)
+    private val gongMults = doubleArrayOf(1.0, 1.41, 2.09, 2.93, 4.11)
+    private val gongPhases = DoubleArray(5)
+    private var gongEnv = 0.0
+    private var gongTimer = 6.0
+    // 9) Choir Drone (vokalartige Partiale mit Vibrato)
+    private val choirPhases = DoubleArray(5)
+    private var choirVib = 0.0
+    // 10) Crystal Shimmer (hohe Teiltöne, zufällige Amplitudenmodulation)
+    private val crystalPartials = doubleArrayOf(1046.5, 1318.5, 1568.0, 2093.0, 2637.0, 3136.0)
+    private val crystalPhases = DoubleArray(6)
+    private val crystalAmp = DoubleArray(6)
+    private var crystalTimer = 0.5
+
     // --- Lush Stereo Algorithmic Ping-Pong Reverb / Delay Bus ---
     private val delayLenL = (sampleRate * 0.297).toInt()
     private val delayLenR = (sampleRate * 0.419).toInt()
@@ -158,6 +186,12 @@ class AmbientSynthesizer(private val sampleRate: Int = 44100) {
     private var smHarp = 0.0
     private var smBowls = 0.0
     private var smDrone = 0.0
+    private var smSpace = 0.0
+    private var smMonochord = 0.0
+    private var smOrgan = 0.0
+    private var smGong = 0.0
+    private var smChoir = 0.0
+    private var smCrystal = 0.0
 
     // Output holder (avoids Pair allocation)
     var outL: Double = 0.0
@@ -177,6 +211,12 @@ class AmbientSynthesizer(private val sampleRate: Int = 44100) {
         smHarp += (layers.aetherHarp - smHarp) * alpha
         smBowls += (layers.templeBowls - smBowls) * alpha
         smDrone += (layers.harmonicDrone - smDrone) * alpha
+        smSpace += (layers.spaceDrone - smSpace) * alpha
+        smMonochord += (layers.monochord - smMonochord) * alpha
+        smOrgan += (layers.cathedralOrgan - smOrgan) * alpha
+        smGong += (layers.deepGong - smGong) * alpha
+        smChoir += (layers.choirDrone - smChoir) * alpha
+        smCrystal += (layers.crystal - smCrystal) * alpha
 
         var dryL = 0.0
         var dryR = 0.0
@@ -470,6 +510,135 @@ class AmbientSynthesizer(private val sampleRate: Int = 44100) {
             dryR += droneR * 0.8
             wetSendL += droneL * 0.35
             wetSendR += droneR * 0.35
+        }
+
+        // 11. Deep Space Drone (Subbass + langsamer Rausch-Sweep)
+        if (smSpace > 0.0005) {
+            spacePh1 += twoPi * 36.71 * invSr
+            spacePh2 += twoPi * 55.0 * invSr
+            if (spacePh1 >= twoPi) spacePh1 -= twoPi
+            if (spacePh2 >= twoPi) spacePh2 -= twoPi
+            val sub = sin(spacePh1) + sin(spacePh2) * 0.55
+            spaceLpL += (pL - spaceLpL) * 0.004
+            spaceLpR += (pR - spaceLpR) * 0.004
+            val sweep = (spaceLpL + spaceLpR) * 0.45
+            val sL = (sub / 1.55 + sweep) * smSpace * 0.42
+            val sR = (sub / 1.55 + sweep) * smSpace * 0.42
+            dryL += sL * 0.85
+            dryR += sR * 0.85
+            wetSendL += sL * 0.30
+            wetSendR += sR * 0.30
+        }
+
+        // 12. Tibetan Monochord (gestrichene Saite: Grundton + Obertöne + Bogen)
+        if (smMonochord > 0.0005) {
+            monLfo += twoPi * 0.18 * invSr
+            if (monLfo >= twoPi) monLfo -= twoPi
+            var s = 0.0
+            for (i in 0 until 5) {
+                val mult = (i + 1).toDouble()
+                val det = 1.0 + 0.0018 * i
+                monPhases[i] += twoPi * 65.41 * mult * det * invSr
+                if (monPhases[i] >= twoPi) monPhases[i] -= twoPi
+                s += sin(monPhases[i]) / mult
+            }
+            monBow += (pL - monBow) * 0.012
+            val vib = 0.88 + 0.12 * sin(monLfo)
+            val v = (s / 2.2) * vib + monBow * 0.5
+            val vL = v * smMonochord * 0.40
+            val vR = v * smMonochord * 0.40
+            dryL += vL
+            dryR += vR
+            wetSendL += vL * 0.35
+            wetSendR += vR * 0.35
+        }
+
+        // 13. Cathedral Organ (sechs Register mit Tremolo)
+        if (smOrgan > 0.0005) {
+            organTrem += twoPi * 0.22 * invSr
+            if (organTrem >= twoPi) organTrem -= twoPi
+            var s = 0.0
+            for (i in 0 until 6) {
+                organPhases[i] += twoPi * organRegs[i] * invSr
+                if (organPhases[i] >= twoPi) organPhases[i] -= twoPi
+                s += sin(organPhases[i]) / (1.4 + i)
+            }
+            val trem = 0.85 + 0.15 * sin(organTrem)
+            val v = (s / 1.9) * trem * smOrgan * 0.46
+            dryL += v * 0.7
+            dryR += v * 0.7
+            wetSendL += v * 0.6
+            wetSendR += v * 0.6
+        }
+
+        // 14. Deep Gong (inharmonische Teiltöne mit langem Nachhall)
+        if (smGong > 0.0005) {
+            gongTimer -= invSr
+            if (gongTimer <= 0.0) {
+                gongEnv = 1.0
+                gongTimer = 9.0 + (nextWhite() + 1.0) * 4.0
+            }
+            var s = 0.0
+            for (i in 0 until 5) {
+                gongPhases[i] += twoPi * (49.0 * gongMults[i]) * invSr
+                if (gongPhases[i] >= twoPi) gongPhases[i] -= twoPi
+                s += sin(gongPhases[i]) / (1.0 + i * 0.8)
+            }
+            gongEnv *= 0.99992
+            val v = (s / 2.1) * (0.45 + 0.55 * gongEnv) * smGong * 0.46
+            dryL += v * 0.75
+            dryR += v * 0.75
+            wetSendL += v * 0.55
+            wetSendR += v * 0.55
+        }
+
+        // 15. Choir Drone (vokalartige Partiale mit Vibrato)
+        if (smChoir > 0.0005) {
+            choirVib += twoPi * 4.6 * invSr
+            if (choirVib >= twoPi) choirVib -= twoPi
+            var s = 0.0
+            for (i in 0 until 5) {
+                val mult = (i + 1).toDouble()
+                val det = 1.0 + 0.0022 * (i - 2)
+                choirPhases[i] += twoPi * 130.81 * mult * det * invSr
+                if (choirPhases[i] >= twoPi) choirPhases[i] -= twoPi
+                val w = when (i) {
+                    0 -> 1.00
+                    1 -> 1.25
+                    2 -> 0.75
+                    3 -> 0.40
+                    else -> 0.22
+                }
+                s += sin(choirPhases[i]) * w
+            }
+            val vib = 1.0 + 0.004 * sin(choirVib)
+            val v = (s / 3.6) * vib * smChoir * 0.40
+            dryL += v * 0.7
+            dryR += v * 0.7
+            wetSendL += v * 0.65
+            wetSendR += v * 0.65
+        }
+
+        // 16. Crystal Shimmer (hohe Teiltöne mit zufälliger Amplitudenmodulation)
+        if (smCrystal > 0.0005) {
+            crystalTimer -= invSr
+            if (crystalTimer <= 0.0) {
+                crystalTimer = 0.6 + (nextWhite() + 1.0) * 1.1
+                val k = ((nextWhite() + 1.0) * 0.5 * 6.0).toInt().coerceIn(0, 5)
+                crystalAmp[k] = 0.25 + (nextWhite() + 1.0) * 0.5 * 0.75
+            }
+            var s = 0.0
+            for (i in 0 until 6) {
+                crystalPhases[i] += twoPi * crystalPartials[i] * invSr
+                if (crystalPhases[i] >= twoPi) crystalPhases[i] -= twoPi
+                crystalAmp[i] *= 0.99985
+                s += sin(crystalPhases[i]) * crystalAmp[i]
+            }
+            val v = (s / 2.4) * smCrystal * 0.30
+            dryL += v * 0.75
+            dryR += v * 0.75
+            wetSendL += v * 0.85
+            wetSendR += v * 0.85
         }
 
         // --- Stereo Ping-Pong Algorithmic Reverb / Delay Bus ---

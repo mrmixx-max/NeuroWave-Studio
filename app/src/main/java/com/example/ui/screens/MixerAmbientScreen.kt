@@ -334,6 +334,86 @@ fun MixerAmbientScreen(
                 )
             }
         }
+
+        // 6. Zusätzliche Drone-Klangwelten (6 durchgehende Engines)
+        item {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(ObsidianCard)
+                    .border(1.dp, AccentSecondary.copy(alpha = 0.4f), RoundedCornerShape(22.dp))
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(
+                    text = "DRONE-KLANGWELTEN",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = AccentSecondary,
+                    letterSpacing = 0.8.sp
+                )
+                Text(
+                    text = "Sechs zusätzliche durchgehende Drone-Klangwelten mit langem Nachhall - ideal als tragende Klangfläche unter den Wirksounds.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextSecondary
+                )
+
+                AmbientLayerFader(
+                    title = "Weltraum-Drohne",
+                    subtitle = "Subbass-Sphäre mit langsamem Rausch-Sweep",
+                    icon = Icons.Filled.Air,
+                    accent = Color(0xFF5B8DEF),
+                    value = layers.spaceDrone,
+                    onChange = { v -> viewModel.updateAmbientLayers { it.copy(spaceDrone = v) } },
+                    tag = "ambient_slider_space"
+                )
+                AmbientLayerFader(
+                    title = "Tibetisches Monochord",
+                    subtitle = "Gestrichene Saite mit Grundton und Obertönen",
+                    icon = Icons.Filled.GraphicEq,
+                    accent = Color(0xFFE8B84B),
+                    value = layers.monochord,
+                    onChange = { v -> viewModel.updateAmbientLayers { it.copy(monochord = v) } },
+                    tag = "ambient_slider_monochord"
+                )
+                AmbientLayerFader(
+                    title = "Kathedralen-Orgel",
+                    subtitle = "Sechs Register mit langsamem Tremolo",
+                    icon = Icons.Filled.NotificationsActive,
+                    accent = Color(0xFFB08CFF),
+                    value = layers.cathedralOrgan,
+                    onChange = { v -> viewModel.updateAmbientLayers { it.copy(cathedralOrgan = v) } },
+                    tag = "ambient_slider_organ"
+                )
+                AmbientLayerFader(
+                    title = "Tiefer Gong",
+                    subtitle = "Inharmonischer Langnachhall, rund 9 Sekunden",
+                    icon = Icons.Filled.Waves,
+                    accent = Color(0xFFD98F4B),
+                    value = layers.deepGong,
+                    onChange = { v -> viewModel.updateAmbientLayers { it.copy(deepGong = v) } },
+                    tag = "ambient_slider_gong"
+                )
+                AmbientLayerFader(
+                    title = "Chor-Drone",
+                    subtitle = "Vokalartige Klangfläche mit sanftem Vibrato",
+                    icon = Icons.Filled.MusicNote,
+                    accent = Color(0xFF7BD8B0),
+                    value = layers.choirDrone,
+                    onChange = { v -> viewModel.updateAmbientLayers { it.copy(choirDrone = v) } },
+                    tag = "ambient_slider_choir"
+                )
+                AmbientLayerFader(
+                    title = "Kristall-Klang",
+                    subtitle = "Hohe Teiltonen mit zufälligem Schimmern",
+                    icon = Icons.Filled.AutoAwesome,
+                    accent = Color(0xFF64E8FF),
+                    value = layers.crystal,
+                    onChange = { v -> viewModel.updateAmbientLayers { it.copy(crystal = v) } },
+                    tag = "ambient_slider_crystal"
+                )
+            }
+        }
     }
 }
 
