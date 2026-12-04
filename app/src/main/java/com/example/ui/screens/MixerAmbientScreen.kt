@@ -412,6 +412,15 @@ fun MixerAmbientScreen(
                     onChange = { v -> viewModel.updateAmbientLayers { it.copy(crystal = v) } },
                     tag = "ambient_slider_crystal"
                 )
+                AmbientLayerFader(
+                    title = "Blade-Runner-Fläche",
+                    subtitle = "Detunetes Analog-Pad mit Filter-Sweep, Subbass, Glocken und Regen",
+                    icon = Icons.Filled.Waves,
+                    accent = Color(0xFFFF6B9D),
+                    value = layers.cyberpunk,
+                    onChange = { v -> viewModel.updateAmbientLayers { it.copy(cyberpunk = v) } },
+                    tag = "ambient_slider_cyberpunk"
+                )
             }
         }
     }

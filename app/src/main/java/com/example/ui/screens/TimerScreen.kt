@@ -656,6 +656,46 @@ fun TimerScreen(
                 }
             }
         }
+
+        // ---------------- Sicherheitshinweis ----------------
+        item {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(ObsidianCard)
+                    .border(1.dp, Color(0xFFFFC14D).copy(alpha = 0.45f), RoundedCornerShape(20.dp))
+                    .padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = "\u26A0  SICHERHEITSHINWEIS",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = Color(0xFFFFC14D),
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 0.8.sp
+                )
+                Text(
+                    text = "Nicht anwenden bei Epilepsie oder anderen Anfallsleiden, " +
+                        "bei implantiertem Herzschrittmacher oder Defibrillator, " +
+                        "in der Schwangerschaft sowie bei akuten psychiatrischen Erkrankungen.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextSecondary
+                )
+                Text(
+                    text = "Delta-, Theta- und Epsilon-Programme niemals im Straßenverkehr " +
+                        "oder beim Bedienen von Maschinen hören.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextSecondary
+                )
+                Text(
+                    text = "Leise hören – 60 % Lautstärke genügen. " +
+                        "Bei Unwohlsein, Schwindel oder Kopfschmerzen sofort abbrechen.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextSecondary
+                )
+            }
+        }
     }
 }
 

@@ -33,6 +33,13 @@ class AmbientSynthesizer(private val sampleRate: Int = 44100) {
     private val pinkL = DoubleArray(7)
     private val pinkR = DoubleArray(7)
 
+    /// Naiver Sägezahn aus einer Phase im Bereich 0..2π (Ausgabe -1..1).
+    /// Trägt das Analog-Pad der Blade-Runner-Fläche.
+    private fun sawOsc(phase: Double): Double {
+        val t = phase / twoPi
+        return 2.0 * (t - kotlin.math.floor(t + 0.5))
+    }
+
     private fun nextPink(state: DoubleArray): Double {
         val white = nextWhite()
         state[0] = 0.99886 * state[0] + white * 0.0555179
@@ -165,6 +172,30 @@ class AmbientSynthesizer(private val sampleRate: Int = 44100) {
     private val crystalAmp = DoubleArray(6)
     private var crystalTimer = 0.5
 
+    // 11) Blade Runner / Cyberpunk (detunetes Analog-Pad + Filter-Sweep + Sub + Glocken)
+    private val cpChords = arrayOf(
+        doubleArrayOf(73.42, 146.83, 174.61, 220.00, 261.63, 329.63),
+        doubleArrayOf(58.27, 116.54, 146.83, 174.61, 220.00, 261.63),
+        doubleArrayOf(49.00, 98.00, 116.54, 146.83, 174.61, 220.00),
+        doubleArrayOf(55.00, 110.00, 130.81, 164.81, 196.00, 246.94)
+    )
+    private val cpWeights = doubleArrayOf(0.30, 0.24, 0.18, 0.13, 0.09, 0.06)
+    private val cpPhaseL = DoubleArray(6)
+    private val cpPhaseR = DoubleArray(6)
+    private val cpFreqs = doubleArrayOf(73.42, 146.83, 174.61, 220.00, 261.63, 329.63)
+    private var cpLpL = 0.0
+    private var cpLpR = 0.0
+    private var cpLfo = 0.0
+    private var cpTimer = 0.0
+    private var cpIndex = 0
+    private var cpSubPhase = 0.0
+    private val cpBellNotes = doubleArrayOf(880.0, 1046.5, 1318.5, 1568.0, 2093.0)
+    private val cpBellPhase = DoubleArray(3)
+    private val cpBellEnv = DoubleArray(3)
+    private val cpBellFreq = doubleArrayOf(1760.0, 1760.0, 1760.0)
+    private val cpBellPan = doubleArrayOf(0.3, 0.6, 0.8)
+    private var cpBellTimer = 1.5
+
     // --- Lush Stereo Algorithmic Ping-Pong Reverb / Delay Bus ---
     private val delayLenL = (sampleRate * 0.297).toInt()
     private val delayLenR = (sampleRate * 0.419).toInt()
@@ -192,6 +223,7 @@ class AmbientSynthesizer(private val sampleRate: Int = 44100) {
     private var smGong = 0.0
     private var smChoir = 0.0
     private var smCrystal = 0.0
+    private var smCyberpunk = 0.0
 
     // Output holder (avoids Pair allocation)
     var outL: Double = 0.0
@@ -217,6 +249,7 @@ class AmbientSynthesizer(private val sampleRate: Int = 44100) {
         smGong += (layers.deepGong - smGong) * alpha
         smChoir += (layers.choirDrone - smChoir) * alpha
         smCrystal += (layers.crystal - smCrystal) * alpha
+        smCyberpunk += (layers.cyberpunk - smCyberpunk) * alpha
 
         var dryL = 0.0
         var dryR = 0.0
@@ -639,6 +672,76 @@ class AmbientSynthesizer(private val sampleRate: Int = 44100) {
             dryR += v * 0.75
             wetSendL += v * 0.85
             wetSendR += v * 0.85
+        }
+
+        // 17. Blade Runner / Cyberpunk (Analog-Pad + Filter-Sweep + Sub + Glocken)
+        if (smCyberpunk > 0.0005) {
+            cpTimer += invSr
+            if (cpTimer >= 14.0) {
+                cpTimer = 0.0
+                cpIndex = (cpIndex + 1) % cpChords.size
+            }
+            val target = cpChords[cpIndex]
+
+            var sL = 0.0
+            var sR = 0.0
+            for (v in 0 until 6) {
+                cpFreqs[v] += (target[v] - cpFreqs[v]) * 0.00005
+                val f = cpFreqs[v]
+                val det = 0.6 + v * 0.22
+                cpPhaseL[v] += twoPi * (f - det) * invSr
+                cpPhaseR[v] += twoPi * (f + det) * invSr
+                if (cpPhaseL[v] >= twoPi) cpPhaseL[v] -= twoPi
+                if (cpPhaseR[v] >= twoPi) cpPhaseR[v] -= twoPi
+                sL += sawOsc(cpPhaseL[v]) * cpWeights[v]
+                sR += sawOsc(cpPhaseR[v]) * cpWeights[v]
+            }
+
+            cpLfo += twoPi * 0.045 * invSr
+            if (cpLfo >= twoPi) cpLfo -= twoPi
+            val sweep = 0.5 + 0.5 * sin(cpLfo)
+            val cutoff = 0.0022 + 0.020 * sweep * sweep
+            cpLpL += (sL - cpLpL) * cutoff
+            cpLpR += (sR - cpLpR) * cutoff
+
+            val root = target[0] * 0.5
+            cpSubPhase += twoPi * root * invSr
+            if (cpSubPhase >= twoPi) cpSubPhase -= twoPi
+            val sub = sin(cpSubPhase) * (0.55 + 0.45 * sweep)
+
+            cpBellTimer -= invSr
+            if (cpBellTimer <= 0.0) {
+                cpBellTimer = 2.5 + (nextWhite() + 1.0) * 2.5
+                val k = ((nextWhite() + 1.0) * 0.5 * 3.0).toInt().coerceIn(0, 2)
+                val n = ((nextWhite() + 1.0) * 0.5 * 5.0).toInt().coerceIn(0, 4)
+                cpBellPhase[k] = 0.0
+                cpBellEnv[k] = 1.0
+                cpBellFreq[k] = cpBellNotes[n]
+                cpBellPan[k] = (nextWhite() + 1.0) * 0.4
+            }
+            var bL = 0.0
+            var bR = 0.0
+            for (k in 0 until 3) {
+                if (cpBellEnv[k] > 0.0005) {
+                    cpBellPhase[k] += twoPi * cpBellFreq[k] * invSr
+                    if (cpBellPhase[k] >= twoPi) cpBellPhase[k] -= twoPi
+                    val bs = sin(cpBellPhase[k]) * cpBellEnv[k]
+                    cpBellEnv[k] *= 0.99990
+                    val p = cpBellPan[k]
+                    bL += bs * (1.0 - p)
+                    bR += bs * p
+                }
+            }
+
+            val hiss = pL * 0.10 * (0.6 + 0.4 * sweep)
+            val padL = cpLpL * 0.85 + sub * 0.30 + bL * 0.09 + hiss
+            val padR = cpLpR * 0.85 + sub * 0.30 + bR * 0.09 + hiss * 0.9
+            val outLv = padL * smCyberpunk
+            val outRv = padR * smCyberpunk
+            dryL += outLv * 0.85
+            dryR += outRv * 0.85
+            wetSendL += outLv * 0.45
+            wetSendR += outRv * 0.45
         }
 
         // --- Stereo Ping-Pong Algorithmic Reverb / Delay Bus ---

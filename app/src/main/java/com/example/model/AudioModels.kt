@@ -201,7 +201,8 @@ enum class DefaultAmbientSound(val displayName: String) {
     CATHEDRAL_ORGAN("Kathedralen-Orgel"),
     DEEP_GONG("Tiefer Gong"),
     CHOIR_DRONE("Chor-Drone"),
-    CRYSTAL("Kristall-Klang");
+    CRYSTAL("Kristall-Klang"),
+    CYBERPUNK("Blade-Runner-Fläche");
 
     /** Englische Bezeichnung (für die englische App-Variante). */
     val displayNameEn: String
@@ -223,6 +224,7 @@ enum class DefaultAmbientSound(val displayName: String) {
             DEEP_GONG -> "Deep gong"
             CHOIR_DRONE -> "Choir drone"
             CRYSTAL -> "Crystal shimmer"
+            CYBERPUNK -> "Blade Runner pad"
         }
 
     fun toAmbientLayers(): AmbientLayers = when (this) {
@@ -244,6 +246,7 @@ enum class DefaultAmbientSound(val displayName: String) {
         DEEP_GONG -> AmbientLayers(deepGong = 0.64f, harmonicDrone = 0.28f, spaceDrone = 0.22f, ocean = 0f, celestialPad = 0f, templeBowls = 0f)
         CHOIR_DRONE -> AmbientLayers(choirDrone = 0.64f, celestialPad = 0.30f, crystal = 0.16f, ocean = 0f, templeBowls = 0f)
         CRYSTAL -> AmbientLayers(crystal = 0.58f, choirDrone = 0.26f, celestialPad = 0.24f, ocean = 0f, templeBowls = 0f)
+        CYBERPUNK -> AmbientLayers(cyberpunk = 0.80f, rain = 0.20f, harmonicDrone = 0.22f, ocean = 0f, celestialPad = 0f, templeBowls = 0f)
     }
 }
 
@@ -332,14 +335,17 @@ data class AmbientLayers(
     val cathedralOrgan: Float = 0.0f,
     val deepGong: Float = 0.0f,
     val choirDrone: Float = 0.0f,
-    val crystal: Float = 0.0f
+    val crystal: Float = 0.0f,
+    /** Blade-Runner-/Cyberpunk-Fläche (Analog-Pad, Filter-Sweep, Sub, Glocken) */
+    val cyberpunk: Float = 0.0f
 ) {
     val hasActiveSound: Boolean
         get() = ocean > 0.005f || rain > 0.005f || wind > 0.005f || fire > 0.005f ||
             pinkNoise > 0.005f || brownNoise > 0.005f || celestialPad > 0.005f ||
             aetherHarp > 0.005f || templeBowls > 0.005f || harmonicDrone > 0.005f ||
             spaceDrone > 0.005f || monochord > 0.005f || cathedralOrgan > 0.005f ||
-            deepGong > 0.005f || choirDrone > 0.005f || crystal > 0.005f
+            deepGong > 0.005f || choirDrone > 0.005f || crystal > 0.005f ||
+            cyberpunk > 0.005f
 }
 
 data class MixerState(
