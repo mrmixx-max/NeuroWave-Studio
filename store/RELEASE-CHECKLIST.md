@@ -23,7 +23,7 @@ musst** (Google verlangt das von Menschen) und was **blockiert**.
 | A9 | Datenschutzerklärung DE + EN | `store/privacy-policy-DE.html`, `-EN.html` |
 | A10 | Store-Texte DE + EN | `store/store-listing-DE.md`, `-EN.md` |
 | A11 | Data-Safety-Antworten | `store/data-safety.md` |
-| A12 | Store-Grafiken | `store/graphics/` — Icon 512, Feature-Graphic 1024×500 |
+| A12 | Store-Grafiken | `store/graphics/` — Icon 512, Feature-Graphic 1024×500, Promo-Hero + OG-Variante |
 | A13 | Berechtigungen geprüft | Internet-Berechtigung **nicht** vorhanden |
 | A14 | Netzwerkcode im Release geprüft | **0 Treffer** im DEX |
 
@@ -90,12 +90,28 @@ Trage die URL danach in der Play Console **und** in beiden Store-Texten ein.
 
 ### B3 — Store-Grafiken: Screenshots fehlen noch
 
-Vorhanden: Icon 512×512, Feature-Graphic 1024×500.
+Vorhanden in `store/graphics/`:
 
-**Fehlend: Smartphone-Screenshots — mindestens 2, empfohlen 8.** Google
-verlangt echte Aufnahmen aus der App, keine Mockups. Die vier Bilder in
-`docs/screenshots/` zeigen die **Windows**-Version und sind dafür **nicht
-zulässig**.
+| Datei | Maße | Wofür |
+|---|---|---|
+| `icon-512.png` | 512×512 | Play-Store-App-Icon ✓ |
+| `icon-512-round.png` | 512×512 | runde Variante |
+| `feature-graphic-1024x500.png` | 1024×500 | Play-Store-Feature-Graphic ✓ |
+| `promo-hero.png` | 1376×768 | Website, README, Präsentationen |
+| `promo-og-1200x630.png` | 1200×630 | Social-Vorschau (Open Graph) |
+
+> ⚠️ **`promo-hero.png` ist kein Screenshot.** Das Bild zeigt ein
+> **Gerätemockup** mit nachgebauter Oberfläche — die Wellenform, die
+> VU-Meter und der Programmverlauf sind gestaltet, nicht abfotografiert.
+> Es eignet sich für Website, README und Social-Media, aber **nicht** als
+> Play-Store-Screenshot: Google verlangt Aufnahmen der echten App und lehnt
+> Einträge ab, die eine nicht existierende Oberfläche zeigen. Auch die
+> Feature-Graphic darf kein Gerätemockup enthalten, das die App falsch
+> darstellt — die von mir erzeugte `feature-graphic-1024x500.png` zeigt nur
+> Icon und Text und ist damit unbedenklich.
+
+**Fehlend: Smartphone-Screenshots — mindestens 2, empfohlen 8.** Die vier Bilder in
+`docs/screenshots/` zeigen die **Windows**-Version und sind dafür **nicht zulässig**.
 
 So erzeugst du sie: App auf einem Gerät oder Emulator starten, dann pro
 Bereich einen Screenshot — Studio, Mixer, Presets, Editor, Timer. Format:
