@@ -24,7 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.CompareArrows
+import androidx.compose.material.icons.automirrored.filled.CompareArrows
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.Pause
@@ -809,6 +809,6 @@ private fun modeIcon(mode: EntrainmentMode): ImageVector = when (mode) {
     EntrainmentMode.BINAURAL -> Icons.Filled.Headphones
     EntrainmentMode.ISOCHRONIC -> Icons.Filled.Bolt
     EntrainmentMode.MONAURAL -> Icons.Filled.Waves
-    EntrainmentMode.BILATERAL -> Icons.Filled.CompareArrows
+    EntrainmentMode.BILATERAL -> Icons.AutoMirrored.Filled.CompareArrows
     EntrainmentMode.HYBRID -> Icons.Filled.AutoAwesome
 }

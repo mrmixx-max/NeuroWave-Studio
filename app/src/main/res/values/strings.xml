@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">NeuroWave</string>
+    <string name="app_name">NeuroWave Studio</string>
     <string name="nav_studio">Studio</string>
     <string name="nav_ambient">Ambient</string>
     <string name="nav_frequencies">Frequenzen</string>

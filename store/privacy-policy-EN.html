@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy — NeuroWave Studio</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin:0 auto; max-width:46rem; padding:3rem 1.25rem 6rem;
+         background:#0d0e12; color:#e6e7ea;
+         font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  h1 { font-size:1.9rem; line-height:1.25; margin:0 0 .35rem; }
+  h2 { font-size:1.15rem; margin:2.6rem 0 .7rem; color:#8ee6d0;
+       border-bottom:1px solid #23252c; padding-bottom:.4rem; }
+  .sub { color:#8b8f9a; margin:0 0 2.5rem; font-size:.95rem; }
+  .box { background:#15171d; border:1px solid #23252c; border-left:3px solid #8ee6d0;
+         border-radius:6px; padding:1rem 1.2rem; margin:1.5rem 0; }
+  table { width:100%; border-collapse:collapse; margin:1rem 0; font-size:.94rem; }
+  th,td { text-align:left; padding:.55rem .6rem; border-bottom:1px solid #23252c;
+          vertical-align:top; }
+  th { color:#8b8f9a; font-weight:600; }
+  code { background:#1b1d24; padding:.12em .4em; border-radius:4px; font-size:.9em; }
+  ul { padding-left:1.2rem; } li { margin:.3rem 0; }
+  footer { margin-top:3.5rem; padding-top:1.2rem; border-top:1px solid #23252c;
+           color:#8b8f9a; font-size:.88rem; }
+  a { color:#8ee6d0; }
+</style>
+</head>
+<body>
+
+<h1>Privacy Policy</h1>
+<p class="sub">NeuroWave Studio · Android app · Last updated: 4 December 2025</p>
+
+<div class="box">
+<strong>In short:</strong> NeuroWave Studio collects, stores and transmits
+<strong>no personal data</strong>. The app has no internet permission and is
+technically unable to send data to us or anyone else. Everything you configure
+stays on your device.
+</div>
+
+<h2>1. Controller</h2>
+<p>
+Erik Gieske<br>
+Email: <a href="mailto:erikgieske@gmail.com">erikgieske@gmail.com</a>
+</p>
+<p>
+No data protection officer has been appointed, as the app does not process
+personal data and the conditions of Art. 37 GDPR are not met.
+</p>
+
+<h2>2. What data does the app process?</h2>
+<p>
+NeuroWave Studio processes only data that you create yourself inside the app.
+None of it leaves your device.
+</p>
+
+<table>
+<thead>
+<tr><th>Type of data</th><th>Purpose</th><th>Storage location</th><th>Transmission</th></tr>
+</thead>
+<tbody>
+<tr>
+  <td>App settings (frequency, mode, volume, timer, language, theme)</td>
+  <td>Restoring your last settings on start</td>
+  <td>Local app storage (Jetpack DataStore)</td>
+  <td>none</td>
+</tr>
+<tr>
+  <td>Programmes and favourites you create</td>
+  <td>Managing your own multi-phase programmes</td>
+  <td>Local app storage (Jetpack DataStore)</td>
+  <td>none</td>
+</tr>
+<tr>
+  <td>Recorded audio files (only when you start a recording)</td>
+  <td>Exporting a session that you explicitly triggered</td>
+  <td>A folder you choose: <code>Music/NeuroWave/</code></td>
+  <td>none</td>
+</tr>
+</tbody>
+</table>
+
+<p>
+There are <strong>no</strong> user accounts, <strong>no</strong> sign-in,
+<strong>no</strong> analytics, <strong>no</strong> advertising,
+<strong>no</strong> crash reporting to third parties and <strong>no</strong>
+sharing with third parties.
+</p>
+
+<h2>3. Permissions and why they are needed</h2>
+<table>
+<thead><tr><th>Permission</th><th>Reason</th></tr></thead>
+<tbody>
+<tr><td><code>FOREGROUND_SERVICE</code><br><code>FOREGROUND_SERVICE_MEDIA_PLAYBACK</code></td>
+    <td>So playback keeps running when you leave the app and stays controllable
+        from the notification.</td></tr>
+<tr><td><code>POST_NOTIFICATIONS</code></td>
+    <td>For the playback notification (Android 13 and later ask separately).</td></tr>
+<tr><td><code>WAKE_LOCK</code></td>
+    <td>Prevents the device from stopping audio during a long session.</td></tr>
+<tr><td><code>WRITE_EXTERNAL_STORAGE</code><br>(Android 9 and below only / <code>maxSdkVersion="28"</code>)</td>
+    <td>Only for file export on older Android versions. From Android 10 the app
+        uses <code>MediaStore</code> and does not need this permission.</td></tr>
+</tbody>
+</table>
+
+<p>
+The app does <strong>not</strong> request the internet permission
+(<code>android.permission.INTERNET</code>). Without it, Android can technically
+deny an app any network connection — the strongest possible assurance for an
+offline app. You can verify this in the source file
+<code>AndroidManifest.xml</code>.
+</p>
+
+<h2>4. Microphone and camera</h2>
+<p>
+The app does <strong>not</strong> access the microphone, camera, location,
+contacts, calendar, or any files outside the folder you selected for export.
+</p>
+
+<h2>5. Children</h2>
+<p>
+The app is not specifically directed at children. Since no personal data is
+collected, no data from children is processed either.
+</p>
+
+<h2>6. Your rights</h2>
+<p>
+Under the GDPR you generally have the right to access (Art. 15), rectification
+(Art. 16), erasure (Art. 17), restriction of processing (Art. 18), data
+portability (Art. 20) and objection (Art. 21). Because we store no personal data
+about you, we cannot provide information about you — there simply is none.
+</p>
+<p>
+<strong>Deleting your data:</strong> everything the app stores can be removed by
+you at any time:
+</p>
+<ul>
+  <li><em>App settings and custom programmes:</em> Android Settings → Apps →
+      NeuroWave Studio → Storage → <em>Clear data</em>.</li>
+  <li><em>Exported audio files:</em> delete them in the
+      <code>Music/NeuroWave/</code> folder or uninstall the app.</li>
+  <li>Uninstalling the app makes Android remove all local app data
+      automatically.</li>
+</ul>
+<p>
+You also have the right to lodge a complaint with a data protection supervisory
+authority.
+</p>
+
+<h2>7. Medical notice</h2>
+<div class="box">
+<strong>NeuroWave Studio is not a medical device.</strong> The app is intended
+for relaxation, focus and wellbeing. It is not intended to diagnose, treat, cure
+or prevent any disease and is not a substitute for medical advice.
+<p style="margin:.8rem 0 0">
+<strong>Do not use</strong> if you have epilepsy, a pacemaker, are pregnant, or
+have an acute psychiatric condition. <strong>Never</strong> listen to delta,
+theta or epsilon programmes while driving or operating machinery. If in doubt,
+consult a physician before use.
+</p>
+</div>
+
+<h2>8. Changes to this policy</h2>
+<p>
+If a future version of the app adds features that process data, this policy will
+be updated beforehand and the date above revised. The current version is always
+available at this address.
+</p>
+
+<footer>
+NeuroWave Studio · Privacy Policy, version 1.0.0 · 4 December 2025<br>
+This policy applies to the Android app with the package ID
+<code>de.neurowave.studio</code>.
+</footer>
+
+</body>
+</html>

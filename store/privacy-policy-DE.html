@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Datenschutzerklärung — NeuroWave Studio</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin:0 auto; max-width:46rem; padding:3rem 1.25rem 6rem;
+         background:#0d0e12; color:#e6e7ea;
+         font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  h1 { font-size:1.9rem; line-height:1.25; margin:0 0 .35rem; }
+  h2 { font-size:1.15rem; margin:2.6rem 0 .7rem; color:#8ee6d0;
+       border-bottom:1px solid #23252c; padding-bottom:.4rem; }
+  .sub { color:#8b8f9a; margin:0 0 2.5rem; font-size:.95rem; }
+  .box { background:#15171d; border:1px solid #23252c; border-left:3px solid #8ee6d0;
+         border-radius:6px; padding:1rem 1.2rem; margin:1.5rem 0; }
+  table { width:100%; border-collapse:collapse; margin:1rem 0; font-size:.94rem; }
+  th,td { text-align:left; padding:.55rem .6rem; border-bottom:1px solid #23252c;
+          vertical-align:top; }
+  th { color:#8b8f9a; font-weight:600; }
+  code { background:#1b1d24; padding:.12em .4em; border-radius:4px; font-size:.9em; }
+  ul { padding-left:1.2rem; } li { margin:.3rem 0; }
+  footer { margin-top:3.5rem; padding-top:1.2rem; border-top:1px solid #23252c;
+           color:#8b8f9a; font-size:.88rem; }
+  a { color:#8ee6d0; }
+</style>
+</head>
+<body>
+
+<h1>Datenschutzerklärung</h1>
+<p class="sub">NeuroWave Studio · Android-App · Stand: 4. Dezember 2025</p>
+
+<div class="box">
+<strong>Kurzfassung:</strong> NeuroWave Studio erhebt, speichert und überträgt
+<strong>keine personenbezogenen Daten</strong>. Die App hat keine
+Internet-Berechtigung und kann technisch keine Daten an uns oder Dritte senden.
+Alles, was Sie einstellen, bleibt auf Ihrem Gerät.
+</div>
+
+<h2>1. Verantwortlicher</h2>
+<p>
+Erik Gieske<br>
+E-Mail: <a href="mailto:erikgieske@gmail.com">erikgieske@gmail.com</a>
+</p>
+<p>
+Ein Datenschutzbeauftragter ist nicht bestellt, da die App keine
+personenbezogenen Daten verarbeitet und die Voraussetzungen des Art. 37 DSGVO
+nicht vorliegen.
+</p>
+
+<h2>2. Welche Daten verarbeitet die App?</h2>
+<p>
+NeuroWave Studio verarbeitet ausschließlich Daten, die Sie selbst in der App
+anlegen. Diese verlassen Ihr Gerät nicht.
+</p>
+
+<table>
+<thead>
+<tr><th>Datenart</th><th>Zweck</th><th>Speicherort</th><th>Übermittlung</th></tr>
+</thead>
+<tbody>
+<tr>
+  <td>App-Einstellungen (Frequenz, Modus, Lautstärke, Timer, Sprache, Theme)</td>
+  <td>Wiederherstellen Ihrer letzten Einstellung beim Start</td>
+  <td>Lokaler App-Speicher (Jetpack DataStore)</td>
+  <td>keine</td>
+</tr>
+<tr>
+  <td>Selbst erstellte Programme und Favoriten</td>
+  <td>Verwalten eigener Mehrphasen-Programme</td>
+  <td>Lokaler App-Speicher (Jetpack DataStore)</td>
+  <td>keine</td>
+</tr>
+<tr>
+  <td>Aufgenommene Audiodateien (nur wenn Sie die Aufnahme starten)</td>
+  <td>Von Ihnen ausgelöster Export Ihrer Sitzung</td>
+  <td>Von Ihnen gewählter Ordner <code>Music/NeuroWave/</code></td>
+  <td>keine</td>
+</tr>
+</tbody>
+</table>
+
+<p>
+Es gibt <strong>keine</strong> Nutzerkonten, <strong>keine</strong> Anmeldung,
+<strong>keine</strong> Analyse-Software, <strong>keine</strong> Werbung,
+<strong>keine</strong> Absturzberichte an Dritte und <strong>keine</strong>
+Weitergabe an Dritte.
+</p>
+
+<h2>3. Berechtigungen und ihre Begründung</h2>
+<table>
+<thead><tr><th>Berechtigung</th><th>Warum</th></tr></thead>
+<tbody>
+<tr><td><code>FOREGROUND_SERVICE</code><br><code>FOREGROUND_SERVICE_MEDIA_PLAYBACK</code></td>
+    <td>Damit die Wiedergabe weiterläuft, wenn Sie die App verlassen, und in der
+        Benachrichtigung steuerbar bleibt.</td></tr>
+<tr><td><code>POST_NOTIFICATIONS</code></td>
+    <td>Für die Wiedergabe-Benachrichtigung (ab Android 13 fragt das System
+        separat danach).</td></tr>
+<tr><td><code>WAKE_LOCK</code></td>
+    <td>Verhindert, dass das Gerät während einer langen Sitzung die Audiowiedergabe
+        abschaltet.</td></tr>
+<tr><td><code>WRITE_EXTERNAL_STORAGE</code><br>(nur bis Android 9 / <code>maxSdkVersion="28"</code>)</td>
+    <td>Nur für den Datei-Export auf älteren Android-Versionen. Ab Android 10
+        nutzt die App <code>MediaStore</code> und braucht diese Berechtigung nicht.</td></tr>
+</tbody>
+</table>
+
+<p>
+Die App fordert <strong>keine</strong> Internet-Berechtigung
+(<code>android.permission.INTERNET</code>) an. Ohne diese Berechtigung kann
+Android-Apps technisch der Aufbau einer Netzwerkverbindung verwehrt werden —
+das ist die stärkste mögliche Zusicherung für eine Offline-App. Sie können das
+im Quellcode in der Datei <code>AndroidManifest.xml</code> nachprüfen.
+</p>
+
+<h2>4. Mikrofon und Kamera</h2>
+<p>
+Die App greift <strong>nicht</strong> auf Mikrofon, Kamera, Standort, Kontakte,
+Kalender oder Dateien außerhalb des von Ihnen für den Export gewählten Ordners zu.
+</p>
+
+<h2>5. Kinder</h2>
+<p>
+Die App richtet sich nicht gezielt an Kinder. Da keine personenbezogenen Daten
+erhoben werden, werden auch keine Daten von Kindern verarbeitet.
+</p>
+
+<h2>6. Ihre Rechte</h2>
+<p>
+Ihnen stehen nach DSGVO grundsätzlich Rechte auf Auskunft (Art. 15), Berichtigung
+(Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18),
+Datenübertragbarkeit (Art. 20) und Widerspruch (Art. 21) zu. Da wir keine
+personenbezogenen Daten über Sie speichern, können wir zu Ihrer Person keine
+Auskunft erteilen — es liegen schlicht keine Daten vor.
+</p>
+<p>
+<strong>Löschung Ihrer Daten:</strong> Alle von der App gespeicherten Daten
+lassen sich jederzeit selbst entfernen:
+</p>
+<ul>
+  <li><em>App-Einstellungen und eigene Programme:</em> Android-Einstellungen →
+      Apps → NeuroWave Studio → Speicher → <em>Daten löschen</em>.</li>
+  <li><em>Exportierte Audiodateien:</em> im Ordner <code>Music/NeuroWave/</code>
+      löschen oder die App deinstallieren.</li>
+  <li>Beim Deinstallieren der App entfernt Android alle lokalen App-Daten
+      automatisch.</li>
+</ul>
+<p>
+Ihnen steht ein Beschwerderecht bei einer Datenschutz-Aufsichtsbehörde zu.
+</p>
+
+<h2>7. Medizinischer Hinweis</h2>
+<div class="box">
+<strong>NeuroWave Studio ist kein Medizinprodukt.</strong> Die App dient der
+Entspannung, Konzentration und dem Wohlbefinden. Sie ist nicht zur Diagnose,
+Behandlung, Heilung oder Vorbeugung von Krankheiten bestimmt und ersetzt keine
+ärztliche Beratung.
+<p style="margin:.8rem 0 0">
+<strong>Nicht anwenden</strong> bei Epilepsie, Herzschrittmachern, in der
+Schwangerschaft oder bei akuten psychiatrischen Erkrankungen. Programme im
+Delta-, Theta- und Epsilon-Bereich <strong>niemals</strong> im Straßenverkehr
+oder beim Bedienen von Maschinen hören. Bei Unsicherheit fragen Sie vor der
+Nutzung eine Ärztin oder einen Arzt.
+</p>
+</div>
+
+<h2>8. Änderungen dieser Erklärung</h2>
+<p>
+Sollte eine künftige Version der App zusätzliche Funktionen erhalten, die Daten
+verarbeiten, wird diese Erklärung vorher angepasst und das Datum oben
+aktualisiert. Die aktuelle Fassung ist stets unter dieser Adresse abrufbar.
+</p>
+
+<footer>
+NeuroWave Studio · Datenschutzerklärung, Fassung 1.0.0 · Stand 4. Dezember 2025<br>
+Diese Erklärung gilt für die Android-App mit der Paketkennung
+<code>de.neurowave.studio</code>.
+</footer>
+
+</body>
+</html>
