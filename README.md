@@ -18,8 +18,8 @@ Verfügbar für **Android** (Kotlin / Jetpack Compose) und **Windows** (Rust / e
 
 | Plattform | Technik | Artefakt | Einstieg |
 |---|---|---|---|
-| **Android** | Kotlin 2.4 · Jetpack Compose · Material 3 · AGP 9.1.1 | `NeuroWave-Android-1.0.0-debug.apk` (19 MB) | `app/` |
-| **Windows** | Rust · eframe/egui 0.38 · cpal 0.18 | `NeuroWave-Windows-1.0.0-setup.exe` (11,2 MB) | `windows/` |
+| **Android** | Kotlin 2.4 · Jetpack Compose · Material 3 · AGP 9.1.1 | `NeuroWave-Android-1.0.5.apk` (19 MB) | `app/` |
+| **Windows** | Rust · eframe/egui 0.38 · cpal 0.18 | `NeuroWave-Windows-1.0.5-setup.exe` (11,2 MB) | `windows/` |
 
 Beide Apps teilen dieselbe Produktlogik: identische Frequenzbänder, dieselben 5 Entrainment-Methoden,
 dieselben 64 Programme in 13 Kategorien und dieselbe LunarSight-Bibliothek mit 35 Frequenzen.
@@ -34,9 +34,9 @@ Fassung um 19 MB wächst (siehe [`dist/README.md`](dist/README.md)):
 
 | Datei | Größe | Beschreibung |
 |---|---|---|
-| `NeuroWave-Windows-1.0.0-setup.exe` | 11,2 MB | **Windows-Installer** — installiert in `%LOCALAPPDATA%\Programs\NeuroWave Studio`, legt Startmenü- und Desktop-Verknüpfung an, registriert in *Apps & Features* |
-| `NeuroWave-Windows-1.0.0-portable.exe` | 5,9 MB | Portable Windows-App (keine Installation nötig) |
-| `NeuroWave-Android-1.0.0-debug.apk` | 19 MB | Android-App (Debug-Signatur — vor einem Play-Store-Update deinstallieren) |
+| `NeuroWave-Windows-1.0.5-setup.exe` | 11,2 MB | **Windows-Installer** — installiert in `%LOCALAPPDATA%\Programs\NeuroWave Studio`, legt Startmenü- und Desktop-Verknüpfung an, registriert in *Apps & Features* |
+| `NeuroWave-Windows-1.0.5-portable.exe` | 5,9 MB | Portable Windows-App (keine Installation nötig) |
+| `NeuroWave-Android-1.0.5.apk` | 19 MB | Android-App (Debug-Signatur — vor einem Play-Store-Update deinstallieren) |
 | `NeuroWave-AmbientEngine-V2.exe` | 422 KB | Kommandozeilen-Engine, exportiert die 10 Klangwelten als WAV |
 | `SHA256SUMS.txt` | 584 B | Prüfsummen aller Dateien |
 
