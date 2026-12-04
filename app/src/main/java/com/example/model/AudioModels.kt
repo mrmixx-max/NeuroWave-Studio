@@ -147,8 +147,10 @@ enum class OscilloscopeMode(
     SUPERPOSITION("Frequenz-Überlagerung", "Überlagerung"),
     DUAL_STEREO("Dual L/R Audio", "Dual L/R"),
     LISSAJOUS("Lissajous X-Y", "Lissajous"),
-    SPECTRUM_AURA("Spektrum & Aura", "Spektrum")
-}
+    SPECTRUM_AURA("Spektrum & Aura", "Spektrum"),
+        /// Hüllkurve über rund eine Sekunde — macht Beat und isochrone Pulse sichtbar
+        ENVELOPE("Hüllkurve 1 s", "Hüllkurve")
+    }
 
 enum class PresetCategory(val label: String) {
     ALL("Alle"),
@@ -411,6 +413,9 @@ data class OscilloscopeSnapshot(
     val leftSamples: FloatArray = FloatArray(256),
     val rightSamples: FloatArray = FloatArray(256),
     val spectrumBins: FloatArray = FloatArray(28),
+    /** Hüllkurve über rund eine Sekunde (Spitzenwert je Block) */
+    val envelope: FloatArray = FloatArray(256),
+    val envelopeIdx: Int = 0,
     val toneRmsL: Float = 0f,
     val toneRmsR: Float = 0f,
     val ambientRmsL: Float = 0f,

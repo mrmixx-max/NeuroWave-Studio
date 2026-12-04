@@ -81,6 +81,8 @@ object AudioEngine {
     private const val CHUNK_FRAMES = 512
     private const val SCOPE_SIZE = 256
     private const val SPECTRUM_BINS = 28
+    /** Stützstellen der Hüllkurve — bei 44,1 kHz rund eine Sekunde */
+    private const val ENV_LEN = 256
 
     // Atomic parameter snapshot for lock-free audio thread reads
     private val paramsRef = AtomicReference(DspParams())
@@ -420,7 +422,14 @@ object AudioEngine {
 
         val pcmBuffer = ShortArray(CHUNK_FRAMES * 2)
         val rawScopeL = FloatArray(CHUNK_FRAMES)
-        val rawScopeR = FloatArray(CHUNK_FRAMES)
+                val rawScopeR = FloatArray(CHUNK_FRAMES)
+
+                // Hüllkurve über rund eine Sekunde (Spitzenwert je Block)
+                val envRing = FloatArray(ENV_LEN)
+                var envRingIdx = 0
+                var envAcc = 0.0
+                var envCount = 0
+                val envStep = (SAMPLE_RATE / ENV_LEN).coerceAtLeast(1)
         val ambientPlayer = AmbientSynthesizer(SAMPLE_RATE)
 
         // Dual phase-continuous oscillator accumulators (Oscillator L & Oscillator R)
@@ -640,7 +649,18 @@ object AudioEngine {
                     val mixR = tanh(((scaledToneR + scaledAmbR) * smMasterVol + bellSample) * balR)
 
                     rawScopeL[i] = mixL.toFloat()
-                    rawScopeR[i] = mixR.toFloat()
+                                        rawScopeR[i] = mixR.toFloat()
+
+                                        // Hüllkurve: Spitzenwert je Block in den Ring
+                                        val mag = maxOf(abs(mixL), abs(mixR))
+                                        if (mag > envAcc) envAcc = mag
+                                        envCount++
+                                        if (envCount >= envStep) {
+                                            envRing[envRingIdx] = envAcc.toFloat()
+                                            envRingIdx = (envRingIdx + 1) % ENV_LEN
+                                            envAcc = 0.0
+                                            envCount = 0
+                                        }
 
                     sumToneSqL += scaledToneL * scaledToneL
                     sumToneSqR += scaledToneR * scaledToneR
@@ -734,6 +754,8 @@ object AudioEngine {
                         leftSamples = scopeOutL,
                         rightSamples = scopeOutR,
                         spectrumBins = bins,
+                        envelope = envRing.copyOf(),
+                        envelopeIdx = envRingIdx,
                         toneRmsL = tRmsL,
                         toneRmsR = tRmsR,
                         ambientRmsL = aRmsL,

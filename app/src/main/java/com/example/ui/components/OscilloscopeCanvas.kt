@@ -233,14 +233,21 @@ fun OscilloscopeDeck(
                     }
 
                     OscilloscopeMode.SPECTRUM_AURA -> {
-                        drawSpectrumAndAuraMode(
-                            snapshot = snapshot,
-                            animTime = animTimeSec,
-                            beatHz = beatHz,
-                            bandColor = band.color
-                        )
-                    }
-                }
+                                            drawSpectrumAndAuraMode(
+                                                snapshot = snapshot,
+                                                animTime = animTimeSec,
+                                                beatHz = beatHz,
+                                                bandColor = band.color
+                                            )
+                                        }
+
+                                        OscilloscopeMode.ENVELOPE -> {
+                                            drawEnvelopeMode(
+                                                snapshot = snapshot,
+                                                bandColor = band.color
+                                            )
+                                        }
+                                    }
             }
 
             // Live Telemetry HUD Overlay (Top Left & Top Right)
@@ -822,6 +829,43 @@ private fun DrawScope.drawLissajousMode(
 /**
  * Real-Time Harmonic Spectrum Bars + Central Breathing Polar Waveform Aura.
  */
+private fun DrawScope.drawEnvelopeMode(
+    snapshot: OscilloscopeSnapshot,
+    bandColor: Color
+) {
+    val env = snapshot.envelope
+    val n = env.size
+    if (n < 2) return
+
+    val idx = snapshot.envelopeIdx
+    val baseY = size.height - 8.dp.toPx()
+    val maxH = size.height * 0.86f
+
+    var px = 0f
+    var py = baseY - env[idx % n].coerceIn(0f, 1f) * maxH
+    for (i in 1 until n) {
+        val v = env[(idx + i) % n].coerceIn(0f, 1f)
+        val x = size.width * (i.toFloat() / (n - 1).toFloat())
+        val y = baseY - v * maxH
+        drawLine(
+            color = bandColor,
+            start = Offset(px, py),
+            end = Offset(x, y),
+            strokeWidth = 2.dp.toPx(),
+            cap = StrokeCap.Round
+        )
+        px = x
+        py = y
+    }
+
+    drawLine(
+        color = Color.White.copy(alpha = 0.15f),
+        start = Offset(0f, baseY),
+        end = Offset(size.width, baseY),
+        strokeWidth = 1.dp.toPx()
+    )
+}
+
 private fun DrawScope.drawSpectrumAndAuraMode(
     snapshot: OscilloscopeSnapshot,
     animTime: Double,
