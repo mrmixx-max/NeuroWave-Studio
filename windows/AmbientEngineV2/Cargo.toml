@@ -1,0 +1,29 @@
+[package]
+name = "ambient-engine-v2"
+version = "2.0.0"
+edition = "2021"
+authors = ["NeuroWave Studio"]
+license = "MIT"
+description = "All-in-One-Expansion-Suite (Vol. 2) - 10 hochwertige prozedurale Ambient-Klangwelten mit unabhaengigem, lock-freiem Pegelbus"
+
+# Eigene Workspace-Wurzel, damit diese Crate unabhaengig vom
+# NeuroWave-Workspace gebaut werden kann.
+[workspace]
+
+[[bin]]
+name = "AmbientEngineV2"
+path = "src/main.rs"
+
+[lib]
+name = "ambient_engine_v2"
+path = "src/lib.rs"
+
+[dependencies]
+cpal = "0.18"
+hound = "3.5"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true

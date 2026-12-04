@@ -42,7 +42,7 @@ enum class AppTab {
 }
 
 enum class LibrarySubMode {
-    PROGRAMS, EXPLORER
+    PROGRAMS, EXPLORER, PACKS
 }
 
 data class ProgramEditorDraft(

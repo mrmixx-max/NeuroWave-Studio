@@ -170,18 +170,26 @@ fun PresetsLibraryScreen(
                         modifier = Modifier.weight(1f).testTag("library_tab_programs")
                     )
                     SubModeButton(
-                        label = "LunarSight Explorer",
-                        selected = uiState.librarySubMode == LibrarySubMode.EXPLORER,
-                        onClick = { viewModel.setLibrarySubMode(LibrarySubMode.EXPLORER) },
-                        modifier = Modifier.weight(1f).testTag("library_tab_explorer")
-                    )
-                }
+                                            label = "LunarSight Explorer",
+                                            selected = uiState.librarySubMode == LibrarySubMode.EXPLORER,
+                                            onClick = { viewModel.setLibrarySubMode(LibrarySubMode.EXPLORER) },
+                                            modifier = Modifier.weight(1f).testTag("library_tab_explorer")
+                                        )
+                                        SubModeButton(
+                                            label = "Expansion Packs (38)",
+                                            selected = uiState.librarySubMode == LibrarySubMode.PACKS,
+                                            onClick = { viewModel.setLibrarySubMode(LibrarySubMode.PACKS) },
+                                            modifier = Modifier.weight(1f).testTag("library_tab_packs")
+                                        )
+                                    }
             }
         }
 
-        if (uiState.librarySubMode == LibrarySubMode.PROGRAMS) {
-            // Search & 6 Category Chips for BrainwavePresets
-            item {
+        if (uiState.librarySubMode == LibrarySubMode.PACKS) {
+                    item { PresetPacksContent(viewModel) }
+                } else if (uiState.librarySubMode == LibrarySubMode.PROGRAMS) {
+                            // Search & 6 Category Chips for BrainwavePresets
+                            item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedTextField(
                         value = uiState.programSearchQuery,
