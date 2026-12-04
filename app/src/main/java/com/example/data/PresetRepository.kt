@@ -10,6 +10,7 @@ import com.example.model.BrainwavePreset
 import com.example.model.DefaultAmbientSound
 import com.example.model.EntrainmentMode
 import com.example.model.FrequencyStage
+import com.example.model.PackPrograms
 import com.example.model.ProgramCategory
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -186,12 +187,13 @@ class PresetRepository(private val context: Context) {
 }
 
 /**
- * 26 thoughtfully crafted, immediately playable multi-stage BrainwavePreset programs
- * cleanly grouped into 6 categories with realistic frequency ramps and curated ambient pairings.
+ * 26 handgebaute, sofort spielbare Mehrphasen-Programme in 6 Kategorien,
+ * ergaenzt um die 38 Expansion Packs aus [PackPrograms] — zusammen 64 Programme
+ * in 13 Kategorien, identisch zur Windows-Fassung.
  */
 object BuiltInBrainwavePrograms {
 
-    val all: List<BrainwavePreset> = listOf(
+    val classic: List<BrainwavePreset> = listOf(
         // =========================================================================
         // 1. GESCHÄFTSLEUTE & EXECUTIVE FOCUS (5 Presets)
         // =========================================================================
@@ -569,4 +571,7 @@ object BuiltInBrainwavePrograms {
             defaultCrossfade = 0.20f
         )
     )
+
+    /** 26 klassische Programme + 38 Expansion Packs = 64. */
+    val all: List<BrainwavePreset> = classic + PackPrograms.ALL
 }

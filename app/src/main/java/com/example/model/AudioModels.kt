@@ -179,7 +179,16 @@ enum class ProgramCategory(
     ENERGY("Anregend, Energie & Tatkraft", "Energie", Color(0xFFFF8C42)),
     MEDITATION("Meditation & Bewusstsein", "Meditation", BandThetaColor),
     SLEEP("Schlaf & Tiefenregeneration", "Schlaf", BandDeltaColor),
-    MOOD("Stimmung & Balance", "Balance", BandAlphaColor)
+    MOOD("Stimmung & Balance", "Balance", BandAlphaColor),
+
+    // --- Kategorien der Expansion Packs (identisch zur Windows-Fassung) ---
+    LEADERSHIP("Führung & Verantwortung", "Führung", Color(0xFF9C6ADE)),
+    SOVEREIGN("Souveränität & Wirkmacht", "Souverän", Color(0xFFD4AF37)),
+    FOCUS("Fokus & Tiefe Arbeit", "Fokus", Color(0xFF4A90D9)),
+    LEARNING("Lernen & Aufnahme", "Lernen", BandGammaColor),
+    DEPTH("Tiefe & Innenschau", "Tiefe", Color(0xFF6B7FD7)),
+    CREATIVITY("Kreativität & Ideenfluss", "Kreativität", Color(0xFF00BFA5)),
+    EQUILIBRIUM("Ausgleich & Balance", "Ausgleich", BandAlphaColor)
 }
 
 /**
