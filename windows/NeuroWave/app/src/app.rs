@@ -1,14 +1,16 @@
-//! NeuroWave Studio - Anwendungszustand und Benutzeroberflaeche.
+//! NeuroWave Studio - Anwendungszustand und Benutzeroberflaeche (DE/EN).
 
 use std::path::PathBuf;
 use std::time::Instant;
 
 use egui::{Color32, RichText};
 
-use crate::audio::{AudioEngine, EngineParams, ScopeData, SCOPE_LEN, SPECTRUM_BINS};
+use crate::audio::{AudioEngine, EngineParams, ScopeData, ENV_LEN, SCOPE_LEN, SPECTRUM_BINS};
+use crate::i18n::{Lang, Ui};
 use crate::model::*;
 use crate::presets::lunar_presets;
 use crate::programs::builtin_programs;
+use crate::recorder::{Format, Recorder};
 use crate::theme;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -21,14 +23,6 @@ pub enum Tab {
 }
 
 impl Tab {
-    const ALL: [(Tab, &'static str, &'static str); 5] = [
-        (Tab::Studio, "\u{25CE}", "Studio"),
-        (Tab::Mixer, "\u{2261}", "Mixer"),
-        (Tab::Presets, "\u{2630}", "Presets"),
-        (Tab::Editor, "\u{270E}", "Editor"),
-        (Tab::Timer, "\u{25F7}", "Timer"),
-    ];
-
     pub fn index(self) -> u8 {
         match self {
             Tab::Studio => 0,
@@ -82,7 +76,6 @@ pub struct NeuroWaveApp {
     pub current_carrier: f32,
     pub gamma_overlay: bool,
 
-    pub scope_frozen: bool,
     pub fade_gain: f32,
     pub bell_env: f32,
     pub bell_pending: bool,
@@ -91,10 +84,16 @@ pub struct NeuroWaveApp {
     pub preset_group: String,
     pub program_filter: usize,
 
+    pub recorder: Option<Recorder>,
+    pub rec_format: Format,
+    pub rec_dir: PathBuf,
+    pub rec_status: String,
+
     last_tick: Instant,
     save_timer: f32,
     settings_path: PathBuf,
     frame_counter: u64,
+    relabel_status: bool,
 }
 
 impl NeuroWaveApp {
@@ -108,9 +107,13 @@ impl NeuroWaveApp {
             .unwrap_or_default();
 
         let engine = AudioEngine::new();
+        let t = settings.lang.ui();
         let status = match &engine.error {
-            Some(e) => format!("Audio nicht verfuegbar: {e}"),
-            None => format!("Audio bereit - {} @ {:.0} Hz", engine.device_name, engine.sample_rate),
+            Some(e) => format!("{}: {e}", t.st_audio_error),
+            None => format!(
+                "{} - {} @ {:.0} Hz",
+                t.st_audio_ready, engine.device_name, engine.sample_rate
+            ),
         };
 
         let current_beat = settings.beat_hz;
@@ -127,34 +130,44 @@ impl NeuroWaveApp {
             elapsed: 0.0,
             stage_index: 0,
             active_program: None,
-            active_stage_label: "Manuell".to_string(),
+            active_stage_label: String::new(),
             current_beat,
             current_carrier,
             gamma_overlay: false,
-            scope_frozen: false,
             fade_gain: 1.0,
             bell_env: 0.0,
             bell_pending: false,
             status,
-            preset_group: "Alle".to_string(),
+            preset_group: String::new(),
             program_filter: 99,
+            recorder: None,
+            rec_format: Format::Wav,
+            rec_dir: crate::recorder::default_dir(),
+            rec_status: String::new(),
             last_tick: Instant::now(),
             save_timer: 0.0,
             settings_path,
             frame_counter: 0,
+            relabel_status: false,
         }
+    }
+
+    #[inline]
+    fn lang(&self) -> Lang {
+        self.settings.lang
+    }
+
+    #[inline]
+    fn tr(&self) -> &'static Ui {
+        self.settings.lang.ui()
     }
 
     // ------------------------------------------------------------------
     // Wiedergabe-Logik
     // ------------------------------------------------------------------
 
-    fn total_program_seconds(&self) -> f32 {
-        match self.active_program.as_ref().and_then(|id| self.programs.iter().find(|p| &p.id == id))
-        {
-            Some(p) => p.stages.iter().map(|s| s.minutes as f32 * 60.0).sum(),
-            None => 0.0,
-        }
+    fn session_total(&self) -> f32 {
+        self.settings.timer.duration_minutes.max(1) as f32 * 60.0
     }
 
     fn tick(&mut self, ctx: &egui::Context) {
@@ -166,9 +179,16 @@ impl NeuroWaveApp {
             self.elapsed += dt;
         }
 
-        // ---- Ziel-Frequenzen bestimmen ----
-        let (mut target_beat, mut target_carrier, mut duty, mut stage_label, mut gamma) =
-            (self.settings.beat_hz, self.settings.carrier_hz, self.settings.duty, "Manuell".to_string(), false);
+        let lang = self.settings.lang;
+        let t = lang.ui();
+
+        let (mut target_beat, mut target_carrier, mut duty, mut stage_label, mut gamma) = (
+            self.settings.beat_hz,
+            self.settings.carrier_hz,
+            self.settings.duty,
+            t.manual.to_string(),
+            false,
+        );
 
         if let Some(p) = self
             .active_program
@@ -176,10 +196,9 @@ impl NeuroWaveApp {
             .and_then(|id| self.programs.iter().find(|p| &p.id == id))
             .cloned()
         {
-            let mode = p.mode;
+            self.settings.mode = p.mode;
             let stages = p.stages.clone();
             let mut acc = 0.0f32;
-            let mut found = false;
             for (i, st) in stages.iter().enumerate() {
                 let dur = st.minutes as f32 * 60.0;
                 if self.elapsed < acc + dur || i == stages.len() - 1 {
@@ -188,31 +207,21 @@ impl NeuroWaveApp {
                     target_carrier = st.carrier_hz;
                     duty = st.duty;
                     gamma = st.gamma_overlay;
-                    stage_label = format!("{} ({}/{})", st.label, i + 1, stages.len());
+                    stage_label = format!("{} ({}/{})", st.label(lang), i + 1, stages.len());
                     self.stage_index = i;
-                    found = true;
                     break;
                 }
                 acc += dur;
             }
-            if !found {
-                self.stage_index = 0;
-            }
-            // Modus aus dem Programm uebernehmen
-            self.settings.mode = mode;
             self.settings.duty = duty;
             self.gamma_overlay = gamma;
-        }
-
-        // Timer-Rampe (unabhaengig vom Programm)
-        if self.settings.timer.ramp_enabled && self.active_program.is_none() {
-            let total = self.settings.timer.duration_minutes.max(1) as f32 * 60.0;
+        } else if self.settings.timer.ramp_enabled {
+            let total = self.session_total();
             let local = (self.elapsed / total).clamp(0.0, 1.0);
             target_beat = self.settings.beat_hz
                 + (self.settings.timer.ramp_target_hz - self.settings.beat_hz) * local;
         }
 
-        // Weiche Annaeherung an Zielwerte (verhindert Sprünge)
         let k = (dt * 6.0).clamp(0.0, 1.0);
         self.current_beat += (target_beat - self.current_beat) * k;
         self.current_carrier += (target_carrier - self.current_carrier) * k;
@@ -227,8 +236,7 @@ impl NeuroWaveApp {
                 gain = (self.elapsed / fin).clamp(0.0, 1.0);
             }
             if !self.settings.timer.infinite {
-                let total = self.settings.timer.duration_minutes.max(1) as f32 * 60.0;
-                let remain = total - self.elapsed;
+                let remain = self.session_total() - self.elapsed;
                 if remain < fout {
                     gain = gain.min((remain / fout).clamp(0.0, 1.0));
                 }
@@ -237,27 +245,34 @@ impl NeuroWaveApp {
         self.fade_gain = gain;
 
         // ---- Session-Ende ----
-        if self.playing && !self.settings.timer.infinite {
-            let total = self.settings.timer.duration_minutes.max(1) as f32 * 60.0;
-            if self.elapsed >= total {
-                self.playing = false;
-                self.elapsed = total;
-                if self.settings.timer.end_bell {
-                    self.bell_env = 1.0;
-                    self.bell_pending = true;
-                }
-                self.status = "Session abgeschlossen".to_string();
-                ctx.request_repaint();
+        if self.playing && !self.settings.timer.infinite && self.elapsed >= self.session_total() {
+            self.playing = false;
+            self.elapsed = self.session_total();
+            if self.settings.timer.end_bell {
+                self.bell_env = 1.0;
+                self.bell_pending = true;
             }
+            self.status = t.st_session_done.to_string();
+            ctx.request_repaint();
         }
 
-        // Glocken-Huellkurve
         if self.bell_env > 0.0 {
             self.bell_env = (self.bell_env - dt * 1.1).max(0.0);
             ctx.request_repaint();
         }
 
-        // ---- Parameter an die Engine ----
+        if self.relabel_status {
+            self.relabel_status = false;
+            let ts = self.settings.lang.ui();
+            self.status = if self.playing {
+                ts.st_playing.to_string()
+            } else if self.elapsed <= 0.0 {
+                ts.st_stopped.to_string()
+            } else {
+                ts.st_paused.to_string()
+            };
+        }
+
         let params = EngineParams {
             playing: self.playing,
             beat_hz: self.current_beat,
@@ -270,10 +285,18 @@ impl NeuroWaveApp {
             mixer: self.settings.mixer,
             gain: self.fade_gain,
             bell: self.bell_env,
+            recording: self.recorder.is_some(),
         };
         self.engine.set_params(params);
 
-        // ---- Autosave ----
+        // Aufnahmepuffer in die Datei schreiben
+        if self.recorder.is_some() {
+            let chunk = self.engine.drain_recording();
+            if let Some(rec) = self.recorder.as_mut() {
+                rec.write(&chunk);
+            }
+        }
+
         self.save_timer += dt;
         if self.save_timer > 5.0 {
             self.save_timer = 0.0;
@@ -283,16 +306,10 @@ impl NeuroWaveApp {
 
     fn save_settings(&mut self) {
         self.settings.last_tab = self.tab.index();
-        self.settings.beat_hz = if self.active_program.is_none() {
-            self.current_beat
-        } else {
-            self.settings.beat_hz
-        };
-        self.settings.carrier_hz = if self.active_program.is_none() {
-            self.current_carrier
-        } else {
-            self.settings.carrier_hz
-        };
+        if self.active_program.is_none() {
+            self.settings.beat_hz = self.current_beat;
+            self.settings.carrier_hz = self.current_carrier;
+        }
         if let Some(dir) = self.settings_path.parent() {
             let _ = std::fs::create_dir_all(dir);
         }
@@ -301,27 +318,40 @@ impl NeuroWaveApp {
         }
     }
 
+    /// Wiedergabe starten/pausieren. Nach einer abgelaufenen Session wird
+    /// `elapsed` zurueckgesetzt - sonst meldet der naechste Tick sofort
+    /// wieder "Session abgeschlossen" und ein Neustart ist unmoeglich.
     fn toggle_play(&mut self) {
-        self.playing = !self.playing;
         if self.playing {
-            if self.elapsed <= 0.001 {
-                self.elapsed = 0.0;
-            }
-            self.status = "Wiedergabe laeuft".to_string();
-        } else {
-            self.status = "Pausiert".to_string();
+            self.playing = false;
+            self.status = self.tr().st_paused.to_string();
+            return;
         }
+
+        if !self.settings.timer.infinite {
+            let total = self.session_total();
+            if self.elapsed >= total - 0.05 {
+                self.elapsed = 0.0;
+                self.stage_index = 0;
+                self.bell_env = 0.0;
+                self.bell_pending = false;
+            }
+        }
+
+        self.playing = true;
+        self.status = self.tr().st_playing.to_string();
     }
 
     fn stop(&mut self) {
         self.playing = false;
         self.elapsed = 0.0;
         self.stage_index = 0;
-        self.status = "Gestoppt".to_string();
+        self.bell_env = 0.0;
+        self.status = self.tr().st_stopped.to_string();
     }
 
     fn load_program(&mut self, id: &str) {
-        if let Some(p) = self.programs.iter().find(|p| p.id == id).cloned() {
+        if let Some(p) = self.programs.iter().find(|p| &p.id == id).cloned() {
             self.active_program = Some(p.id.clone());
             self.settings.mode = p.mode;
             self.settings.ambient = p.ambient.layers();
@@ -332,11 +362,14 @@ impl NeuroWaveApp {
             self.settings.timer.duration_minutes = p.total_minutes();
             self.elapsed = 0.0;
             self.stage_index = 0;
-            self.status = format!("Programm geladen: {}", p.name);
+            self.bell_env = 0.0;
+            let name = p.name(self.lang()).to_string();
+            self.status = format!("{}: {}", self.tr().st_program_loaded, name);
         }
     }
 
     fn load_frequency_preset(&mut self, name: &str) {
+        let lang = self.lang();
         if let Some(f) = self.presets.iter().find(|p| p.name == name).cloned() {
             self.active_program = None;
             self.settings.beat_hz = f.beat_hz;
@@ -346,7 +379,52 @@ impl NeuroWaveApp {
             self.current_carrier = f.carrier_hz;
             self.settings.active_preset = Some(f.name.clone());
             self.elapsed = 0.0;
-            self.status = format!("Frequenz geladen: {}", f.name);
+            self.stage_index = 0;
+            self.bell_env = 0.0;
+            self.status = format!("{}: {}", self.tr().st_freq_loaded, f.name(lang));
+        }
+    }
+
+    /// Band-Schnellstart: setzt ein laufendes Programm zurueck und startet sauber.
+    fn apply_band(&mut self, b: BrainwaveBand) {
+        let (beat, carrier) = b.defaults();
+        self.active_program = None;
+        self.settings.beat_hz = beat;
+        self.settings.carrier_hz = carrier;
+        self.current_beat = beat;
+        self.current_carrier = carrier;
+        self.elapsed = 0.0;
+        self.stage_index = 0;
+        self.bell_env = 0.0;
+        self.status = format!("{}: {}", self.tr().st_band_active, b.name());
+    }
+
+    /// Aufnahme starten oder beenden.
+    fn toggle_recording(&mut self) {
+        if let Some(rec) = self.recorder.take() {
+            let t = self.tr();
+            match rec.finish() {
+                Ok(p) => {
+                    self.rec_status = format!("{}: {}", t.export_saved, p.display());
+                    self.status = self.rec_status.clone();
+                }
+                Err(e) => self.rec_status = format!("Fehler: {e}"),
+            }
+            return;
+        }
+
+        let sr = self.engine.sample_rate.max(8000.0) as u32;
+        let t = self.tr();
+        match Recorder::start(&self.rec_dir, "NeuroWave", self.rec_format, sr, 2) {
+            Ok(r) => {
+                self.rec_status.clear();
+                self.recorder = Some(r);
+                if !self.playing {
+                    self.toggle_play();
+                }
+                self.status = format!("{}: {}", t.export_running, self.rec_format.code());
+            }
+            Err(e) => self.rec_status = format!("Fehler: {e}"),
         }
     }
 
@@ -355,7 +433,10 @@ impl NeuroWaveApp {
     // ------------------------------------------------------------------
 
     fn header(&mut self, ui: &mut egui::Ui) {
+        let lang = self.lang();
         let band = BrainwaveBand::from_beat(self.current_beat);
+        let t = lang.ui();
+
         egui::Panel::top("header")
             .frame(
                 egui::Frame::default()
@@ -365,27 +446,86 @@ impl NeuroWaveApp {
             .show(ui, |ui| {
                 ui.horizontal(|ui| {
                     ui.label(RichText::new("\u{25C6}").color(theme::ACCENT).size(20.0));
-                    ui.label(RichText::new("NEUROWAVE STUDIO").strong().size(16.0).color(theme::TEXT_PRIMARY));
-                    ui.label(RichText::new("Windows Edition 1.0").size(11.0).color(theme::TEXT_MUTED));
-                    ui.add_space(12.0);
+                    ui.label(
+                        RichText::new("NEUROWAVE STUDIO")
+                            .strong()
+                            .size(16.0)
+                            .color(theme::TEXT_PRIMARY),
+                    );
+                    ui.label(RichText::new(t.edition).size(11.0).color(theme::TEXT_MUTED));
+                    ui.add_space(10.0);
 
-                    let state = if self.playing { "LAEUFT" } else { "BEREIT" };
-                    let sc = if self.playing { theme::VU_GREEN } else { theme::TEXT_MUTED };
+                    let (state, sc) = if self.playing {
+                        (t.state_running, theme::VU_GREEN)
+                    } else {
+                        (t.state_ready, theme::TEXT_MUTED)
+                    };
                     ui.label(RichText::new(state).color(sc).strong().size(11.0));
+
+                    // Audio-Fehler sichtbar machen (is_ok)
+                    if !self.engine.is_ok() {
+                        ui.label(
+                            RichText::new("\u{26A0}").color(theme::VU_AMBER).size(13.0),
+                        )
+                        .on_hover_text(
+                            self.engine
+                                .error
+                                .as_deref()
+                                .unwrap_or("Audio-Geraet nicht verfuegbar"),
+                        );
+                    }
+
+                    ui.add_space(12.0);
+                    for l in Lang::ALL {
+                        let on = self.settings.lang == l;
+                        if ui
+                            .add(
+                                egui::Button::new(
+                                    RichText::new(l.code()).size(11.0).color(if on {
+                                        theme::ACCENT
+                                    } else {
+                                        theme::TEXT_MUTED
+                                    }),
+                                )
+                                .fill(if on { theme::CARD_ELEV } else { theme::SURFACE })
+                                .min_size(egui::vec2(34.0, 22.0)),
+                            )
+                            .on_hover_text(l.name())
+                            .clicked()
+                            && !on
+                        {
+                            self.settings.lang = l;
+                            self.relabel_status = true;
+                            self.save_settings();
+                        }
+                    }
 
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         let remain = if self.settings.timer.infinite {
                             "\u{221E}".to_string()
                         } else {
-                            let total = self.settings.timer.duration_minutes.max(1) as f32 * 60.0;
-                            let r = (total - self.elapsed).max(0.0);
+                            let r = (self.session_total() - self.elapsed).max(0.0);
                             format!("{:02}:{:02}", (r / 60.0) as u32, (r % 60.0) as u32)
                         };
-                        ui.label(RichText::new(remain).monospace().color(band.accent()).size(13.0));
-                        ui.label(RichText::new(format!("{:.2} Hz", self.current_beat)).monospace().color(band.accent()).size(13.0));
+                        ui.label(
+                            RichText::new(remain)
+                                .monospace()
+                                .color(band.accent())
+                                .size(13.0),
+                        );
+                        ui.label(
+                            RichText::new(format!("{:.2} Hz", self.current_beat))
+                                .monospace()
+                                .color(band.accent())
+                                .size(13.0),
+                        );
                         if let Some(id) = &self.active_program {
                             if let Some(p) = self.programs.iter().find(|p| &p.id == id) {
-                                ui.label(RichText::new(&p.name).color(theme::TEXT_SECONDARY).size(12.0));
+                                ui.label(
+                                    RichText::new(p.name(lang))
+                                        .color(theme::TEXT_SECONDARY)
+                                        .size(12.0),
+                                );
                             }
                         }
                     });
@@ -394,7 +534,17 @@ impl NeuroWaveApp {
     }
 
     fn nav(&mut self, ui: &mut egui::Ui) {
+        let lang = self.lang();
         let band = BrainwaveBand::from_beat(self.current_beat);
+        let t = lang.ui();
+        let entries = [
+            (Tab::Studio, "\u{25CE}", t.nav_studio),
+            (Tab::Mixer, "\u{2261}", t.nav_mixer),
+            (Tab::Presets, "\u{2630}", t.nav_presets),
+            (Tab::Editor, "\u{270E}", t.nav_editor),
+            (Tab::Timer, "\u{25F7}", t.nav_timer),
+        ];
+
         egui::Panel::left("nav")
             .exact_size(150.0)
             .resizable(false)
@@ -405,7 +555,7 @@ impl NeuroWaveApp {
             )
             .show(ui, |ui| {
                 ui.add_space(4.0);
-                for (tab, icon, label) in Tab::ALL {
+                for (tab, icon, label) in entries {
                     let selected = self.tab == tab;
                     let col = if selected { band.accent() } else { theme::TEXT_MUTED };
                     let text = format!("{icon}   {label}");
@@ -424,21 +574,24 @@ impl NeuroWaveApp {
                 ui.separator();
                 ui.add_space(6.0);
                 ui.label(
-                    RichText::new("\u{25C6} Obsidian Acoustic Lab")
+                    RichText::new(format!("\u{25C6} {}", t.brand_lab))
                         .size(10.0)
                         .color(theme::ACCENT),
                 );
                 ui.label(
-                    RichText::new(format!("Beat    {:.2} Hz", self.current_beat))
+                    RichText::new(format!("{:<8}{:>7.2} Hz", t.label_beat, self.current_beat))
                         .monospace()
                         .size(10.0)
                         .color(theme::TEXT_SECONDARY),
                 );
                 ui.label(
-                    RichText::new(format!("Traeger {:.1} Hz", self.current_carrier))
-                        .monospace()
-                        .size(10.0)
-                        .color(theme::TEXT_SECONDARY),
+                    RichText::new(format!(
+                        "{:<8}{:>7.1} Hz",
+                        t.label_carrier, self.current_carrier
+                    ))
+                    .monospace()
+                    .size(10.0)
+                    .color(theme::TEXT_SECONDARY),
                 );
                 ui.add_space(8.0);
                 ui.label(RichText::new(&self.status).size(9.5).color(theme::TEXT_MUTED));
@@ -446,18 +599,22 @@ impl NeuroWaveApp {
     }
 
     fn transport(&mut self, ui: &mut egui::Ui) {
+        let lang = self.lang();
         let band = BrainwaveBand::from_beat(self.current_beat);
+        let t = lang.ui();
+
         ui.horizontal(|ui| {
-            let label = if self.playing { "\u{23F8}  Pause" } else { "\u{25B6}  Start" };
-            let btn = egui::Button::new(RichText::new(label).strong().size(14.0).color(Color32::BLACK))
-                .fill(band.accent())
-                .min_size(egui::vec2(120.0, 36.0));
+            let label = if self.playing { t.btn_pause } else { t.btn_start };
+            let btn =
+                egui::Button::new(RichText::new(label).strong().size(14.0).color(Color32::BLACK))
+                    .fill(band.accent())
+                    .min_size(egui::vec2(120.0, 36.0));
             if ui.add(btn).clicked() {
                 self.toggle_play();
             }
             if ui
                 .add(
-                    egui::Button::new(RichText::new("\u{23F9}  Stopp").size(13.0))
+                    egui::Button::new(RichText::new(t.btn_stop).size(13.0))
                         .min_size(egui::vec2(96.0, 36.0)),
                 )
                 .clicked()
@@ -466,39 +623,49 @@ impl NeuroWaveApp {
             }
 
             ui.add_space(14.0);
-            ui.label(RichText::new(&self.active_stage_label).size(12.0).color(theme::TEXT_SECONDARY));
+            ui.label(
+                RichText::new(&self.active_stage_label)
+                    .size(12.0)
+                    .color(theme::TEXT_SECONDARY),
+            );
 
-            // Direkt erreichbarer Lautstaerke-Regler
             ui.add_space(18.0);
-            ui.label(RichText::new("Lautstaerke").size(12.0).color(theme::TEXT_SECONDARY));
+            ui.label(RichText::new(t.volume).size(12.0).color(theme::TEXT_SECONDARY));
             volume_slider(ui, &mut self.settings.mixer.master_volume, "");
-            let mut muted =
-                self.settings.mixer.tone_muted && self.settings.mixer.ambient_muted;
-            if ui.checkbox(&mut muted, "Stumm").changed() {
+            let mut muted = self.settings.mixer.tone_muted && self.settings.mixer.ambient_muted;
+            if ui.checkbox(&mut muted, t.mute).changed() {
                 self.settings.mixer.tone_muted = muted;
                 self.settings.mixer.ambient_muted = muted;
             }
 
-            if self.settings.mode.requires_headphones() {
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if self.settings.mode.requires_headphones() {
                     ui.label(
-                        RichText::new("\u{1F3A7} Stereo-Kopfhoerer empfohlen")
+                        RichText::new(t.headphones_recommended)
                             .size(11.0)
                             .color(theme::VU_AMBER),
                     );
-                });
-            }
+                } else {
+                    ui.label(
+                        RichText::new(t.no_headphones)
+                            .size(11.0)
+                            .color(theme::VU_GREEN),
+                    );
+                }
+            });
         });
     }
 
     fn scope(&self, ui: &mut egui::Ui, scope: &ScopeData) {
+        let lang = self.lang();
         let band = BrainwaveBand::from_beat(self.current_beat);
+        let t = lang.ui();
+
         let desired = egui::vec2(ui.available_width().max(200.0), 190.0);
         let (rect, _resp) = ui.allocate_exact_size(desired, egui::Sense::hover());
         let painter = ui.painter_at(rect);
 
         painter.rect_filled(rect, egui::CornerRadius::same(8), theme::BASE);
-        // Gitter
         let grid = theme::BORDER.gamma_multiply(0.7);
         for i in 0..=8 {
             let x = rect.left() + rect.width() * (i as f32 / 8.0);
@@ -514,7 +681,6 @@ impl NeuroWaveApp {
                 egui::Stroke::new(1.0, grid),
             );
         }
-        // Mittellinie
         let mid = rect.center().y;
         painter.line_segment(
             [egui::pos2(rect.left(), mid), egui::pos2(rect.right(), mid)],
@@ -529,18 +695,25 @@ impl NeuroWaveApp {
                     .map(|i| {
                         let idx = (scope.write_idx + i) % SCOPE_LEN;
                         let v = (scope.left[idx] + scope.right[idx]) * 0.5;
-                        egui::pos2(rect.left() + rect.width() * (i as f32 / (SCOPE_LEN - 1) as f32), map(v))
+                        egui::pos2(
+                            rect.left() + rect.width() * (i as f32 / (SCOPE_LEN - 1) as f32),
+                            map(v),
+                        )
                     })
                     .collect();
                 painter.add(egui::Shape::line(pts, egui::Stroke::new(2.0, band.accent())));
             }
             ScopeMode::DualStereo => {
-                for (arr, col) in [(&scope.left, theme::TRACE_LEFT), (&scope.right, theme::TRACE_RIGHT)] {
+                for (arr, col) in [
+                    (&scope.left, theme::TRACE_LEFT),
+                    (&scope.right, theme::TRACE_RIGHT),
+                ] {
                     let pts: Vec<egui::Pos2> = (0..SCOPE_LEN)
                         .map(|i| {
                             let idx = (scope.write_idx + i) % SCOPE_LEN;
                             egui::pos2(
-                                rect.left() + rect.width() * (i as f32 / (SCOPE_LEN - 1) as f32),
+                                rect.left()
+                                    + rect.width() * (i as f32 / (SCOPE_LEN - 1) as f32),
                                 map(arr[idx]),
                             )
                         })
@@ -553,12 +726,37 @@ impl NeuroWaveApp {
                     .map(|i| {
                         let idx = (scope.write_idx + i) % SCOPE_LEN;
                         egui::pos2(
-                            rect.center().x + scope.left[idx].clamp(-1.0, 1.0) * rect.width() * 0.42,
+                            rect.center().x
+                                + scope.left[idx].clamp(-1.0, 1.0) * rect.width() * 0.42,
                             map(scope.right[idx]),
                         )
                     })
                     .collect();
                 painter.add(egui::Shape::line(pts, egui::Stroke::new(1.7, band.accent())));
+            }
+            ScopeMode::Envelope => {
+                // Rund eine Sekunde: macht Beat-Schwebung und isochrone
+                // Pulse sichtbar, die im 5-ms-Fenster unsichtbar bleiben.
+                let base = rect.bottom() - 6.0;
+                let pts: Vec<egui::Pos2> = (0..ENV_LEN)
+                    .map(|i| {
+                        let idx = (scope.env_idx + i) % ENV_LEN;
+                        let v = scope.env[idx].clamp(0.0, 1.0);
+                        egui::pos2(
+                            rect.left()
+                                + rect.width() * (i as f32 / (ENV_LEN - 1) as f32),
+                            base - v * rect.height() * 0.86,
+                        )
+                    })
+                    .collect();
+                painter.add(egui::Shape::line(
+                    pts,
+                    egui::Stroke::new(2.0, band.accent()),
+                ));
+                painter.line_segment(
+                    [egui::pos2(rect.left(), base), egui::pos2(rect.right(), base)],
+                    egui::Stroke::new(1.0, theme::BORDER),
+                );
             }
             ScopeMode::Spectrum => {
                 let bw = rect.width() / SPECTRUM_BINS as f32;
@@ -567,7 +765,8 @@ impl NeuroWaveApp {
                     let x0 = rect.left() + b as f32 * bw + 2.0;
                     let x1 = x0 + bw - 4.0;
                     let y0 = rect.bottom() - 4.0;
-                    let col = theme::ACCENT.lerp_to_gamma(band.accent(), b as f32 / SPECTRUM_BINS as f32);
+                    let col = theme::ACCENT
+                        .lerp_to_gamma(band.accent(), b as f32 / SPECTRUM_BINS as f32);
                     painter.rect_filled(
                         egui::Rect::from_min_max(egui::pos2(x0, y0 - h), egui::pos2(x1, y0)),
                         egui::CornerRadius::same(2),
@@ -580,14 +779,14 @@ impl NeuroWaveApp {
         painter.text(
             rect.left_top() + egui::vec2(10.0, 8.0),
             egui::Align2::LEFT_TOP,
-            self.settings.scope_mode.name(),
+            self.settings.scope_mode.name(lang),
             egui::FontId::proportional(11.0),
             theme::TEXT_MUTED,
         );
         painter.text(
             rect.right_top() + egui::vec2(-10.0, 8.0),
             egui::Align2::RIGHT_TOP,
-            format!("{}  |  Peak {:.2}", band.name(), scope.peak),
+            format!("{}  |  {} {:.2}", band.name(), t.peak, scope.peak),
             egui::FontId::monospace(11.0),
             band.accent(),
         );
@@ -610,7 +809,10 @@ impl NeuroWaveApp {
         };
         let w = rect.width() * lvl;
         painter.rect_filled(
-            egui::Rect::from_min_size(rect.min + egui::vec2(1.0, 1.0), egui::vec2((w - 2.0).max(0.0), rect.height() - 2.0)),
+            egui::Rect::from_min_size(
+                rect.min + egui::vec2(1.0, 1.0),
+                egui::vec2((w - 2.0).max(0.0), rect.height() - 2.0),
+            ),
             egui::CornerRadius::same(2),
             col,
         );
@@ -621,20 +823,35 @@ impl NeuroWaveApp {
     // ------------------------------------------------------------------
 
     fn screen_studio(&mut self, ui: &mut egui::Ui, scope: &ScopeData) {
+        let lang = self.lang();
         let band = BrainwaveBand::from_beat(self.current_beat);
+        let t = lang.ui();
 
         theme::card(ui, theme::CARD, |ui| {
             ui.horizontal(|ui| {
-                ui.label(RichText::new("AKTIVES BAND").size(10.0).color(theme::TEXT_MUTED));
+                ui.label(RichText::new(t.active_band).size(10.0).color(theme::TEXT_MUTED));
                 ui.add_space(6.0);
-                ui.label(RichText::new(band.name()).strong().size(15.0).color(band.accent()));
-                ui.label(RichText::new(band.range()).monospace().size(12.0).color(theme::TEXT_SECONDARY));
+                ui.label(
+                    RichText::new(band.name())
+                        .strong()
+                        .size(15.0)
+                        .color(band.accent()),
+                );
+                ui.label(
+                    RichText::new(band.range(lang))
+                        .monospace()
+                        .size(12.0)
+                        .color(theme::TEXT_SECONDARY),
+                );
             });
-            ui.label(RichText::new(band.effect()).size(12.0).color(theme::TEXT_SECONDARY));
+            ui.label(
+                RichText::new(band.effect(lang))
+                    .size(12.0)
+                    .color(theme::TEXT_SECONDARY),
+            );
             ui.add_space(4.0);
             ui.horizontal_wrapped(|ui| {
                 for b in BrainwaveBand::ALL {
-                    let (beat, carrier) = b.defaults();
                     if ui
                         .add(
                             egui::Button::new(RichText::new(b.name()).size(11.0).color(b.accent()))
@@ -642,12 +859,7 @@ impl NeuroWaveApp {
                         )
                         .clicked()
                     {
-                        self.active_program = None;
-                        self.settings.beat_hz = beat;
-                        self.settings.carrier_hz = carrier;
-                        self.current_beat = beat;
-                        self.current_carrier = carrier;
-                        self.status = format!("Band {} aktiv", b.name());
+                        self.apply_band(b);
                     }
                 }
             });
@@ -656,17 +868,17 @@ impl NeuroWaveApp {
         ui.add_space(8.0);
 
         theme::card(ui, theme::CARD, |ui| {
-            ui.label(RichText::new("GENERATOR").size(10.0).color(theme::TEXT_MUTED));
+            ui.label(RichText::new(t.generator).size(10.0).color(theme::TEXT_MUTED));
             ui.add_space(4.0);
 
+            let bound = self.active_program.is_some();
             let mut beat = self.settings.beat_hz;
-            let unbind = self.active_program.is_some();
-            ui.add_enabled_ui(!unbind, |ui| {
+            ui.add_enabled_ui(!bound, |ui| {
                 if ui
                     .add(
                         egui::Slider::new(&mut beat, 0.1..=100.0)
                             .logarithmic(true)
-                            .text("Beat-Frequenz (Hz)"),
+                            .text(t.beat_freq),
                     )
                     .changed()
                 {
@@ -677,12 +889,12 @@ impl NeuroWaveApp {
             });
 
             let mut carrier = self.settings.carrier_hz;
-            ui.add_enabled_ui(!unbind, |ui| {
+            ui.add_enabled_ui(!bound, |ui| {
                 if ui
                     .add(
                         egui::Slider::new(&mut carrier, 40.0..=963.0)
                             .logarithmic(true)
-                            .text("Traegerfrequenz (Hz)"),
+                            .text(t.carrier_freq),
                     )
                     .changed()
                 {
@@ -692,54 +904,75 @@ impl NeuroWaveApp {
             });
 
             ui.add_space(6.0);
-            ui.horizontal(|ui| {
-                ui.label(RichText::new("Methode").size(12.0).color(theme::TEXT_SECONDARY));
 
-                // Schnellumschalter fuer die beiden Hauptverfahren (1 Klick)
-                for m in [EntrainmentMode::Binaural, EntrainmentMode::Isochronic] {
+            // Methode: alle fünf direkt anklickbar (vorher Dropdown, das sich
+            // nicht sichtbar öffnete)
+            ui.label(RichText::new(t.method).size(12.0).color(theme::TEXT_SECONDARY));
+            ui.horizontal_wrapped(|ui| {
+                for m in EntrainmentMode::ALL {
                     let on = self.settings.mode == m;
-                    let col = if on { band.accent() } else { theme::TEXT_SECONDARY };
+                    let col = if on { Color32::BLACK } else { theme::TEXT_SECONDARY };
+                    let fill = if on { band.accent() } else { theme::SURFACE };
+                    let stroke = egui::Stroke::new(
+                        1.0,
+                        if on { band.accent() } else { theme::BORDER },
+                    );
                     if ui
                         .add(
-                            egui::Button::new(RichText::new(m.short()).size(12.0).color(col))
-                                .fill(if on { theme::CARD_ELEV } else { theme::SURFACE }),
+                            egui::Button::new(RichText::new(m.short(lang)).size(12.0).color(col))
+                                .fill(fill)
+                                .stroke(stroke),
                         )
                         .clicked()
                     {
                         self.settings.mode = m;
-                        self.status = format!("Methode: {}", m.name());
+                        self.status = format!("{}: {}", t.st_method, m.name(lang));
                     }
                 }
+            });
 
-                // Vollstaendige Liste (Monaural, Bilateral, Kombiniert)
-                egui::ComboBox::from_label("")
-                    .selected_text(RichText::new(self.settings.mode.short()).size(12.0))
-                    .show_ui(ui, |ui| {
-                        for m in EntrainmentMode::ALL {
-                            ui.selectable_value(&mut self.settings.mode, m, m.name());
-                        }
-                    });
-                ui.add_space(10.0);
-                ui.label(RichText::new("Welle").size(12.0).color(theme::TEXT_SECONDARY));
-                egui::ComboBox::from_label("")
-                    .selected_text(RichText::new(self.settings.waveform.name()).size(12.0))
-                    .show_ui(ui, |ui| {
-                        for w in CarrierWaveform::ALL {
-                            ui.selectable_value(&mut self.settings.waveform, w, w.name());
-                        }
-                    });
+            ui.add_space(6.0);
+
+            // Trägerwelle: alle vier direkt anklickbar
+            ui.label(RichText::new(t.waveform).size(12.0).color(theme::TEXT_SECONDARY));
+            ui.horizontal_wrapped(|ui| {
+                for w in CarrierWaveform::ALL {
+                    let on = self.settings.waveform == w;
+                    let col = if on { Color32::BLACK } else { theme::TEXT_SECONDARY };
+                    let fill = if on { band.accent() } else { theme::SURFACE };
+                    let stroke = egui::Stroke::new(
+                        1.0,
+                        if on { band.accent() } else { theme::BORDER },
+                    );
+                    if ui
+                        .add(
+                            egui::Button::new(RichText::new(w.name(lang)).size(12.0).color(col))
+                                .fill(fill)
+                                .stroke(stroke),
+                        )
+                        .clicked()
+                    {
+                        self.settings.waveform = w;
+                        self.status = format!("{}: {}", t.waveform, w.name(lang));
+                    }
+                }
             });
             ui.label(
-                RichText::new(self.settings.mode.description())
+                RichText::new(self.settings.waveform.description(lang))
+                    .size(11.0)
+                    .color(theme::TEXT_MUTED),
+            );
+            ui.label(
+                RichText::new(self.settings.mode.description(lang))
                     .size(11.0)
                     .color(theme::TEXT_MUTED),
             );
 
-            if matches!(self.settings.mode, EntrainmentMode::Isochronic | EntrainmentMode::Hybrid) {
-                ui.add(
-                    egui::Slider::new(&mut self.settings.duty, 0.2..=0.8)
-                        .text("Duty-Cycle (Pulsbreite)"),
-                );
+            if matches!(
+                self.settings.mode,
+                EntrainmentMode::Isochronic | EntrainmentMode::Hybrid
+            ) {
+                ui.add(egui::Slider::new(&mut self.settings.duty, 0.2..=0.8).text(t.duty_cycle));
             }
 
             ui.add_space(8.0);
@@ -750,10 +983,10 @@ impl NeuroWaveApp {
 
         theme::card(ui, theme::CARD, |ui| {
             ui.horizontal(|ui| {
-                ui.label(RichText::new("OSZILLOSKOP").size(10.0).color(theme::TEXT_MUTED));
+                ui.label(RichText::new(t.oscilloscope).size(10.0).color(theme::TEXT_MUTED));
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     ui.label(
-                        RichText::new(format!("{} Samples", SCOPE_LEN))
+                        RichText::new(format!("{} {}", SCOPE_LEN, t.samples))
                             .monospace()
                             .size(10.0)
                             .color(theme::TEXT_MUTED),
@@ -763,7 +996,7 @@ impl NeuroWaveApp {
             ui.add_space(2.0);
             ui.horizontal_wrapped(|ui| {
                 for m in ScopeMode::ALL {
-                    ui.selectable_value(&mut self.settings.scope_mode, m, m.name());
+                    ui.selectable_value(&mut self.settings.scope_mode, m, m.name(lang));
                 }
             });
             ui.add_space(4.0);
@@ -774,79 +1007,111 @@ impl NeuroWaveApp {
     }
 
     fn screen_mixer(&mut self, ui: &mut egui::Ui, _scope: &ScopeData) {
+        let lang = self.lang();
+        let t = lang.ui();
+
         theme::card(ui, theme::CARD, |ui| {
-            ui.label(RichText::new("MISCHPULT").size(10.0).color(theme::TEXT_MUTED));
+            ui.label(RichText::new(t.mixing_console).size(10.0).color(theme::TEXT_MUTED));
             ui.add_space(4.0);
-            volume_slider(ui, &mut self.settings.mixer.tone_volume, "Ton-Lautstaerke");
-            volume_slider(ui, &mut self.settings.mixer.ambient_volume, "Ambient-Lautstaerke");
-            volume_slider(ui, &mut self.settings.mixer.master_volume, "Master-Lautstaerke");
+            volume_slider(ui, &mut self.settings.mixer.tone_volume, t.tone_volume);
+            volume_slider(ui, &mut self.settings.mixer.ambient_volume, t.ambient_volume);
+            volume_slider(ui, &mut self.settings.mixer.master_volume, t.master_volume);
             ui.add(
-                egui::Slider::new(&mut self.settings.mixer.crossfader, -1.0..=1.0)
-                    .text("Crossfader (-1 Generator .. +1 Ambient)"),
+                egui::Slider::new(&mut self.settings.mixer.crossfader, -1.0..=1.0).text(t.crossfader),
             );
-            ui.add(egui::Slider::new(&mut self.settings.mixer.balance, -1.0..=1.0).text("Stereo-Balance"));
+            ui.add(egui::Slider::new(&mut self.settings.mixer.balance, -1.0..=1.0).text(t.balance));
             ui.add_space(4.0);
             ui.horizontal(|ui| {
-                ui.checkbox(&mut self.settings.mixer.tone_muted, "Ton stumm");
-                ui.checkbox(&mut self.settings.mixer.ambient_muted, "Ambient stumm");
+                ui.checkbox(&mut self.settings.mixer.tone_muted, t.tone_muted);
+                ui.checkbox(&mut self.settings.mixer.ambient_muted, t.ambient_muted);
             });
         });
 
         ui.add_space(8.0);
 
         theme::card(ui, theme::CARD, |ui| {
-            ui.label(RichText::new("AMBIENT-KLANGWELT").size(10.0).color(theme::TEXT_MUTED));
+            ui.label(RichText::new(t.ambient_world).size(10.0).color(theme::TEXT_MUTED));
             ui.add_space(4.0);
+            let mut picked: Option<AmbientScene> = None;
             ui.horizontal_wrapped(|ui| {
                 for scene in AmbientScene::all() {
                     if ui
                         .add(
-                            egui::Button::new(RichText::new(scene.label()).size(11.0))
+                            egui::Button::new(RichText::new(scene.label(lang)).size(11.0))
                                 .fill(theme::SURFACE),
                         )
                         .clicked()
                     {
-                        self.settings.ambient = scene.layers();
-                        self.status = format!("Ambient: {}", scene.label());
+                        picked = Some(scene);
                     }
                 }
             });
+            if let Some(s) = picked {
+                self.settings.ambient = s.layers();
+                self.status = format!("{}: {}", t.st_ambient, s.label(lang));
+            }
+
             ui.add_space(6.0);
             ui.separator();
-            ui.label(RichText::new("Einzelne Layer").size(11.0).color(theme::TEXT_SECONDARY));
+            ui.label(
+                RichText::new(t.single_layers)
+                    .size(11.0)
+                    .color(theme::TEXT_SECONDARY),
+            );
             ui.columns(2, |cols| {
                 let a = &mut self.settings.ambient;
-                cols[0].add(egui::Slider::new(&mut a.ocean, 0.0..=1.0).text("Ozean"));
-                cols[0].add(egui::Slider::new(&mut a.rain, 0.0..=1.0).text("Regen"));
-                cols[0].add(egui::Slider::new(&mut a.wind, 0.0..=1.0).text("Wind"));
-                cols[0].add(egui::Slider::new(&mut a.fire, 0.0..=1.0).text("Feuer"));
-                cols[0].add(egui::Slider::new(&mut a.pink, 0.0..=1.0).text("Rosa Rauschen"));
-                cols[1].add(egui::Slider::new(&mut a.brown, 0.0..=1.0).text("Braunrauschen"));
-                cols[1].add(egui::Slider::new(&mut a.pad, 0.0..=1.0).text("Sphaeren-Pad"));
-                cols[1].add(egui::Slider::new(&mut a.harp, 0.0..=1.0).text("Aether-Harfe"));
-                cols[1].add(egui::Slider::new(&mut a.bowls, 0.0..=1.0).text("Klangschalen"));
-                cols[1].add(egui::Slider::new(&mut a.drone, 0.0..=1.0).text("Tiefen-Drone"));
+                cols[0].add(egui::Slider::new(&mut a.ocean, 0.0..=1.0).text(t.layer_ocean));
+                cols[0].add(egui::Slider::new(&mut a.rain, 0.0..=1.0).text(t.layer_rain));
+                cols[0].add(egui::Slider::new(&mut a.wind, 0.0..=1.0).text(t.layer_wind));
+                cols[0].add(egui::Slider::new(&mut a.fire, 0.0..=1.0).text(t.layer_fire));
+                cols[0].add(egui::Slider::new(&mut a.pink, 0.0..=1.0).text(t.layer_pink));
+                cols[0].add(egui::Slider::new(&mut a.brown, 0.0..=1.0).text(t.layer_brown));
+                cols[0].add(egui::Slider::new(&mut a.pad, 0.0..=1.0).text(t.layer_pad));
+                cols[0].add(egui::Slider::new(&mut a.harp, 0.0..=1.0).text(t.layer_harp));
+                cols[0].add(egui::Slider::new(&mut a.bowls, 0.0..=1.0).text(t.layer_bowls));
+
+                cols[1].add(egui::Slider::new(&mut a.drone, 0.0..=1.0).text(t.layer_drone));
+                cols[1].add(egui::Slider::new(&mut a.space, 0.0..=1.0).text(t.layer_space));
+                cols[1].add(egui::Slider::new(&mut a.monochord, 0.0..=1.0).text(t.layer_monochord));
+                cols[1].add(egui::Slider::new(&mut a.organ, 0.0..=1.0).text(t.layer_organ));
+                cols[1].add(egui::Slider::new(&mut a.gong, 0.0..=1.0).text(t.layer_gong));
+                cols[1].add(egui::Slider::new(&mut a.choir, 0.0..=1.0).text(t.layer_choir));
+                cols[1].add(egui::Slider::new(&mut a.crystal, 0.0..=1.0).text(t.layer_crystal));
+                cols[1].add(egui::Slider::new(&mut a.cyberpunk, 0.0..=1.0).text(t.layer_cyberpunk));
             });
         });
     }
 
     fn screen_presets(&mut self, ui: &mut egui::Ui) {
-        let mut groups: Vec<String> = self.presets.iter().map(|p| p.group.clone()).collect();
-        groups.dedup();
+        let lang = self.lang();
+        let t = lang.ui();
+
         let mut uniq: Vec<String> = Vec::new();
-        for g in groups {
+        for p in &self.presets {
+            let g = p.group(lang).to_string();
             if !uniq.contains(&g) {
                 uniq.push(g);
             }
         }
+        if self.preset_group.is_empty() {
+            self.preset_group = t.all.to_string();
+        }
 
         theme::card(ui, theme::CARD, |ui| {
-            ui.label(RichText::new("LUNARSIGHT-FREQUENZBIBLIOTHEK").size(10.0).color(theme::TEXT_MUTED));
-            ui.label(RichText::new(format!("{} kuratierte Frequenzen", self.presets.len())).size(12.0).color(theme::TEXT_SECONDARY));
+            ui.label(RichText::new(t.library_title).size(10.0).color(theme::TEXT_MUTED));
+            ui.label(
+                RichText::new(format!("{} {}", self.presets.len(), t.library_sub))
+                    .size(12.0)
+                    .color(theme::TEXT_SECONDARY),
+            );
             ui.add_space(4.0);
             ui.horizontal_wrapped(|ui| {
-                if ui.selectable_label(self.preset_group == "Alle", "Alle").clicked() {
-                    self.preset_group = "Alle".to_string();
+                let all = t.all;
+                if ui
+                    .selectable_label(self.preset_group == all, all)
+                    .clicked()
+                {
+                    self.preset_group = all.to_string();
                 }
                 for g in &uniq {
                     if ui.selectable_label(&self.preset_group == g, g).clicked() {
@@ -859,27 +1124,54 @@ impl NeuroWaveApp {
         ui.add_space(6.0);
 
         let mut clicked: Option<String> = None;
+        let filter = self.preset_group.clone();
+        let all = t.all;
         egui::ScrollArea::vertical()
             .auto_shrink([false, false])
             .show(ui, |ui| {
                 for p in &self.presets {
-                    if self.preset_group != "Alle" && p.group != self.preset_group {
+                    if filter != all && p.group(lang) != filter {
                         continue;
                     }
                     let band = p.band();
                     theme::accent_card(ui, band.accent(), |ui| {
                         ui.horizontal(|ui| {
-                            let sel = self.settings.active_preset.as_deref() == Some(p.name.as_str());
-                            let title = RichText::new(&p.name).strong().size(13.0).color(if sel { band.accent() } else { theme::TEXT_PRIMARY });
+                            let sel =
+                                self.settings.active_preset.as_deref() == Some(p.name.as_str());
+                            let title =
+                                RichText::new(p.name(lang)).strong().size(13.0).color(if sel {
+                                    band.accent()
+                                } else {
+                                    theme::TEXT_PRIMARY
+                                });
                             if ui.button(title).clicked() {
                                 clicked = Some(p.name.clone());
                             }
-                            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                                ui.label(RichText::new(format!("{:.2} Hz | {:.1} Hz", p.beat_hz, p.carrier_hz)).monospace().size(11.0).color(band.accent()));
-                                ui.label(RichText::new(p.mode.short()).size(10.0).color(theme::TEXT_MUTED));
-                            });
+                            ui.with_layout(
+                                egui::Layout::right_to_left(egui::Align::Center),
+                                |ui| {
+                                    ui.label(
+                                        RichText::new(format!(
+                                            "{:.2} Hz | {:.1} Hz",
+                                            p.beat_hz, p.carrier_hz
+                                        ))
+                                        .monospace()
+                                        .size(11.0)
+                                        .color(band.accent()),
+                                    );
+                                    ui.label(
+                                        RichText::new(p.mode.short(lang))
+                                            .size(10.0)
+                                            .color(theme::TEXT_MUTED),
+                                    );
+                                },
+                            );
                         });
-                        ui.label(RichText::new(&p.description).size(11.0).color(theme::TEXT_SECONDARY));
+                        ui.label(
+                            RichText::new(p.description(lang))
+                                .size(11.0)
+                                .color(theme::TEXT_SECONDARY),
+                        );
                     });
                     ui.add_space(4.0);
                 }
@@ -891,23 +1183,29 @@ impl NeuroWaveApp {
     }
 
     fn screen_editor(&mut self, ui: &mut egui::Ui) {
+        let lang = self.lang();
+        let t = lang.ui();
+
         theme::card(ui, theme::CARD, |ui| {
-            ui.label(RichText::new("PROGRAMM-STUDIO").size(10.0).color(theme::TEXT_MUTED));
+            ui.label(RichText::new(t.program_studio).size(10.0).color(theme::TEXT_MUTED));
             ui.label(
-                RichText::new(format!(
-                    "{} eingebaute Multi-Phasen-Programme - zur Wiedergabe anklicken",
-                    self.programs.len()
-                ))
-                .size(12.0)
-                .color(theme::TEXT_SECONDARY),
+                RichText::new(format!("{} {}", self.programs.len(), t.program_studio_sub))
+                    .size(12.0)
+                    .color(theme::TEXT_SECONDARY),
             );
             ui.add_space(4.0);
             ui.horizontal_wrapped(|ui| {
-                if ui.selectable_label(self.program_filter == 99, "Alle").clicked() {
+                if ui
+                    .selectable_label(self.program_filter == 99, t.all)
+                    .clicked()
+                {
                     self.program_filter = 99;
                 }
                 for (i, c) in ProgramCategory::ALL.iter().enumerate() {
-                    if ui.selectable_label(self.program_filter == i, c.short()).clicked() {
+                    if ui
+                        .selectable_label(self.program_filter == i, c.short(lang))
+                        .clicked()
+                    {
                         self.program_filter = i;
                     }
                 }
@@ -930,43 +1228,82 @@ impl NeuroWaveApp {
                     theme::accent_card(ui, accent, |ui| {
                         ui.horizontal(|ui| {
                             let is_active = self.active_program.as_deref() == Some(p.id.as_str());
-                            let title = RichText::new(&p.name)
+                            let title = RichText::new(p.name(lang))
                                 .strong()
                                 .size(13.0)
                                 .color(if is_active { accent } else { theme::TEXT_PRIMARY });
                             if ui.button(title).clicked() {
                                 load = Some(p.id.clone());
                             }
-                            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                                ui.label(
-                                    RichText::new(format!(
-                                        "{} Min | {} | {}",
-                                        p.total_minutes(),
-                                        p.frequency_summary(),
-                                        p.mode.short()
-                                    ))
-                                    .monospace()
-                                    .size(11.0)
-                                    .color(accent),
-                                );
-                            });
+                            ui.with_layout(
+                                egui::Layout::right_to_left(egui::Align::Center),
+                                |ui| {
+                                    ui.label(
+                                        RichText::new(format!(
+                                            "{} {} | {} | {}",
+                                            p.total_minutes(),
+                                            t.min_short,
+                                            p.frequency_summary(lang),
+                                            p.mode.short(lang)
+                                        ))
+                                        .monospace()
+                                        .size(11.0)
+                                        .color(accent),
+                                    );
+                                },
+                            );
                         });
-                        ui.label(RichText::new(&p.description).size(11.0).color(theme::TEXT_SECONDARY));
+                        ui.label(
+                            RichText::new(p.description(lang))
+                                .size(11.0)
+                                .color(theme::TEXT_SECONDARY),
+                        );
                         ui.add_space(4.0);
                         egui::Grid::new(format!("grid_{}", p.id))
                             .num_columns(4)
                             .spacing([14.0, 3.0])
                             .show(ui, |ui| {
-                                ui.label(RichText::new("PHASE").size(9.0).color(theme::TEXT_MUTED));
-                                ui.label(RichText::new("DAUER").size(9.0).color(theme::TEXT_MUTED));
-                                ui.label(RichText::new("FREQUENZ").size(9.0).color(theme::TEXT_MUTED));
-                                ui.label(RichText::new("TRAEGER").size(9.0).color(theme::TEXT_MUTED));
+                                ui.label(
+                                    RichText::new(t.col_phase).size(9.0).color(theme::TEXT_MUTED),
+                                );
+                                ui.label(
+                                    RichText::new(t.col_duration)
+                                        .size(9.0)
+                                        .color(theme::TEXT_MUTED),
+                                );
+                                ui.label(
+                                    RichText::new(t.col_frequency)
+                                        .size(9.0)
+                                        .color(theme::TEXT_MUTED),
+                                );
+                                ui.label(
+                                    RichText::new(t.col_carrier).size(9.0).color(theme::TEXT_MUTED),
+                                );
                                 ui.end_row();
                                 for st in &p.stages {
-                                    ui.label(RichText::new(&st.label).size(10.5).color(theme::TEXT_SECONDARY));
-                                    ui.label(RichText::new(format!("{} min", st.minutes)).monospace().size(10.5).color(theme::TEXT_SECONDARY));
-                                    ui.label(RichText::new(st.formatted()).monospace().size(10.5).color(accent));
-                                    ui.label(RichText::new(format!("{:.1} Hz", st.carrier_hz)).monospace().size(10.5).color(theme::TEXT_SECONDARY));
+                                    ui.label(
+                                        RichText::new(st.label(lang))
+                                            .size(10.5)
+                                            .color(theme::TEXT_SECONDARY),
+                                    );
+                                    ui.label(
+                                        RichText::new(format!("{} {}", st.minutes, t.min_short))
+                                            .monospace()
+                                            .size(10.5)
+                                            .color(theme::TEXT_SECONDARY),
+                                    );
+                                    ui.label(
+                                        RichText::new(st.formatted(lang))
+                                            .monospace()
+                                            .size(10.5)
+                                            .color(accent),
+                                    );
+                                    ui.label(
+                                        RichText::new(format!("{:.1} Hz", st.carrier_hz))
+                                            .monospace()
+                                            .size(10.5)
+                                            .color(theme::TEXT_SECONDARY),
+                                    );
                                     ui.end_row();
                                 }
                             });
@@ -981,27 +1318,34 @@ impl NeuroWaveApp {
     }
 
     fn screen_timer(&mut self, ui: &mut egui::Ui, _scope: &ScopeData) {
+        let t = self.tr();
+
         theme::card(ui, theme::CARD, |ui| {
-            ui.label(RichText::new("SESSION-STEUERUNG").size(10.0).color(theme::TEXT_MUTED));
+            ui.label(RichText::new(t.session_control).size(10.0).color(theme::TEXT_MUTED));
             ui.add_space(4.0);
             ui.add_enabled_ui(!self.settings.timer.infinite, |ui| {
                 ui.add(
                     egui::Slider::new(&mut self.settings.timer.duration_minutes, 1..=120)
-                        .text("Sitzungsdauer (Minuten)"),
+                        .text(t.duration_minutes),
                 );
             });
-            ui.checkbox(&mut self.settings.timer.infinite, "Unendlich (bis manueller Stopp)");
+            ui.checkbox(&mut self.settings.timer.infinite, t.infinite);
             ui.separator();
-            ui.add(egui::Slider::new(&mut self.settings.timer.fade_in_seconds, 0..=30).text("Einblenden (s)"));
-            ui.add(egui::Slider::new(&mut self.settings.timer.fade_out_seconds, 0..=60).text("Ausblenden (s)"));
-            ui.checkbox(&mut self.settings.timer.end_bell, "End-Glocke");
+            ui.add(
+                egui::Slider::new(&mut self.settings.timer.fade_in_seconds, 0..=30).text(t.fade_in),
+            );
+            ui.add(
+                egui::Slider::new(&mut self.settings.timer.fade_out_seconds, 0..=60)
+                    .text(t.fade_out),
+            );
+            ui.checkbox(&mut self.settings.timer.end_bell, t.end_bell);
             ui.add_space(4.0);
-            ui.checkbox(&mut self.settings.timer.ramp_enabled, "Frequenz-Rampe (nur im manuellen Modus)");
+            ui.checkbox(&mut self.settings.timer.ramp_enabled, t.ramp);
             ui.add_enabled_ui(self.settings.timer.ramp_enabled, |ui| {
                 ui.add(
                     egui::Slider::new(&mut self.settings.timer.ramp_target_hz, 0.5..=100.0)
                         .logarithmic(true)
-                        .text("Ziel-Beat-Frequenz (Hz)"),
+                        .text(t.ramp_target),
                 );
             });
         });
@@ -1009,23 +1353,45 @@ impl NeuroWaveApp {
         ui.add_space(8.0);
 
         theme::card(ui, theme::CARD, |ui| {
-            ui.label(RichText::new("FORTSCHRITT").size(10.0).color(theme::TEXT_MUTED));
+            ui.label(RichText::new(t.progress).size(10.0).color(theme::TEXT_MUTED));
             ui.add_space(4.0);
-            let total = self.settings.timer.duration_minutes.max(1) as f32 * 60.0;
+            let total = self.session_total();
             let frac = if self.settings.timer.infinite {
                 0.0
             } else {
                 (self.elapsed / total).clamp(0.0, 1.0)
             };
             ui.add(egui::ProgressBar::new(frac).text(if self.settings.timer.infinite {
-                "Unendlich".to_string()
+                "\u{221E}".to_string()
             } else {
-                format!("{:02}:{:02} / {:02}:{:02}", (self.elapsed / 60.0) as u32, (self.elapsed % 60.0) as u32, (total / 60.0) as u32, (total % 60.0) as u32)
+                format!(
+                    "{:02}:{:02} / {:02}:{:02}",
+                    (self.elapsed / 60.0) as u32,
+                    (self.elapsed % 60.0) as u32,
+                    (total / 60.0) as u32,
+                    (total % 60.0) as u32
+                )
             }));
             ui.add_space(6.0);
+            let stages = self
+                .active_program
+                .as_ref()
+                .and_then(|id| self.programs.iter().find(|p| &p.id == id))
+                .map(|p| p.stages.len())
+                .unwrap_or(1);
             ui.horizontal(|ui| {
-                ui.label(RichText::new(format!("Fade-Gain: {:.2}", self.fade_gain)).monospace().size(11.0).color(theme::TEXT_SECONDARY));
-                ui.label(RichText::new(format!("Phase {} von {}", self.stage_index + 1, self.programs.iter().find(|p| Some(&p.id) == self.active_program.as_ref()).map(|p| p.stages.len()).unwrap_or(1))).monospace().size(11.0).color(theme::TEXT_SECONDARY));
+                ui.label(
+                    RichText::new(format!("{}: {:.2}", t.fade_gain, self.fade_gain))
+                        .monospace()
+                        .size(11.0)
+                        .color(theme::TEXT_SECONDARY),
+                );
+                ui.label(
+                    RichText::new(format!("{} {} / {}", t.phase_of, self.stage_index + 1, stages))
+                        .monospace()
+                        .size(11.0)
+                        .color(theme::TEXT_SECONDARY),
+                );
             });
             ui.add_space(6.0);
             self.transport(ui);
@@ -1033,18 +1399,129 @@ impl NeuroWaveApp {
 
         ui.add_space(8.0);
 
+        // ---------------- Aufnahme / Export ----------------
         theme::card(ui, theme::CARD, |ui| {
-            ui.label(RichText::new("SICHERHEITSHINWEIS").size(10.0).color(theme::VU_AMBER));
-            ui.label(
-                RichText::new(
-                    "Nicht bei Epilepsie, Herzschrittmachern, in der Schwangerschaft oder bei akuten \
-                     psychiatrischen Erkrankungen anwenden. Delta-, Theta- und Epsilon-Programme niemals \
-                     im Strassenverkehr oder beim Bedienen von Maschinen hoeren. Leise hoeren - 60 % genuegen.",
-                )
-                .size(11.0)
-                .color(theme::TEXT_SECONDARY),
-            );
+            ui.label(RichText::new(t.export_title).size(10.0).color(theme::TEXT_MUTED));
+            ui.add_space(6.0);
+
+            let recording = self.recorder.is_some();
+
+            ui.horizontal(|ui| {
+                ui.label(RichText::new(t.export_format).size(12.0).color(theme::TEXT_SECONDARY));
+                ui.add_enabled_ui(!recording, |ui| {
+                    for f in Format::ALL {
+                        if ui
+                            .selectable_label(self.rec_format == f, f.code())
+                            .clicked()
+                        {
+                            self.rec_format = f;
+                        }
+                    }
+                });
+
+                ui.add_space(16.0);
+                let label = if recording { t.export_stop } else { t.export_start };
+                let col = if recording { theme::VU_RED } else { theme::VU_GREEN };
+                if ui
+                    .add(
+                        egui::Button::new(
+                            RichText::new(label).strong().size(12.5).color(Color32::BLACK),
+                        )
+                        .fill(col)
+                        .min_size(egui::vec2(190.0, 30.0)),
+                    )
+                    .clicked()
+                {
+                    self.toggle_recording();
+                }
+            });
+
+            ui.add_space(6.0);
+            ui.label(RichText::new(t.export_folder).size(11.0).color(theme::TEXT_SECONDARY));
+            ui.horizontal(|ui| {
+                let mut s = self.rec_dir.to_string_lossy().to_string();
+                ui.add_enabled_ui(!recording, |ui| {
+                    if ui
+                        .add(egui::TextEdit::singleline(&mut s).desired_width(400.0))
+                        .changed()
+                    {
+                        self.rec_dir = PathBuf::from(s);
+                    }
+                });
+                if ui.button(t.export_open).clicked() {
+                    let _ = std::fs::create_dir_all(&self.rec_dir);
+                    let _ = std::process::Command::new("explorer")
+                        .arg(self.rec_dir.as_os_str())
+                        .spawn();
+                }
+            });
+
+            ui.add_space(6.0);
+            if recording {
+                let dur = self
+                    .recorder
+                    .as_ref()
+                    .map(|r| r.duration_secs())
+                    .unwrap_or(0.0);
+                let err = self.recorder.as_ref().and_then(|r| r.error());
+                ui.label(
+                    RichText::new(format!(
+                        "\u{25CF} {}   {:02}:{:02}",
+                        t.export_running,
+                        (dur / 60.0) as u32,
+                        (dur % 60.0) as u32
+                    ))
+                    .monospace()
+                    .size(13.0)
+                    .color(theme::VU_RED),
+                );
+                if let Some(e) = err {
+                    ui.label(RichText::new(e).size(11.0).color(theme::VU_RED));
+                }
+            } else if !self.rec_status.is_empty() {
+                ui.label(
+                    RichText::new(&self.rec_status)
+                        .size(11.0)
+                        .color(theme::VU_GREEN),
+                );
+            } else {
+                ui.label(
+                    RichText::new(t.export_hint)
+                        .size(10.5)
+                        .color(theme::TEXT_MUTED),
+                );
+            }
         });
+
+        ui.add_space(8.0);
+    }
+
+    /// Sicherheitshinweis als feste untere Leiste - kann nie abgeschnitten werden.
+    fn safety_bar(&mut self, ui: &mut egui::Ui) {
+        let t = self.tr();
+        egui::Panel::bottom("safety_bar")
+            .frame(
+                egui::Frame::default()
+                    .fill(theme::CARD)
+                    .inner_margin(egui::Margin::symmetric(14, 7)),
+            )
+            .show(ui, |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    ui.spacing_mut().item_spacing.x = 6.0;
+                    ui.label(RichText::new("\u{26A0}").size(13.0).color(theme::VU_AMBER));
+                    ui.label(
+                        RichText::new(t.safety_title)
+                            .size(10.0)
+                            .strong()
+                            .color(theme::VU_AMBER),
+                    );
+                    ui.label(
+                        RichText::new(t.safety_text)
+                            .size(11.0)
+                            .color(theme::TEXT_SECONDARY),
+                    );
+                });
+            });
     }
 }
 
@@ -1062,6 +1539,8 @@ impl eframe::App for NeuroWaveApp {
                 left: g.left,
                 right: g.right,
                 spectrum: g.spectrum,
+                env: g.env,
+                env_idx: g.env_idx,
                 write_idx: g.write_idx,
                 rms_tone: g.rms_tone,
                 rms_ambient: g.rms_ambient,
@@ -1072,6 +1551,7 @@ impl eframe::App for NeuroWaveApp {
 
         self.header(ui);
         self.nav(ui);
+        self.safety_bar(ui);
 
         egui::CentralPanel::default()
             .frame(
@@ -1091,10 +1571,10 @@ impl eframe::App for NeuroWaveApp {
                     });
             });
 
-        // Regelmaessiges Neuzeichnen: haelt Oszilloskop fluessig und den Autosave
-        // zuverlaessig (egui ist sonst rein ereignisgesteuert).
         if self.playing || self.bell_env > 0.0 {
             ctx.request_repaint_after(std::time::Duration::from_millis(33));
+        } else if self.recorder.is_some() {
+            ctx.request_repaint_after(std::time::Duration::from_millis(60));
         } else {
             ctx.request_repaint_after(std::time::Duration::from_millis(250));
         }

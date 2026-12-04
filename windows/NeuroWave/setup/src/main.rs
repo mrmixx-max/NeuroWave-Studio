@@ -245,7 +245,6 @@ struct SetupApp {
     log: Vec<String>,
     result: Option<Result<(), String>>,
     uninstall_mode: bool,
-    installed_dir: Option<PathBuf>,
 }
 
 impl SetupApp {
@@ -261,7 +260,7 @@ impl SetupApp {
             log: Vec::new(),
             result: None,
             uninstall_mode,
-            installed_dir: None,
+            
         }
     }
 }

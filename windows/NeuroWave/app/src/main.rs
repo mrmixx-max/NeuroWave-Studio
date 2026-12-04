@@ -5,9 +5,12 @@
 
 mod app;
 mod audio;
+mod i18n;
 mod model;
+mod packs;
 mod presets;
 mod programs;
+mod recorder;
 mod theme;
 
 fn main() -> eframe::Result<()> {

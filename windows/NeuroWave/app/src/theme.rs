@@ -19,7 +19,6 @@ pub const RAIL_HOVER: Color32 = Color32::from_rgb(0x27, 0x37, 0x58);
 pub const ACCENT: Color32 = Color32::from_rgb(0x1E, 0xE3, 0xCF);
 pub const TRACE_LEFT: Color32 = Color32::from_rgb(0x26, 0xE8, 0xFF);
 pub const TRACE_RIGHT: Color32 = Color32::from_rgb(0x9B, 0x7B, 0xFF);
-pub const TRACE_ENV: Color32 = Color32::from_rgb(0xFF, 0xD1, 0x66);
 pub const VU_GREEN: Color32 = Color32::from_rgb(0x2E, 0xE8, 0x8A);
 pub const VU_AMBER: Color32 = Color32::from_rgb(0xFF, 0xC1, 0x45);
 pub const VU_RED: Color32 = Color32::from_rgb(0xFF, 0x57, 0x77);
@@ -30,10 +29,13 @@ pub fn apply(ctx: &egui::Context) {
     ctx.all_styles_mut(|style| {
         style.visuals = egui::Visuals::dark();
         style.visuals.panel_fill = BASE;
-        style.visuals.window_fill = SURFACE;
+        // Popup-/Dropdown-Flaechen deutlich abheben, sonst verschwinden sie
+        // vor dem Kartenhintergrund und wirken wie "oeffnet nicht"
+        style.visuals.window_fill = CARD_ELEV;
+        style.visuals.window_stroke = egui::Stroke::new(1.5, ACCENT);
         style.visuals.extreme_bg_color = BASE;
         style.visuals.faint_bg_color = CARD;
-        style.visuals.override_text_color = Some(TEXT_PRIMARY);
+        style.visuals.override_text_color = None;
         style.visuals.selection.bg_fill = ACCENT.gamma_multiply(0.35);
         style.visuals.selection.stroke = egui::Stroke::new(1.0, ACCENT);
 
