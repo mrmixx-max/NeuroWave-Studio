@@ -77,6 +77,8 @@ import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
+import com.example.model.Lang
+import com.example.model.Strings
 
 /**
  * High-precision real-time Canvas Oscilloscope component visualizing:
@@ -87,6 +89,7 @@ import kotlin.math.sin
  */
 @Composable
 fun OscilloscopeDeck(
+    lang: Lang,
     snapshot: OscilloscopeSnapshot,
     config: OscilloscopeConfig,
     band: BrainwaveBand,
@@ -101,6 +104,7 @@ fun OscilloscopeDeck(
     onToggleTrace: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val s = Strings.of(lang)
     // 60fps smooth animation clock for real-time wave superposition & phase flow
     var animTimeSec by remember { mutableDoubleStateOf(0.0) }
     LaunchedEffect(config.frozen, isPlaying) {
@@ -271,7 +275,7 @@ fun OscilloscopeDeck(
                             .background(band.color.copy(alpha = pulseAlpha))
                     )
                     Text(
-                        text = if (isPlaying) "LIVE · 44.1kHz" else "BEREIT · PREVIEW",
+                        text = if (isPlaying) s.scopeLive else s.scopeReady,
                         fontFamily = JetBrainsMonoFontFamily,
                         fontSize = 10.sp,
                         color = if (isPlaying) band.color else TextMuted
@@ -351,14 +355,14 @@ fun OscilloscopeDeck(
                 }
                 if (config.mode == OscilloscopeMode.SUPERPOSITION) {
                     TraceToggleChip(
-                        label = "Summe",
+                        label = s.scopeSum,
                         active = config.showSumWave,
                         accent = band.color,
                         onClick = { onToggleTrace("SUM") },
                         tag = "scope_toggle_sum"
                     )
                     TraceToggleChip(
-                        label = "Hülle",
+                        label = s.scopeEnvelope,
                         active = config.showEnvelope,
                         accent = TraceEnvelopeGold,
                         onClick = { onToggleTrace("ENV") },
@@ -385,7 +389,7 @@ fun OscilloscopeDeck(
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.ZoomIn,
-                        contentDescription = "Zeitbasis Zoom",
+                        contentDescription = s.scopeTimebaseZoom,
                         tint = TextSecondary,
                         modifier = Modifier.size(13.dp)
                     )
@@ -415,12 +419,12 @@ fun OscilloscopeDeck(
                 ) {
                     Icon(
                         imageVector = if (config.frozen) Icons.Filled.PlayArrow else Icons.Filled.Pause,
-                        contentDescription = if (config.frozen) "Oszilloskop fortsetzen" else "Oszilloskop einfrieren",
+                        contentDescription = if (config.frozen) s.scopeResume else s.scopeFreeze,
                         tint = if (config.frozen) band.color else TextSecondary,
                         modifier = Modifier.size(13.dp)
                     )
                     Text(
-                        text = if (config.frozen) "Hold" else "Live",
+                        text = if (config.frozen) s.scopeHold else s.scopeLiveShort,
                         fontFamily = JetBrainsMonoFontFamily,
                         fontSize = 11.sp,
                         color = if (config.frozen) band.color else TextSecondary

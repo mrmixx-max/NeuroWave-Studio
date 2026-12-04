@@ -64,6 +64,7 @@ import com.example.ui.theme.TextSecondary
 import com.example.viewmodel.NeuroWaveUiState
 import com.example.viewmodel.NeuroWaveViewModel
 import kotlin.math.roundToInt
+import com.example.model.Strings
 
 @Composable
 fun MixerAmbientScreen(
@@ -73,6 +74,7 @@ fun MixerAmbientScreen(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier
 ) {
+    val s = Strings.of(uiState.language)
     val bandColor = uiState.activeBand.color
     val layers = uiState.ambientLayers
 
@@ -119,13 +121,13 @@ fun MixerAmbientScreen(
                         .padding(16.dp)
                 ) {
                     Text(
-                        text = "KLANGWELTEN & MISCHPULT",
+                        text = s.ambientKicker,
                         style = MaterialTheme.typography.labelMedium,
                         color = AccentPrimary,
                         letterSpacing = 1.2.sp
                     )
                     Text(
-                        text = "Naturgeräusche & Komponierte Ambient-Musik",
+                        text = s.ambientSubtitle,
                         style = MaterialTheme.typography.titleLarge,
                         color = TextPrimary
                     )
@@ -136,6 +138,7 @@ fun MixerAmbientScreen(
         // 2. Dual-Track Master Audio Mixing Console (Track A, Track B, Equal-Power Crossfader)
         item {
             DualTrackMixingConsole(
+                lang = uiState.language,
                 mixer = uiState.mixer,
                 snapshot = oscilloscope,
                 bandAccent = bandColor,
@@ -153,7 +156,7 @@ fun MixerAmbientScreen(
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "KLANG-SZENEN (SOFORT-MIX)",
+                    text = s.ambientScenes,
                     style = MaterialTheme.typography.labelMedium,
                     color = TextSecondary,
                     letterSpacing = 1.sp
@@ -210,15 +213,15 @@ fun MixerAmbientScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    text = "NATURGERÄUSCHE & RAUSCHEN (ECHTZEIT-SYNTHESE)",
+                    text = s.ambientNoise,
                     style = MaterialTheme.typography.labelMedium,
                     color = BandThetaColor,
                     letterSpacing = 0.8.sp
                 )
 
                 AmbientLayerFader(
-                    title = "Ozeanbrandung",
-                    subtitle = "Sanft rollende Stereo-Wellen im Atemrhythmus",
+                    title = s.oceanName,
+                    subtitle = s.oceanDesc,
                     icon = Icons.Filled.Waves,
                     accent = BandThetaColor,
                     value = layers.ocean,
@@ -226,8 +229,8 @@ fun MixerAmbientScreen(
                     tag = "ambient_slider_ocean"
                 )
                 AmbientLayerFader(
-                    title = "Sommernacht-Regen",
-                    subtitle = "Feiner Regenfall mit räumlichen Regentropfen",
+                    title = s.rainName,
+                    subtitle = s.rainDesc,
                     icon = Icons.Filled.WaterDrop,
                     accent = BandDeltaColor,
                     value = layers.rain,
@@ -235,8 +238,8 @@ fun MixerAmbientScreen(
                     tag = "ambient_slider_rain"
                 )
                 AmbientLayerFader(
-                    title = "Bergwind & Wald",
-                    subtitle = "Weiche resonante Windböen durch Nadelbäume",
+                    title = s.windName,
+                    subtitle = s.windDesc,
                     icon = Icons.Filled.Air,
                     accent = Color(0xFF7BE8D6),
                     value = layers.wind,
@@ -244,8 +247,8 @@ fun MixerAmbientScreen(
                     tag = "ambient_slider_wind"
                 )
                 AmbientLayerFader(
-                    title = "Knisterndes Lagerfeuer",
-                    subtitle = "Warme Kamin-Tiefe mit feinem Holzknistern",
+                    title = s.fireName,
+                    subtitle = s.fireDesc,
                     icon = Icons.Filled.LocalFireDepartment,
                     accent = Color(0xFFFF9654),
                     value = layers.fire,
@@ -253,8 +256,8 @@ fun MixerAmbientScreen(
                     tag = "ambient_slider_fire"
                 )
                 AmbientLayerFader(
-                    title = "Rosa Rauschen (Pink Noise)",
-                    subtitle = "Samtige akustische Maskierung für Fokus & Ruhe",
+                    title = s.pinkName,
+                    subtitle = s.pinkDesc,
                     icon = Icons.Filled.GraphicEq,
                     accent = Color(0xFFFF7AA2),
                     value = layers.pinkNoise,
@@ -262,8 +265,8 @@ fun MixerAmbientScreen(
                     tag = "ambient_slider_pink"
                 )
                 AmbientLayerFader(
-                    title = "Dunkles Braunrauschen",
-                    subtitle = "Tieffrequentes, geborgenes Tiefschlaf-Rauschen",
+                    title = s.brownName,
+                    subtitle = s.brownDesc,
                     icon = Icons.Filled.GraphicEq,
                     accent = Color(0xFFB38B6D),
                     value = layers.brownNoise,
@@ -285,7 +288,7 @@ fun MixerAmbientScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    text = "SELBSTKOMPONIERTE AMBIENT-MUSIK",
+                    text = s.ambientMusicKicker,
                     style = MaterialTheme.typography.labelMedium,
                     color = AccentSecondary,
                     letterSpacing = 0.8.sp
@@ -297,8 +300,8 @@ fun MixerAmbientScreen(
                 )
 
                 AmbientLayerFader(
-                    title = "Sphärenklang (Lydian Pad)",
-                    subtitle = "Schwebende 5-stimmige Akkordfolge mit sanftem Übergang",
+                    title = s.padName,
+                    subtitle = s.padDesc,
                     icon = Icons.Filled.AutoAwesome,
                     accent = AccentSecondary,
                     value = layers.celestialPad,
@@ -306,8 +309,8 @@ fun MixerAmbientScreen(
                     tag = "ambient_slider_pad"
                 )
                 AmbientLayerFader(
-                    title = "Äther-Harfe (Pentatonik)",
-                    subtitle = "Sanfte meditative Melodietropfen mit Ping-Pong-Echo",
+                    title = s.harpName,
+                    subtitle = s.harpDesc,
                     icon = Icons.Filled.MusicNote,
                     accent = Color(0xFF64E8FF),
                     value = layers.aetherHarp,
@@ -315,8 +318,8 @@ fun MixerAmbientScreen(
                     tag = "ambient_slider_harp"
                 )
                 AmbientLayerFader(
-                    title = "Tempel-Klangschalen",
-                    subtitle = "Tibetische Oberton-Schalen mit 9-Sekunden-Nachklang",
+                    title = s.bowlsName,
+                    subtitle = s.bowlsDesc,
                     icon = Icons.Filled.NotificationsActive,
                     accent = Color(0xFFFFD166),
                     value = layers.templeBowls,
@@ -324,8 +327,8 @@ fun MixerAmbientScreen(
                     tag = "ambient_slider_bowls"
                 )
                 AmbientLayerFader(
-                    title = "Tiefen-Drone (Harmonisch)",
-                    subtitle = "Stimmt sich automatisch auf deine aktive Trägerfrequenz ein",
+                    title = s.droneName,
+                    subtitle = s.droneDesc,
                     icon = Icons.Filled.Waves,
                     accent = Color(0xFF9D7BFF),
                     value = layers.harmonicDrone,
@@ -347,7 +350,7 @@ fun MixerAmbientScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    text = "DRONE-KLANGWELTEN",
+                    text = s.ambientDronesKicker,
                     style = MaterialTheme.typography.labelMedium,
                     color = AccentSecondary,
                     letterSpacing = 0.8.sp
@@ -359,8 +362,8 @@ fun MixerAmbientScreen(
                 )
 
                 AmbientLayerFader(
-                    title = "Weltraum-Drohne",
-                    subtitle = "Subbass-Sphäre mit langsamem Rausch-Sweep",
+                    title = s.spaceName,
+                    subtitle = s.spaceDesc,
                     icon = Icons.Filled.Air,
                     accent = Color(0xFF5B8DEF),
                     value = layers.spaceDrone,
@@ -368,8 +371,8 @@ fun MixerAmbientScreen(
                     tag = "ambient_slider_space"
                 )
                 AmbientLayerFader(
-                    title = "Tibetisches Monochord",
-                    subtitle = "Gestrichene Saite mit Grundton und Obertönen",
+                    title = s.monochordName,
+                    subtitle = s.monochordDesc,
                     icon = Icons.Filled.GraphicEq,
                     accent = Color(0xFFE8B84B),
                     value = layers.monochord,
@@ -377,8 +380,8 @@ fun MixerAmbientScreen(
                     tag = "ambient_slider_monochord"
                 )
                 AmbientLayerFader(
-                    title = "Kathedralen-Orgel",
-                    subtitle = "Sechs Register mit langsamem Tremolo",
+                    title = s.organName,
+                    subtitle = s.organDesc,
                     icon = Icons.Filled.NotificationsActive,
                     accent = Color(0xFFB08CFF),
                     value = layers.cathedralOrgan,
@@ -386,8 +389,8 @@ fun MixerAmbientScreen(
                     tag = "ambient_slider_organ"
                 )
                 AmbientLayerFader(
-                    title = "Tiefer Gong",
-                    subtitle = "Inharmonischer Langnachhall, rund 9 Sekunden",
+                    title = s.gongName,
+                    subtitle = s.gongDesc,
                     icon = Icons.Filled.Waves,
                     accent = Color(0xFFD98F4B),
                     value = layers.deepGong,
@@ -395,8 +398,8 @@ fun MixerAmbientScreen(
                     tag = "ambient_slider_gong"
                 )
                 AmbientLayerFader(
-                    title = "Chor-Drone",
-                    subtitle = "Vokalartige Klangfläche mit sanftem Vibrato",
+                    title = s.choirName,
+                    subtitle = s.choirDesc,
                     icon = Icons.Filled.MusicNote,
                     accent = Color(0xFF7BD8B0),
                     value = layers.choirDrone,
@@ -404,8 +407,8 @@ fun MixerAmbientScreen(
                     tag = "ambient_slider_choir"
                 )
                 AmbientLayerFader(
-                    title = "Kristall-Klang",
-                    subtitle = "Hohe Teiltonen mit zufälligem Schimmern",
+                    title = s.crystalName,
+                    subtitle = s.crystalDesc,
                     icon = Icons.Filled.AutoAwesome,
                     accent = Color(0xFF64E8FF),
                     value = layers.crystal,
@@ -413,8 +416,8 @@ fun MixerAmbientScreen(
                     tag = "ambient_slider_crystal"
                 )
                 AmbientLayerFader(
-                    title = "Blade-Runner-Fläche",
-                    subtitle = "Detunetes Analog-Pad mit Filter-Sweep, Subbass, Glocken und Regen",
+                    title = s.bladeName,
+                    subtitle = s.bladeDesc,
                     icon = Icons.Filled.Waves,
                     accent = Color(0xFFFF6B9D),
                     value = layers.cyberpunk,

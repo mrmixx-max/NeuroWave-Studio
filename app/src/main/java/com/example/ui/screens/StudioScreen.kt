@@ -71,6 +71,8 @@ import com.example.viewmodel.NeuroWaveUiState
 import com.example.viewmodel.NeuroWaveViewModel
 import java.util.Locale
 import kotlin.math.roundToInt
+import com.example.model.Lang
+import com.example.model.Strings
 
 @Composable
 fun StudioScreen(
@@ -81,6 +83,7 @@ fun StudioScreen(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier
 ) {
+    val s = Strings.of(uiState.language)
     val activeBeatHz = if (playbackStatus.isPlaying) playbackStatus.activeBeatHz else uiState.beatHz
     val activeCarrierHz = if (playbackStatus.isPlaying) playbackStatus.activeCarrierHz else uiState.carrierHz
     val activeBand = BrainwaveBand.fromBeatHz(activeBeatHz)
@@ -138,7 +141,7 @@ fun StudioScreen(
                         modifier = Modifier.size(14.dp)
                     )
                     Text(
-                        text = if (uiState.mode.requiresHeadphones) "Kopfhörer" else "Ohne Kopfhörer",
+                        text = if (uiState.mode.requiresHeadphones) s.studioHeadphones else s.studioNoHeadphones,
                         fontFamily = JetBrainsMonoFontFamily,
                         fontSize = 10.sp,
                         color = TextPrimary
@@ -150,6 +153,7 @@ fun StudioScreen(
         // 2. PROMINENT TOP ENTRAINMENT MODE SWITCHER (Binaural / Isochron / Monaural / Bilateral / Kombiniert)
         item {
             ProminentModeSwitcherCard(
+                lang = uiState.language,
                 selectedMode = uiState.mode,
                 accentColor = activeBand.color,
                 isochronicSoftness = uiState.isochronicSoftness,
@@ -163,6 +167,7 @@ fun StudioScreen(
         // 3. Flagship Real-Time Oscilloscope Deck
         item {
             OscilloscopeDeck(
+                lang = uiState.language,
                 snapshot = oscilloscope,
                 config = uiState.oscilloscopeConfig,
                 band = activeBand,
@@ -275,7 +280,7 @@ fun StudioScreen(
                             color = if (playbackStatus.isPlaying) activeBand.color else TextPrimary
                         )
                         Text(
-                            text = if (playbackStatus.isInfinite) "Endlos" else "Timer",
+                            text = if (playbackStatus.isInfinite) s.studioEndless else s.studioTimerLabel,
                             style = MaterialTheme.typography.labelSmall,
                             color = TextMuted
                         )
@@ -329,7 +334,7 @@ fun StudioScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "AKTIVES PROGRAMM · PHASE ${stageIdx + 1}/${prog.stages.size}",
+                                text = "${s.studioActiveProgram} ${stageIdx + 1}/${prog.stages.size}",
                                 fontFamily = JetBrainsMonoFontFamily,
                                 fontSize = 10.sp,
                                 color = activeBand.color,
@@ -354,7 +359,7 @@ fun StudioScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.Close,
-                                contentDescription = "Programmmodus beenden",
+                                contentDescription = s.studioExitProgramMode,
                                 tint = TextSecondary,
                                 modifier = Modifier.size(16.dp)
                             )
@@ -362,6 +367,7 @@ fun StudioScreen(
                     }
 
                     ProgramCurveCanvas(
+                        lang = uiState.language,
                         stages = prog.stages,
                         selectedStageIndex = stageIdx,
                         playbackProgress = if (playbackStatus.isPlaying || playbackStatus.elapsedSeconds > 0) progress else null,
@@ -376,7 +382,7 @@ fun StudioScreen(
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "GEHIRNWELLEN-BEREICH",
+                    text = s.studioBandSection,
                     style = MaterialTheme.typography.labelMedium,
                     color = TextSecondary,
                     letterSpacing = 1.sp
@@ -443,7 +449,7 @@ fun StudioScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "SCHWEBUNGS- / ZIELFREQUENZ (Δ)",
+                        text = s.studioBeatSection,
                         style = MaterialTheme.typography.labelMedium,
                         color = activeBand.color
                     )
@@ -513,7 +519,7 @@ fun StudioScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "TRÄGERFREQUENZ (CARRIER)",
+                        text = s.studioCarrierSection,
                         style = MaterialTheme.typography.labelMedium,
                         color = TextSecondary
                     )
@@ -587,7 +593,7 @@ fun StudioScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "KLANGFARBE / WELLENFORM",
+                        text = s.studioWaveSection,
                         style = MaterialTheme.typography.labelMedium,
                         color = TextSecondary
                     )
@@ -639,6 +645,7 @@ fun StudioScreen(
  */
 @Composable
 private fun ProminentModeSwitcherCard(
+    lang: Lang,
     selectedMode: EntrainmentMode,
     accentColor: Color,
     isochronicSoftness: Float,
@@ -647,6 +654,7 @@ private fun ProminentModeSwitcherCard(
     onSoftnessChange: (Float) -> Unit,
     onDutyChange: (Float) -> Unit
 ) {
+    val s = Strings.of(lang)
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -666,7 +674,7 @@ private fun ProminentModeSwitcherCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "MODUS-UMSCHALTER",
+                text = s.studioModeSection,
                 fontFamily = JetBrainsMonoFontFamily,
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Bold,
@@ -722,7 +730,7 @@ private fun ProminentModeSwitcherCard(
                     )
                     Text(
                         text = when (mode) {
-                            EntrainmentMode.HYBRID -> "Kombi"
+                            EntrainmentMode.HYBRID -> s.studioCombo
                             else -> mode.shortName
                         },
                         style = MaterialTheme.typography.labelSmall,
@@ -759,7 +767,7 @@ private fun ProminentModeSwitcherCard(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text("Isochron Puls-Weichheit", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                    Text(s.studioIsoSoftness, style = MaterialTheme.typography.labelSmall, color = TextSecondary)
                     Text(
                         "${(isochronicSoftness * 100).roundToInt()}%",
                         fontFamily = JetBrainsMonoFontFamily,
@@ -781,7 +789,7 @@ private fun ProminentModeSwitcherCard(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text("Tastverhältnis (Duty Cycle)", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                    Text(s.studioDutyCycle, style = MaterialTheme.typography.labelSmall, color = TextSecondary)
                     Text(
                         "${(isochronicDutyCycle * 100).roundToInt()}%",
                         fontFamily = JetBrainsMonoFontFamily,

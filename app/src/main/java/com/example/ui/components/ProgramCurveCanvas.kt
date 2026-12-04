@@ -42,6 +42,8 @@ import com.example.ui.theme.ObsidianBorder
 import com.example.ui.theme.TextMuted
 import com.example.ui.theme.TextSecondary
 import kotlin.math.ln
+import com.example.model.Lang
+import com.example.model.Strings
 
 /**
  * Interactive Canvas Frequency Curve Preview for multi-stage BrainwavePresets.
@@ -50,6 +52,7 @@ import kotlin.math.ln
  */
 @Composable
 fun ProgramCurveCanvas(
+    lang: Lang,
     stages: List<FrequencyStage>,
     selectedStageIndex: Int = -1,
     playbackProgress: Float? = null,
@@ -57,6 +60,7 @@ fun ProgramCurveCanvas(
     showLegend: Boolean = true,
     modifier: Modifier = Modifier
 ) {
+    val s = Strings.of(lang)
     val totalMin = stages.sumOf { it.durationMinutes.coerceAtLeast(1) }.coerceAtLeast(1)
 
     Column(
@@ -75,7 +79,10 @@ fun ProgramCurveCanvas(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "FREQUENZVERLAUF · ${stages.size} PHASEN · $totalMin MIN",
+                    text = if (s.isEnglish)
+                        "FREQUENCY CURVE · ${stages.size} PHASES · $totalMin MIN"
+                    else
+                        "FREQUENZVERLAUF · ${stages.size} PHASEN · $totalMin MIN",
                     fontFamily = JetBrainsMonoFontFamily,
                     fontSize = 10.sp,
                     color = TextSecondary
@@ -254,9 +261,9 @@ fun ProgramCurveCanvas(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text("0 Min", fontFamily = JetBrainsMonoFontFamily, fontSize = 9.sp, color = TextMuted)
-            Text("${totalMin / 2} Min", fontFamily = JetBrainsMonoFontFamily, fontSize = 9.sp, color = TextMuted)
-            Text("$totalMin Min", fontFamily = JetBrainsMonoFontFamily, fontSize = 9.sp, color = TextMuted)
+            Text("0 ${s.curveMinutes}", fontFamily = JetBrainsMonoFontFamily, fontSize = 9.sp, color = TextMuted)
+            Text("${totalMin / 2} ${s.curveMinutes}", fontFamily = JetBrainsMonoFontFamily, fontSize = 9.sp, color = TextMuted)
+            Text("$totalMin ${s.curveMinutes}", fontFamily = JetBrainsMonoFontFamily, fontSize = 9.sp, color = TextMuted)
         }
     }
 }

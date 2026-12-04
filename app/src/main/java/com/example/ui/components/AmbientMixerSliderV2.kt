@@ -25,6 +25,8 @@ import androidx.compose.ui.unit.dp
 import com.example.audio.AmbientDspEngineV2
 import com.example.audio.AmbientWorldV2
 import kotlin.math.roundToInt
+import com.example.model.Lang
+import com.example.model.Strings
 
 /**
  * AmbientMixerSliderV2
@@ -41,9 +43,11 @@ import kotlin.math.roundToInt
  */
 @Composable
 fun AmbientMixerSliderV2(
+    lang: Lang,
     engine: AmbientDspEngineV2,
     modifier: Modifier = Modifier
 ) {
+    val s = Strings.of(lang)
     var db by remember { mutableFloatStateOf(engine.ambientDbForUi()) }
     var muted by remember { mutableStateOf(engine.isAmbientMuted()) }
     var world by remember { mutableStateOf(engine.currentWorld()) }
@@ -60,13 +64,13 @@ fun AmbientMixerSliderV2(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "AMBIENT",
+                text = s.ambientLabel,
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
                 text = if (muted || db <= AmbientDspEngineV2.MIN_DB) {
-                    "STILLE"
+                    s.silence
                 } else {
                     "%+.1f dB".format(db)
                 },
@@ -95,7 +99,7 @@ fun AmbientMixerSliderV2(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Stumm",
+                text = s.mixerMute,
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -140,7 +144,7 @@ fun AmbientMixerSliderV2(
         )
 
         Text(
-            text = "Pegel: ${((db + 60f) / 66f * 100f).roundToInt()} %",
+            text = "${s.packLevel}: ${((db + 60f) / 66f * 100f).roundToInt()} %",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.outline
         )

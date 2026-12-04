@@ -66,6 +66,8 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import com.example.model.Lang
+import com.example.model.Strings
 
 /**
  * Dual-Track Studio Audio Mixing Console:
@@ -75,6 +77,7 @@ import kotlin.math.sin
  */
 @Composable
 fun DualTrackMixingConsole(
+    lang: Lang,
     mixer: MixerState,
     snapshot: OscilloscopeSnapshot,
     bandAccent: Color,
@@ -87,6 +90,7 @@ fun DualTrackMixingConsole(
     onToggleAmbientMute: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val s = Strings.of(lang)
     // Calculate real Equal-Power Crossfader mix percentages for live readout
     val normCross = ((mixer.crossfader + 1f) * 0.5f).coerceIn(0f, 1f)
     val angle = normCross * (PI.toFloat() * 0.5f)
@@ -116,13 +120,13 @@ fun DualTrackMixingConsole(
         ) {
             Column {
                 Text(
-                    text = "AUDIO-MISCHKONSOLE",
+                    text = s.mixerKicker,
                     style = MaterialTheme.typography.labelMedium,
                     color = bandAccent,
                     letterSpacing = 1.2.sp
                 )
                 Text(
-                    text = "Spur A (Frequenzen) & Spur B (Ambient)",
+                    text = s.mixerSubtitle,
                     style = MaterialTheme.typography.titleMedium,
                     color = TextPrimary
                 )
@@ -135,7 +139,7 @@ fun DualTrackMixingConsole(
                     .padding(horizontal = 10.dp, vertical = 5.dp)
             ) {
                 Text(
-                    text = "EQUAL-POWER",
+                    text = s.mixerEqualPower,
                     fontFamily = JetBrainsMonoFontFamily,
                     fontSize = 10.sp,
                     color = TextSecondary
@@ -145,8 +149,9 @@ fun DualTrackMixingConsole(
 
         // Spur A: Brainwave Generator Channel Strip
         TrackVolumeChannelStrip(
+            lang = lang,
             trackBadge = "A",
-            title = "Gehirnwellen-Spur",
+            title = s.mixerTrackA,
             subtitle = "Binaural / Isochron / Monaural",
             icon = Icons.Filled.GraphicEq,
             accentColor = bandAccent,
@@ -162,9 +167,10 @@ fun DualTrackMixingConsole(
 
         // Spur B: Ambient & Nature Soundscape Channel Strip
         TrackVolumeChannelStrip(
+            lang = lang,
             trackBadge = "B",
-            title = "Ambient & Natur-Spur",
-            subtitle = "Naturgeräusche & Komponierte Musik",
+            title = s.mixerTrackB,
+            subtitle = s.mixerTrackBSub,
             icon = Icons.Filled.Waves,
             accentColor = AccentSecondary,
             volume = mixer.ambientVolume,
@@ -193,7 +199,7 @@ fun DualTrackMixingConsole(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "HARMONISCHER CROSSFADER",
+                    text = s.mixerCrossfader,
                     style = MaterialTheme.typography.labelMedium,
                     color = TextSecondary,
                     letterSpacing = 0.8.sp
@@ -215,7 +221,7 @@ fun DualTrackMixingConsole(
                         .testTag("crossfader_center_button")
                 ) {
                     Text(
-                        text = "50/50 Mitte",
+                        text = s.mixerMidPosition,
                         fontFamily = JetBrainsMonoFontFamily,
                         fontSize = 10.sp,
                         color = if (mixer.crossfader == 0f) bandAccent else TextSecondary
@@ -244,6 +250,7 @@ fun DualTrackMixingConsole(
             }
 
             StudioCrossfaderBar(
+                lang = lang,
                 value = mixer.crossfader,
                 colorA = bandAccent,
                 colorB = AccentSecondary,
@@ -265,7 +272,7 @@ fun DualTrackMixingConsole(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text("Master", style = MaterialTheme.typography.labelMedium, color = TextSecondary)
+                    Text(s.mixerMaster, style = MaterialTheme.typography.labelMedium, color = TextSecondary)
                     Text(
                         "${(mixer.masterVolume * 100).roundToInt()}%",
                         fontFamily = JetBrainsMonoFontFamily,
@@ -289,13 +296,13 @@ fun DualTrackMixingConsole(
                 val balLabel = when {
                     mixer.stereoBalance < -0.05f -> "L ${(-mixer.stereoBalance * 100).roundToInt()}%"
                     mixer.stereoBalance > 0.05f -> "R ${(mixer.stereoBalance * 100).roundToInt()}%"
-                    else -> "Mitte"
+                    else -> s.mixerMidPosition
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text("L/R Balance", style = MaterialTheme.typography.labelMedium, color = TextSecondary)
+                    Text(s.mixerBalance, style = MaterialTheme.typography.labelMedium, color = TextSecondary)
                     Text(
                         balLabel,
                         fontFamily = JetBrainsMonoFontFamily,
@@ -321,6 +328,7 @@ fun DualTrackMixingConsole(
 
 @Composable
 private fun TrackVolumeChannelStrip(
+    lang: Lang,
     trackBadge: String,
     title: String,
     subtitle: String,
@@ -335,6 +343,7 @@ private fun TrackVolumeChannelStrip(
     sliderTag: String,
     muteTag: String
 ) {
+    val s = Strings.of(lang)
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -427,7 +436,7 @@ private fun TrackVolumeChannelStrip(
                 ) {
                     Icon(
                         imageVector = if (muted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
-                        contentDescription = if (muted) "$title einschalten" else "$title stummschalten",
+                        contentDescription = if (muted) "$title ${s.mixerEnable}" else "$title ${s.mixerSilence}",
                         tint = if (muted) VuPeakRed else TextSecondary,
                         modifier = Modifier.size(18.dp)
                     )
@@ -502,12 +511,14 @@ fun StereoVuMeterBar(
  */
 @Composable
 fun StudioCrossfaderBar(
+    lang: Lang,
     value: Float,
     colorA: Color,
     colorB: Color,
     onValueChange: (Float) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val s = Strings.of(lang)
     var widthPx by remember { mutableFloatStateOf(1f) }
 
     Box(

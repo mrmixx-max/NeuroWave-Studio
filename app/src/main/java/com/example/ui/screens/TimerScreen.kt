@@ -72,6 +72,7 @@ import com.example.viewmodel.NeuroWaveUiState
 import com.example.viewmodel.NeuroWaveViewModel
 import java.util.Locale
 import kotlin.math.roundToInt
+import com.example.model.Strings
 
 @Composable
 fun TimerScreen(
@@ -81,6 +82,7 @@ fun TimerScreen(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier
 ) {
+    val s = Strings.of(uiState.language)
     val cfg = uiState.timerConfig
     val activeBeat = if (playbackStatus.isPlaying) playbackStatus.activeBeatHz else uiState.beatHz
     val band = BrainwaveBand.fromBeatHz(activeBeat)
@@ -105,13 +107,13 @@ fun TimerScreen(
         item {
             Column {
                 Text(
-                    text = "MEDITATIONS-TIMER",
+                    text = s.timerKicker,
                     style = MaterialTheme.typography.labelMedium,
                     color = band.color,
                     letterSpacing = 1.2.sp
                 )
                 Text(
-                    text = uiState.activeProgram?.name ?: "Längere Sessions & Sanftes Ausblenden",
+                    text = uiState.activeProgram?.name ?: s.timerSubtitle,
                     style = MaterialTheme.typography.titleLarge,
                     color = TextPrimary
                 )
@@ -192,7 +194,7 @@ fun TimerScreen(
                         )
                         if (playbackStatus.totalStages > 0) {
                             Text(
-                                text = "Phase ${playbackStatus.activeStageIndex + 1}/${playbackStatus.totalStages}",
+                                text = "${s.statusPhase} ${playbackStatus.activeStageIndex + 1}/${playbackStatus.totalStages}",
                                 fontFamily = JetBrainsMonoFontFamily,
                                 fontSize = 11.sp,
                                 color = band.color,
@@ -212,7 +214,7 @@ fun TimerScreen(
                             )
                             if (playbackStatus.sessionCompleted) {
                                 Text(
-                                    text = "Session abgeschlossen",
+                                    text = s.timerSessionComplete,
                                     style = MaterialTheme.typography.bodySmall,
                                     color = band.color
                                 )
@@ -238,7 +240,7 @@ fun TimerScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Filled.Replay,
-                            contentDescription = "Timer zurücksetzen",
+                            contentDescription = s.timerReset,
                             tint = TextSecondary,
                             modifier = Modifier.size(22.dp)
                         )
@@ -261,7 +263,7 @@ fun TimerScreen(
                             modifier = Modifier.size(22.dp)
                         )
                         Text(
-                            text = if (playbackStatus.isPlaying) "Pausieren" else "Session starten",
+                            text = if (playbackStatus.isPlaying) s.playbackPause else s.timerStartSession,
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
                             color = ObsidianBase
@@ -285,11 +287,12 @@ fun TimerScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
-                        text = "AKTIVER PROGRAMM-ABLAUF (${prog.totalDurationMinutes} MIN)",
+                        text = "${s.timerActiveSequence} (${prog.totalDurationMinutes} ${s.curveMinutes.uppercase()})",
                         style = MaterialTheme.typography.labelMedium,
                         color = band.color
                     )
                     ProgramCurveCanvas(
+                        lang = uiState.language,
                         stages = prog.stages,
                         selectedStageIndex = playbackStatus.activeStageIndex,
                         playbackProgress = progress,
@@ -306,13 +309,13 @@ fun TimerScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(
-                                text = "Phase ${idx + 1}: ${st.label}",
+                                text = "${s.statusPhase} ${idx + 1}: ${st.label}",
                                 style = MaterialTheme.typography.bodySmall,
                                 fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
                                 color = if (active) TextPrimary else TextSecondary
                             )
                             Text(
-                                text = "${st.durationMinutes} Min · ${st.formattedRange()}",
+                                text = "${st.durationMinutes} ${s.curveMinutes} · ${st.formattedRange()}",
                                 fontFamily = JetBrainsMonoFontFamily,
                                 fontSize = 10.sp,
                                 color = if (active) st.primaryBand.color else TextMuted
@@ -337,9 +340,9 @@ fun TimerScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("SESSION-DAUER", style = MaterialTheme.typography.labelMedium, color = TextSecondary)
+                        Text(s.timerDuration, style = MaterialTheme.typography.labelMedium, color = TextSecondary)
                         Text(
-                            text = if (cfg.isInfinite) "Endlos ∞" else "${cfg.durationMinutes} Minuten",
+                            text = if (cfg.isInfinite) s.timerEndless else "${cfg.durationMinutes} ${s.timerMinutesUnit}",
                             fontFamily = JetBrainsMonoFontFamily,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold,
@@ -365,7 +368,7 @@ fun TimerScreen(
                                     .testTag("timer_preset_${mins}m")
                             ) {
                                 Text(
-                                    text = "$mins Min",
+                                    text = "$mins ${s.curveMinutes}",
                                     fontFamily = JetBrainsMonoFontFamily,
                                     fontSize = 12.sp,
                                     color = if (selected) band.color else TextSecondary
@@ -382,7 +385,7 @@ fun TimerScreen(
                                 .testTag("timer_preset_infinite")
                         ) {
                             Text(
-                                text = "∞ Endlos",
+                                text = s.timerEndless,
                                 fontFamily = JetBrainsMonoFontFamily,
                                 fontSize = 12.sp,
                                 color = if (cfg.isInfinite) band.color else TextSecondary
@@ -424,12 +427,12 @@ fun TimerScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Frequenz-Reise (Session-Rampe)",
+                                text = s.timerFrequencyJourney,
                                 style = MaterialTheme.typography.titleSmall,
                                 color = TextPrimary
                             )
                             Text(
-                                text = "Gleitet sanft von Start-Hz zur Ziel-Hz über die gesamte Timer-Dauer",
+                                text = s.timerFrequencyJourneyHint,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = TextMuted
                             )
@@ -493,14 +496,14 @@ fun TimerScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
-                    text = "ÜBERGÄNGE & MEDITATIONS-KOMFORT",
+                    text = s.timerTransitions,
                     style = MaterialTheme.typography.labelMedium,
                     color = TextSecondary
                 )
 
                 // Fade-In Chips
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Sanftes Einblenden (Fade-In)", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                    Text(s.timerFadeIn, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf(3, 5, 10, 20, 30).forEach { sec ->
                             val sel = cfg.fadeInSeconds == sec
@@ -511,7 +514,7 @@ fun TimerScreen(
 
                 // Fade-Out Chips
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Sanftes Ausblenden (Fade-Out)", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                    Text(s.timerFadeOut, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf(5, 10, 20, 30, 60).forEach { sec ->
                             val sel = cfg.fadeOutSeconds == sec
@@ -526,8 +529,8 @@ fun TimerScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Abschluss-Klangschale", style = MaterialTheme.typography.titleSmall, color = TextPrimary)
-                        Text("Sanfter Gong am Ende der Session (für Schlaf deaktivieren)", style = MaterialTheme.typography.bodySmall, color = TextMuted)
+                        Text(s.timerClosingBowl, style = MaterialTheme.typography.titleSmall, color = TextPrimary)
+                        Text(s.timerClosingBowlHint, style = MaterialTheme.typography.bodySmall, color = TextMuted)
                     }
                     Switch(
                         checked = cfg.endBellEnabled,
@@ -545,8 +548,8 @@ fun TimerScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Bildschirm aktiv halten", style = MaterialTheme.typography.titleSmall, color = TextPrimary)
-                        Text("Oszilloskop bleibt sichtbar (Audio läuft auch bei gesperrtem Display weiter)", style = MaterialTheme.typography.bodySmall, color = TextMuted)
+                        Text(s.timerKeepScreenOn, style = MaterialTheme.typography.titleSmall, color = TextPrimary)
+                        Text(s.timerKeepScreenOnHint, style = MaterialTheme.typography.bodySmall, color = TextMuted)
                     }
                     Switch(
                         checked = cfg.keepScreenOn,
@@ -586,12 +589,12 @@ fun TimerScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
-                    text = "AUFNAHME / EXPORT",
+                    text = s.timerRecordingKicker,
                     style = MaterialTheme.typography.labelMedium,
                     color = TextSecondary
                 )
                 Text(
-                    text = "Die Aufnahme erfasst exakt das, was du hörst - inklusive Ambient und Lautstärke. WAV ist verlustfrei (16 Bit), M4A spart Platz (AAC 192 kbit/s).",
+                    text = s.timerRecordingHint,
                     style = MaterialTheme.typography.bodySmall,
                     color = TextMuted
                 )
@@ -617,7 +620,7 @@ fun TimerScreen(
                     )
                 ) {
                     Text(
-                        text = if (recording == null) "Aufnahme starten" else "Aufnahme stoppen",
+                        text = if (recording == null) s.timerRecordStart else s.timerRecordStop,
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold
                     )
@@ -669,28 +672,24 @@ fun TimerScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    text = "\u26A0  SICHERHEITSHINWEIS",
+                    text = "\u26A0  ${s.safetyKicker}",
                     style = MaterialTheme.typography.labelMedium,
                     color = Color(0xFFFFC14D),
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 0.8.sp
                 )
                 Text(
-                    text = "Nicht anwenden bei Epilepsie oder anderen Anfallsleiden, " +
-                        "bei implantiertem Herzschrittmacher oder Defibrillator, " +
-                        "in der Schwangerschaft sowie bei akuten psychiatrischen Erkrankungen.",
+                    text = "${s.safetyLine1} ${s.safetyLine2} ${s.safetyLine3}",
                     style = MaterialTheme.typography.bodySmall,
                     color = TextSecondary
                 )
                 Text(
-                    text = "Delta-, Theta- und Epsilon-Programme niemals im Straßenverkehr " +
-                        "oder beim Bedienen von Maschinen hören.",
+                    text = "${s.safetyLine4} ${s.safetyLine5}",
                     style = MaterialTheme.typography.bodySmall,
                     color = TextSecondary
                 )
                 Text(
-                    text = "Leise hören – 60 % Lautstärke genügen. " +
-                        "Bei Unwohlsein, Schwindel oder Kopfschmerzen sofort abbrechen.",
+                    text = s.safetyVolumeHint,
                     style = MaterialTheme.typography.bodySmall,
                     color = TextSecondary
                 )

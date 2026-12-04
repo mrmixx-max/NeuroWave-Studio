@@ -75,6 +75,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.audio.EnginePlaybackStatus
 import com.example.model.BrainwaveBand
 import com.example.model.Lang
+import com.example.model.Strings
 import com.example.ui.screens.MixerAmbientScreen
 import com.example.ui.screens.PresetsLibraryScreen
 import com.example.ui.screens.ProgramEditorScreen
@@ -246,6 +247,7 @@ fun NeuroWaveApp(
                             ) {
                                 LiveMiniPlayerBar(
                                     status = playbackStatus,
+                                    lang = uiState.language,
                                     title = uiState.activeProgram?.name ?: uiState.activePresetName,
                                     band = activeBand,
                                     onTogglePlay = viewModel::togglePlayback,
@@ -348,11 +350,13 @@ private fun TabScreenHost(
 @Composable
 private fun LiveMiniPlayerBar(
     status: EnginePlaybackStatus,
+    lang: Lang,
     title: String,
     band: BrainwaveBand,
     onTogglePlay: () -> Unit,
     onOpenStudio: () -> Unit
 ) {
+    val s = Strings.of(lang)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -374,7 +378,7 @@ private fun LiveMiniPlayerBar(
                 overflow = TextOverflow.Ellipsis
             )
             val stageStr = if (status.totalStages > 0) {
-                "Phase ${status.activeStageIndex + 1}/${status.totalStages} · "
+                "${Strings.of(lang).statusPhase} ${status.activeStageIndex + 1}/${status.totalStages} · "
             } else ""
             val timeStr = if (status.isInfinite) "∞" else {
                 String.format(Locale.GERMANY, "%02d:%02d", status.remainingSeconds / 60, status.remainingSeconds % 60)
@@ -398,7 +402,7 @@ private fun LiveMiniPlayerBar(
         ) {
             Icon(
                 imageVector = if (status.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                contentDescription = if (status.isPlaying) "Pausieren" else "Starten",
+                contentDescription = if (status.isPlaying) s.playbackPause else s.playbackStart,
                 tint = ObsidianBase,
                 modifier = Modifier.size(20.dp)
             )
@@ -432,7 +436,7 @@ internal fun NeuroWaveTopBar(
                     letterSpacing = 1.5.sp
                 )
                 Text(
-                    text = if (language.isEnglish) "Brainwave Studio" else "Gehirnwellen-Studio",
+                    text = Strings.of(language).appSubtitle,
                     style = MaterialTheme.typography.labelSmall,
                     color = TextMuted
                 )

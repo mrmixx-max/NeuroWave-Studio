@@ -84,6 +84,7 @@ import com.example.viewmodel.NeuroWaveUiState
 import com.example.viewmodel.NeuroWaveViewModel
 import java.util.Locale
 import kotlin.math.roundToInt
+import com.example.model.Strings
 
 /**
  * Interactive „Programm-Studio“ Editor Screen:
@@ -100,6 +101,7 @@ fun ProgramEditorScreen(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier
 ) {
+    val s = Strings.of(uiState.language)
     val draft = uiState.editorDraft
     val selectedStage = draft.selectedStage ?: draft.stages.firstOrNull()
     val stageBand = selectedStage?.primaryBand ?: BrainwaveBand.ALPHA
@@ -128,13 +130,13 @@ fun ProgramEditorScreen(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "PROGRAMM-STUDIO",
+                        text = s.editorKicker,
                         style = MaterialTheme.typography.labelMedium,
                         color = AccentPrimary,
                         letterSpacing = 1.2.sp
                     )
                     Text(
-                        text = "Eigenes Programm erstellen",
+                        text = s.editorNewProgram,
                         style = MaterialTheme.typography.titleLarge,
                         color = TextPrimary
                     )
@@ -142,13 +144,13 @@ fun ProgramEditorScreen(
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     EditorToolbarIcon(
                         icon = Icons.Filled.Download,
-                        cd = "JSON importieren",
+                        cd = s.editorImportJson,
                         onClick = { showImportDialog = true },
                         tag = "editor_import_json_button"
                     )
                     EditorToolbarIcon(
                         icon = Icons.Filled.Upload,
-                        cd = "JSON exportieren",
+                        cd = s.editorExportJson,
                         onClick = {
                             val json = viewModel.exportCurrentDraftJson()
                             val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
@@ -159,7 +161,7 @@ fun ProgramEditorScreen(
                     )
                     EditorToolbarIcon(
                         icon = Icons.Filled.RestartAlt,
-                        cd = "Entwurf zurücksetzen",
+                        cd = s.editorResetDraft,
                         onClick = { viewModel.resetEditorDraft() },
                         tag = "editor_reset_button"
                     )
@@ -170,6 +172,7 @@ fun ProgramEditorScreen(
         // 2. Live Frequency Trajectory Curve Preview (Canvas)
         item {
             ProgramCurveCanvas(
+                lang = uiState.language,
                 stages = draft.stages,
                 selectedStageIndex = draft.selectedStageIndex,
                 height = 148.dp,
@@ -195,12 +198,12 @@ fun ProgramEditorScreen(
                 ) {
                     Column {
                         Text(
-                            text = "STUFEN-TIMELINE",
+                            text = s.editorTimeline,
                             style = MaterialTheme.typography.labelMedium,
                             color = AccentPrimary
                         )
                         Text(
-                            text = "${draft.stages.size} Phasen · Gesamt ${draft.totalMinutes} Min",
+                            text = "${s.stageCount(draft.totalMinutes, draft.stages.size)}",
                             style = MaterialTheme.typography.bodySmall,
                             color = TextSecondary
                         )
@@ -218,12 +221,12 @@ fun ProgramEditorScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Filled.Add,
-                            contentDescription = "Phase hinzufügen",
+                            contentDescription = s.editorAddPhase,
                             tint = AccentPrimary,
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
-                            text = "Phase",
+                            text = s.editorPhase,
                             style = MaterialTheme.typography.labelLarge,
                             color = AccentPrimary
                         )
@@ -280,7 +283,7 @@ fun ProgramEditorScreen(
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 Text(
-                                    text = "${stage.durationMinutes} Min · ${stage.formattedRange()} · Träger ${stage.carrierHz.toInt()} Hz",
+                                    text = s.stageRow(stage.durationMinutes, stage.formattedRange(), stage.carrierHz.toInt()),
                                     fontFamily = JetBrainsMonoFontFamily,
                                     fontSize = 10.sp,
                                     color = if (isSelected) color else TextSecondary
@@ -290,17 +293,17 @@ fun ProgramEditorScreen(
 
                         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             if (idx > 0) {
-                                TinyStageBtn(Icons.Filled.ArrowUpward, "Nach oben") {
+                                TinyStageBtn(Icons.Filled.ArrowUpward, s.editorMoveUp) {
                                     viewModel.moveEditorStage(idx, -1)
                                 }
                             }
                             if (idx < draft.stages.lastIndex) {
-                                TinyStageBtn(Icons.Filled.ArrowDownward, "Nach unten") {
+                                TinyStageBtn(Icons.Filled.ArrowDownward, s.editorMoveDown) {
                                     viewModel.moveEditorStage(idx, 1)
                                 }
                             }
                             if (draft.stages.size > 1) {
-                                TinyStageBtn(Icons.Filled.DeleteOutline, "Phase löschen", tint = DangerRed) {
+                                TinyStageBtn(Icons.Filled.DeleteOutline, s.editorDeletePhase, tint = DangerRed) {
                                     viewModel.deleteEditorStage(idx)
                                 }
                             }
@@ -330,7 +333,7 @@ fun ProgramEditorScreen(
                     ) {
                         Column {
                             Text(
-                                text = "PHASE ${idx + 1} BEARBEITEN",
+                                text = "${s.editorPhase.uppercase()} ${idx + 1} ${s.editorEditPhase}",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = stageBand.color
                             )
@@ -353,12 +356,12 @@ fun ProgramEditorScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.PlayArrow,
-                                contentDescription = "Phase live anhören",
+                                contentDescription = s.editorPreviewPhase,
                                 tint = ObsidianBase,
                                 modifier = Modifier.size(16.dp)
                             )
                             Text(
-                                text = "Live-Vorschau",
+                                text = s.editorLivePreview,
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = ObsidianBase
@@ -369,7 +372,7 @@ fun ProgramEditorScreen(
                     OutlinedTextField(
                         value = selectedStage.label,
                         onValueChange = { txt -> viewModel.updateEditorStage(idx) { it.copy(label = txt) } },
-                        label = { Text("Phasen-Name") },
+                        label = { Text(s.editorPhaseName) },
                         singleLine = true,
                         shape = RoundedCornerShape(12.dp),
                         colors = editorFieldColors(stageBand.color),
@@ -378,8 +381,8 @@ fun ProgramEditorScreen(
 
                     // Duration slider
                     EditorSliderRow(
-                        label = "Dauer",
-                        valueText = "${selectedStage.durationMinutes} Min",
+                        label = s.editorDuration,
+                        valueText = "${selectedStage.durationMinutes} ${s.curveMinutes}",
                         value = selectedStage.durationMinutes.toFloat(),
                         range = 1f..60f,
                         accent = stageBand.color,
@@ -390,7 +393,7 @@ fun ProgramEditorScreen(
 
                     // Start Beat Hz slider
                     EditorSliderRow(
-                        label = "Start-Frequenz",
+                        label = s.editorStartFreq,
                         valueText = String.format(Locale.GERMANY, "%.1f Hz (%s)", selectedStage.startBeatHz, BrainwaveBand.fromBeatHz(selectedStage.startBeatHz).displayName),
                         value = selectedStage.startBeatHz.coerceIn(0.5f, 50f),
                         range = 0.5f..50f,
@@ -403,7 +406,7 @@ fun ProgramEditorScreen(
 
                     // End Beat Hz slider (for smooth frequency ramp!)
                     EditorSliderRow(
-                        label = "Ziel-Frequenz (Rampe)",
+                        label = s.editorTargetFreq,
                         valueText = String.format(Locale.GERMANY, "%.1f Hz (%s)", selectedStage.endBeatHz, BrainwaveBand.fromBeatHz(selectedStage.endBeatHz).displayName),
                         value = selectedStage.endBeatHz.coerceIn(0.5f, 50f),
                         range = 0.5f..50f,
@@ -416,7 +419,7 @@ fun ProgramEditorScreen(
 
                     // Carrier Hz slider
                     EditorSliderRow(
-                        label = "Trägerfrequenz (Carrier)",
+                        label = s.editorCarrierFreq,
                         valueText = "${selectedStage.carrierHz.roundToInt()} Hz",
                         value = selectedStage.carrierHz.coerceIn(80f, 528f),
                         range = 80f..528f,
@@ -428,7 +431,7 @@ fun ProgramEditorScreen(
 
                     // Duty Cycle slider (relevant for Isochronic / Hybrid)
                     EditorSliderRow(
-                        label = "Isochron Tastverhältnis",
+                        label = s.editorDutyCycle,
                         valueText = "${(selectedStage.isochronicDutyCycle * 100).roundToInt()}%",
                         value = selectedStage.isochronicDutyCycle.coerceIn(0.2f, 0.8f),
                         range = 0.2f..0.8f,
@@ -446,12 +449,12 @@ fun ProgramEditorScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Sanfte 40-Hz Gamma-Impulse",
+                                text = s.editorGammaOverlay,
                                 style = MaterialTheme.typography.titleSmall,
                                 color = TextPrimary
                             )
                             Text(
-                                text = "Ideal für luzide Traum- oder Klarheitsphasen",
+                                text = s.editorGammaHint,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = TextMuted
                             )
@@ -473,6 +476,7 @@ fun ProgramEditorScreen(
             // 5. Embedded Live Oscilloscope Preview for Selected Stage
             item {
                 OscilloscopeDeck(
+                    lang = uiState.language,
                     snapshot = oscilloscope,
                     config = uiState.oscilloscopeConfig,
                     band = stageBand,
@@ -501,7 +505,7 @@ fun ProgramEditorScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
-                    text = "PROGRAMM-DETAILS & KLANGMISCHUNG",
+                    text = s.editorDetails,
                     style = MaterialTheme.typography.labelMedium,
                     color = AccentPrimary
                 )
@@ -509,7 +513,7 @@ fun ProgramEditorScreen(
                 OutlinedTextField(
                     value = draft.name,
                     onValueChange = { txt -> viewModel.updateEditorDraft { it.copy(name = txt) } },
-                    label = { Text("Programmname") },
+                    label = { Text(s.editorProgramName) },
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp),
                     colors = editorFieldColors(AccentPrimary),
@@ -521,7 +525,7 @@ fun ProgramEditorScreen(
                 OutlinedTextField(
                     value = draft.description,
                     onValueChange = { txt -> viewModel.updateEditorDraft { it.copy(description = txt) } },
-                    label = { Text("Kurzbeschreibung") },
+                    label = { Text(s.editorShortDescription) },
                     maxLines = 2,
                     shape = RoundedCornerShape(12.dp),
                     colors = editorFieldColors(AccentPrimary),
@@ -529,7 +533,7 @@ fun ProgramEditorScreen(
                 )
 
                 // Category Chips
-                Text("Kategorie", style = MaterialTheme.typography.labelMedium, color = TextSecondary)
+                Text(s.editorCategory, style = MaterialTheme.typography.labelMedium, color = TextSecondary)
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -556,7 +560,7 @@ fun ProgramEditorScreen(
                 }
 
                 // Entrainment Mode Chips
-                Text("Stimulations-Modus", style = MaterialTheme.typography.labelMedium, color = TextSecondary)
+                Text(s.editorMode, style = MaterialTheme.typography.labelMedium, color = TextSecondary)
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -583,7 +587,7 @@ fun ProgramEditorScreen(
                 }
 
                 // Default Ambient Sound Chips
-                Text("Standard Ambient-Klang", style = MaterialTheme.typography.labelMedium, color = TextSecondary)
+                Text(s.editorDefaultAmbient, style = MaterialTheme.typography.labelMedium, color = TextSecondary)
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -611,12 +615,12 @@ fun ProgramEditorScreen(
 
                 // Default Crossfade Slider
                 val cfLabel = when {
-                    draft.defaultCrossfade < -0.15f -> "Mehr Frequenz (${((-draft.defaultCrossfade) * 100).roundToInt()}%)"
-                    draft.defaultCrossfade > 0.15f -> "Mehr Ambient (${(draft.defaultCrossfade * 100).roundToInt()}%)"
-                    else -> "50/50 Harmonische Balance"
+                    draft.defaultCrossfade < -0.15f -> "${s.editorMoreTone} (${((-draft.defaultCrossfade) * 100).roundToInt()}%)"
+                    draft.defaultCrossfade > 0.15f -> "${s.editorMoreAmbient} (${(draft.defaultCrossfade * 100).roundToInt()}%)"
+                    else -> s.editorBalance5050
                 }
                 EditorSliderRow(
-                    label = "Standard-Crossfade (Ton ⟷ Ambient)",
+                    label = s.editorDefaultCrossfade,
                     valueText = cfLabel,
                     value = draft.defaultCrossfade,
                     range = -1f..1f,
@@ -645,7 +649,7 @@ fun ProgramEditorScreen(
                 ) {
                     Icon(Icons.Filled.Save, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Speichern", style = MaterialTheme.typography.labelLarge)
+                    Text(s.editorSave, style = MaterialTheme.typography.labelLarge)
                 }
 
                 Button(
@@ -663,7 +667,7 @@ fun ProgramEditorScreen(
                     Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(20.dp))
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "Speichern & Starten",
+                        text = s.editorSaveAndStart,
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold
                     )
@@ -677,12 +681,12 @@ fun ProgramEditorScreen(
         AlertDialog(
             onDismissRequest = { showImportDialog = false },
             containerColor = ObsidianCardElevated,
-            title = { Text("Programm-JSON importieren", color = TextPrimary) },
+            title = { Text(s.editorImportTitle, color = TextPrimary) },
             text = {
                 OutlinedTextField(
                     value = importJsonInput,
                     onValueChange = { importJsonInput = it },
-                    placeholder = { Text("JSON hier einfügen…", color = TextMuted) },
+                    placeholder = { Text(s.editorPasteJson, color = TextMuted) },
                     minLines = 4,
                     maxLines = 8,
                     colors = editorFieldColors(AccentPrimary),
@@ -697,12 +701,12 @@ fun ProgramEditorScreen(
                         showImportDialog = false
                     }
                 ) {
-                    Text("Importieren", color = AccentPrimary)
+                    Text(s.editorImportAction, color = AccentPrimary)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showImportDialog = false }) {
-                    Text("Abbrechen", color = TextSecondary)
+                    Text(s.editorCancel, color = TextSecondary)
                 }
             }
         )
@@ -713,7 +717,7 @@ fun ProgramEditorScreen(
         AlertDialog(
             onDismissRequest = { showExportDialog = null },
             containerColor = ObsidianCardElevated,
-            title = { Text("JSON in Zwischenablage kopiert", color = TextPrimary) },
+            title = { Text(s.editorJsonCopied, color = TextPrimary) },
             text = {
                 Box(
                     modifier = Modifier
@@ -732,7 +736,7 @@ fun ProgramEditorScreen(
             },
             confirmButton = {
                 TextButton(onClick = { showExportDialog = null }) {
-                    Text("Schließen", color = AccentPrimary)
+                    Text(s.editorClose, color = AccentPrimary)
                 }
             }
         )

@@ -72,6 +72,8 @@ import com.example.ui.theme.TextSecondary
 import com.example.viewmodel.AppTab
 import com.example.viewmodel.NeuroWaveViewModel
 import kotlin.math.pow
+import com.example.model.Strings
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 // ===========================================================================
 // Expansion Packs — kuratierte Mehrphasen-Presets (Vol. 2 + Executive Pack)
@@ -90,7 +92,9 @@ fun PresetPacksContent(viewModel: NeuroWaveViewModel) {
     // Sprache aus dem Zustand: wirkt auf Titel, Kurztext, Beschreibung, Methode,
     // Traegerwelle und Klangwelt. Ohne diesen Wert blieben die Karten deutsch,
     // auch wenn der Umschalter auf Englisch steht.
-    val lang = viewModel.uiState.collectAsState().value.language
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val lang = uiState.language
+    val s = Strings.of(lang)
     var selectedCategory by rememberSaveable { mutableStateOf<String?>(null) }
     var detailPreset by remember { mutableStateOf<V2Preset?>(null) }
 
@@ -160,8 +164,7 @@ fun PresetPacksContent(viewModel: NeuroWaveViewModel) {
 
         Spacer(Modifier.height(8.dp))
         Text(
-            text = "Tippe eine Karte an, um Phasen, Frequenzverlauf und Uebernahme " +
-                "in den Studio-Modus zu sehen.",
+            text = s.packsHint,
             color = TextMuted,
             fontSize = 10.sp
         )
@@ -187,6 +190,7 @@ fun PresetPacksContent(viewModel: NeuroWaveViewModel) {
 
 @Composable
 private fun PresetPackCard(preset: V2Preset, lang: Lang, onClick: () -> Unit) {
+    val s = Strings.of(lang)
     val accent = categoryAccent(preset.category)
     val lo = preset.phases.minOf { minOf(it.startBeatHz, it.endBeatHz) }
     val hi = preset.phases.maxOf { maxOf(it.startBeatHz, it.endBeatHz) }
@@ -331,6 +335,7 @@ private fun PresetPackDetailDialog(
     onDismiss: () -> Unit,
     onApply: () -> Unit
 ) {
+    val s = Strings.of(lang)
     val accent = categoryAccent(preset.category)
 
     Dialog(onDismissRequest = onDismiss) {
@@ -378,17 +383,17 @@ private fun PresetPackDetailDialog(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    MetricBox(if (lang.isEnglish) "Duration" else if (lang.isEnglish) "Duration" else "Dauer", "${preset.totalMinutes.toInt()} Min", Modifier.weight(1f))
-                    MetricBox(if (lang.isEnglish) "Method" else if (lang.isEnglish) "Method" else "Methode", preset.method.labelFor(lang), Modifier.weight(1f))
-                    MetricBox(if (lang.isEnglish) "Carrier" else if (lang.isEnglish) "Carrier" else "Träger", "${fmtHz(preset.phases.first().carrierHz)} Hz", Modifier.weight(1f))
+                    MetricBox(if (lang.isEnglish) "Duration" else if (lang.isEnglish) "Duration" else s.packDuration, "${preset.totalMinutes.toInt()} Min", Modifier.weight(1f))
+                    MetricBox(if (lang.isEnglish) "Method" else if (lang.isEnglish) "Method" else s.packMethod, preset.method.labelFor(lang), Modifier.weight(1f))
+                    MetricBox(if (lang.isEnglish) "Carrier" else if (lang.isEnglish) "Carrier" else s.packCarrier, "${fmtHz(preset.phases.first().carrierHz)} Hz", Modifier.weight(1f))
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    MetricBox(if (lang.isEnglish) "Wave" else if (lang.isEnglish) "Wave" else "Welle", preset.carrierWave.labelFor(lang), Modifier.weight(1f))
+                    MetricBox(if (lang.isEnglish) "Wave" else if (lang.isEnglish) "Wave" else s.packWave, preset.carrierWave.labelFor(lang), Modifier.weight(1f))
                     MetricBox("Ambient", preset.recommendedAmbient.labelFor(lang), Modifier.weight(1.2f))
-                    MetricBox(if (lang.isEnglish) "Level" else if (lang.isEnglish) "Level" else "Pegel", "${fmtDb(preset.defaultAmbientDb)} dB", Modifier.weight(0.8f))
+                    MetricBox(if (lang.isEnglish) "Level" else if (lang.isEnglish) "Level" else s.packLevel, "${fmtDb(preset.defaultAmbientDb)} dB", Modifier.weight(0.8f))
                 }
 
                 // Frequenzverlauf
@@ -403,7 +408,7 @@ private fun PresetPackDetailDialog(
 
                 // Phasenliste
                 Text(
-                    text = "PHASEN (${preset.phases.size})",
+                    text = "${s.packPhases} (${preset.phases.size})",
                     color = TextMuted,
                     fontSize = 9.sp,
                     fontWeight = FontWeight.Bold,
@@ -422,7 +427,7 @@ private fun PresetPackDetailDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     TextButton(onClick = onDismiss) {
-                        Text(if (lang.isEnglish) "Close" else "Schließen", color = TextSecondary, fontSize = 12.sp)
+                        Text(if (lang.isEnglish) "Close" else s.packClose, color = TextSecondary, fontSize = 12.sp)
                     }
                     Spacer(Modifier.weight(1f))
                     Button(
@@ -440,7 +445,7 @@ private fun PresetPackDetailDialog(
                         )
                         Spacer(Modifier.width(6.dp))
                         Text(
-                            text = if (lang.isEnglish) "Apply in Studio" else "Im Studio anwenden",
+                            text = if (lang.isEnglish) "Apply in Studio" else s.packApply,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold
                         )

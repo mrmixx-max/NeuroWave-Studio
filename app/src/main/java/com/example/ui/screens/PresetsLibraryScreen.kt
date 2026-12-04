@@ -81,6 +81,7 @@ import com.example.viewmodel.LibrarySubMode
 import com.example.viewmodel.NeuroWaveUiState
 import com.example.viewmodel.NeuroWaveViewModel
 import java.util.Locale
+import com.example.model.Strings
 
 @Composable
 fun PresetsLibraryScreen(
@@ -89,6 +90,7 @@ fun PresetsLibraryScreen(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier
 ) {
+    val s = Strings.of(uiState.language)
     val context = LocalContext.current
     var exportedProgramJson by remember { mutableStateOf<Pair<String, String>?>(null) }
 
@@ -120,24 +122,18 @@ fun PresetsLibraryScreen(
                         Text(
                             text = when (uiState.librarySubMode) {
                                 LibrarySubMode.PROGRAMS ->
-                                    if (uiState.language.isEnglish)
-                                        "${uiState.allPrograms.size} multi-stage programs"
-                                    else
-                                        "${uiState.allPrograms.size} Mehrstufen-Programme"
+                                    "${uiState.allPrograms.size} ${s.programsSuffix}"
                                 LibrarySubMode.EXPLORER ->
-                                    if (uiState.language.isEnglish)
-                                        "LunarSight Frequency Explorer"
-                                    else
-                                        "LunarSight Frequenz-Explorer"
+                                    s.lunarSightExplorerTitle
                                 LibrarySubMode.PACKS ->
-                                    "${BrainwavePresetsV2.ALL.size + ExecutiveLeadershipPresets.ALL.size} Expansion Packs"
+                                    "${BrainwavePresetsV2.ALL.size + ExecutiveLeadershipPresets.ALL.size} ${s.packsTitleSuffix}"
                             },
                             style = MaterialTheme.typography.titleLarge,
                             color = TextPrimary
                         )
                     }
 
-                    // Quick "+ Eigenes Programm" Button
+                    // Quick s.newProgramAction Button
                     Row(
                         modifier = Modifier
                             .clip(RoundedCornerShape(12.dp))
@@ -154,12 +150,12 @@ fun PresetsLibraryScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Filled.Add,
-                            contentDescription = "Neues Programm erstellen",
+                            contentDescription = s.newProgramTitle,
                             tint = Color.White,
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
-                            text = "Neu",
+                            text = s.newProgramShort,
                             style = MaterialTheme.typography.labelLarge,
                             color = Color.White
                         )
@@ -207,7 +203,7 @@ fun PresetsLibraryScreen(
                     OutlinedTextField(
                         value = uiState.programSearchQuery,
                         onValueChange = viewModel::setProgramSearchQuery,
-                        placeholder = { Text("Programme suchen (z.B. Deep Work, Schlaf, 40 Hz…)", color = TextMuted) },
+                        placeholder = { Text(s.searchProgramsHint, color = TextMuted) },
                         leadingIcon = {
                             Icon(Icons.Filled.Search, contentDescription = null, tint = TextSecondary)
                         },
@@ -233,7 +229,7 @@ fun PresetsLibraryScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         CategoryFilterPill(
-                            label = "Alle (${uiState.allPrograms.size})",
+                            label = "${s.filterAll} (${uiState.allPrograms.size})",
                             selected = uiState.selectedProgramCategory == null && !uiState.showOnlyCustomPrograms,
                             accent = AccentPrimary,
                             onClick = { viewModel.selectProgramCategory(null, false) },
@@ -241,7 +237,7 @@ fun PresetsLibraryScreen(
                         )
                         val customCount = uiState.allPrograms.count { it.isCustom }
                         CategoryFilterPill(
-                            label = "Eigene ($customCount)",
+                            label = "${s.filterOwn} ($customCount)",
                             selected = uiState.showOnlyCustomPrograms,
                             accent = AccentSecondary,
                             onClick = { viewModel.selectProgramCategory(null, true) },
@@ -273,9 +269,9 @@ fun PresetsLibraryScreen(
                     ) {
                         Text(
                             text = if (uiState.showOnlyCustomPrograms) {
-                                "Noch keine eigenen Programme gespeichert. Erstelle dein erstes Programm im Editor!"
+                                s.noOwnPrograms
                             } else {
-                                "Keine Programme für diese Suche gefunden."
+                                s.noSearchResults
                             },
                             style = MaterialTheme.typography.bodyMedium,
                             color = TextSecondary
@@ -330,7 +326,7 @@ fun PresetsLibraryScreen(
                         )
                     }
                     Text(
-                        text = "Öffnen →",
+                        text = s.explorerOpen,
                         style = MaterialTheme.typography.labelLarge,
                         color = AccentPrimary
                     )
@@ -343,7 +339,7 @@ fun PresetsLibraryScreen(
                     OutlinedTextField(
                         value = uiState.explorerSearchQuery,
                         onValueChange = viewModel::setExplorerSearchQuery,
-                        placeholder = { Text("LunarSight durchsuchen (z.B. 7.83, 528, Schlaf…)", color = TextMuted) },
+                        placeholder = { Text(s.searchExplorerHint, color = TextMuted) },
                         leadingIcon = {
                             Icon(Icons.Filled.Search, contentDescription = null, tint = TextSecondary)
                         },
@@ -383,6 +379,7 @@ fun PresetsLibraryScreen(
 
             items(uiState.filteredExplorerPresets, key = { it.id }) { freq ->
                 SingleFrequencyCard(
+                    lang = uiState.language,
                     preset = freq,
                     isFavorite = freq.id in uiState.favoriteIds,
                     onApply = { viewModel.applySingleFrequencyPreset(freq, autoPlay = true) },
@@ -503,6 +500,7 @@ private fun BrainwaveProgramCard(
     onExport: () -> Unit,
     onDelete: (() -> Unit)?
 ) {
+    val s = Strings.of(lang)
     val accent = program.category.accentColor
     Column(
         modifier = Modifier
@@ -602,6 +600,7 @@ private fun BrainwaveProgramCard(
 
         // Compact Frequency Trajectory Curve Preview
         ProgramCurveCanvas(
+            lang = lang,
             stages = program.stages,
             height = 66.dp,
             showLegend = false
@@ -623,11 +622,11 @@ private fun BrainwaveProgramCard(
                 modifier = Modifier.weight(1f)
             )
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                MiniActionIcon(Icons.Filled.Edit, "Bearbeiten", onEdit)
-                MiniActionIcon(Icons.Filled.ContentCopy, "Duplizieren", onDuplicate)
-                MiniActionIcon(Icons.Filled.Share, "JSON Export", onExport)
+                MiniActionIcon(Icons.Filled.Edit, s.actionEdit, onEdit)
+                MiniActionIcon(Icons.Filled.ContentCopy, s.actionDuplicate, onDuplicate)
+                MiniActionIcon(Icons.Filled.Share, s.actionExportJson, onExport)
                 if (onDelete != null) {
-                    MiniActionIcon(Icons.Filled.DeleteOutline, "Löschen", onDelete, tint = DangerRed)
+                    MiniActionIcon(Icons.Filled.DeleteOutline, s.actionDelete, onDelete, tint = DangerRed)
                 }
             }
         }
@@ -661,11 +660,13 @@ private fun MiniActionIcon(
 
 @Composable
 private fun SingleFrequencyCard(
+    lang: Lang,
     preset: FrequencyPreset,
     isFavorite: Boolean,
     onApply: () -> Unit,
     onToggleFavorite: () -> Unit
 ) {
+    val s = Strings.of(lang)
     val accent = preset.band.color
     Row(
         modifier = Modifier
@@ -734,7 +735,7 @@ private fun SingleFrequencyCard(
         ) {
             Icon(
                 imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-                contentDescription = if (isFavorite) "Aus Favoriten entfernen" else "Als Favorit merken",
+                contentDescription = if (isFavorite) s.favoriteRemove else s.favoriteAdd,
                 tint = if (isFavorite) Color(0xFFFF5E99) else TextMuted,
                 modifier = Modifier.size(20.dp)
             )
