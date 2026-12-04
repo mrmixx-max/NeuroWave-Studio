@@ -1,0 +1,10 @@
+# Rust-Buildverzeichnisse
+/target
+**/target
+
+# Editor / OS
+.vscode/
+*.pdb
+*.exp
+*.lib
+Thumbs.db

@@ -1,0 +1,692 @@
+//! Echtzeit-Audio-Engine: cpal-Ausgabestream + DSP-Synthese.
+//!
+//! Erzeugt binaurale, isochrone, monaurale, bilaterale und kombinierte
+//! Traegersignale sowie prozedurale Ambient-Klangwelten.
+
+use std::sync::{Arc, Mutex};
+
+use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
+
+use crate::model::{AmbientLayers, CarrierWaveform, EntrainmentMode, MixerState};
+
+const TAU: f32 = std::f32::consts::TAU;
+
+// ---------------------------------------------------------------------------
+// Parameter (vom UI-Thread gesetzt)
+// ---------------------------------------------------------------------------
+
+#[derive(Clone, Debug)]
+pub struct EngineParams {
+    pub playing: bool,
+    pub beat_hz: f32,
+    pub carrier_hz: f32,
+    pub mode: EntrainmentMode,
+    pub waveform: CarrierWaveform,
+    pub duty: f32,
+    pub gamma_overlay: bool,
+    pub ambient: AmbientLayers,
+    pub mixer: MixerState,
+    /// Zusaetzlicher Gesamtverstaerkungsfaktor (Fade-In/Out, 0..1)
+    pub gain: f32,
+    /// Amplitude der End-Glocke (0..1, vom UI-Thread gehuellt)
+    pub bell: f32,
+}
+
+impl Default for EngineParams {
+    fn default() -> Self {
+        Self {
+            playing: false,
+            beat_hz: 10.0,
+            carrier_hz: 256.0,
+            mode: EntrainmentMode::Binaural,
+            waveform: CarrierWaveform::Sine,
+            duty: 0.5,
+            gamma_overlay: false,
+            ambient: AmbientLayers::default(),
+            mixer: MixerState::default(),
+            gain: 1.0,
+            bell: 0.0,
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Oszilloskop-Daten (vom UI-Thread gelesen)
+// ---------------------------------------------------------------------------
+
+pub const SCOPE_LEN: usize = 256;
+pub const SPECTRUM_BINS: usize = 28;
+
+pub struct ScopeData {
+    pub left: [f32; SCOPE_LEN],
+    pub right: [f32; SCOPE_LEN],
+    pub spectrum: [f32; SPECTRUM_BINS],
+    pub write_idx: usize,
+    pub rms_tone: f32,
+    pub rms_ambient: f32,
+    pub beat_envelope: f32,
+    pub peak: f32,
+}
+
+impl Default for ScopeData {
+    fn default() -> Self {
+        Self {
+            left: [0.0; SCOPE_LEN],
+            right: [0.0; SCOPE_LEN],
+            spectrum: [0.0; SPECTRUM_BINS],
+            write_idx: 0,
+            rms_tone: 0.0,
+            rms_ambient: 0.0,
+            beat_envelope: 0.0,
+            peak: 0.0,
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Synthese-Zustand (gehoert dem Audio-Thread)
+// ---------------------------------------------------------------------------
+
+struct Synth {
+    sr: f32,
+    phase_l: f32,
+    phase_r: f32,
+    phase_iso: f32,
+    phase_gamma: f32,
+    t: f64,
+
+    // Rauschen
+    rng: u32,
+    pink: [f32; 7],
+    pink_idx: usize,
+    brown: f32,
+    hp_last: f32,
+    lp_state: f32,
+
+    // Ambient-Modulation
+    lfo1: f32,
+    lfo2: f32,
+    fire_env: f32,
+
+    // Generierte Musik (Pad / Harfe / Klangschalen / Drone)
+    pad_phases: [f32; 6],
+    harp_env: f32,
+    harp_phase: f32,
+    harp_freq: f32,
+    harp_next: f32,
+    bowl_env: f32,
+    bowl_phase: f32,
+    bowl_freq: f32,
+    bowl_next: f32,
+    drone_phases: [f32; 4],
+
+    // Scope-Akkumulator
+    scope_acc: usize,
+    rms_tone_acc: f32,
+    rms_amb_acc: f32,
+    scope_ctr: usize,
+
+    // End-Glocke
+    bell_phase: f32,
+}
+
+impl Synth {
+    fn new(sr: f32) -> Self {
+        Self {
+            sr,
+            phase_l: 0.0,
+            phase_r: 0.0,
+            phase_iso: 0.0,
+            phase_gamma: 0.0,
+            t: 0.0,
+            rng: 0x1234_5678,
+            pink: [0.0; 7],
+            pink_idx: 0,
+            brown: 0.0,
+            hp_last: 0.0,
+            lp_state: 0.0,
+            lfo1: 0.0,
+            lfo2: 0.0,
+            fire_env: 0.0,
+            pad_phases: [0.0; 6],
+            harp_env: 0.0,
+            harp_phase: 0.0,
+            harp_freq: 440.0,
+            harp_next: 1.5,
+            bowl_env: 0.0,
+            bowl_phase: 0.0,
+            bowl_freq: 220.0,
+            bowl_next: 4.0,
+            drone_phases: [0.0; 4],
+            scope_acc: 0,
+            rms_tone_acc: 0.0,
+            rms_amb_acc: 0.0,
+            scope_ctr: 0,
+            bell_phase: 0.0,
+        }
+    }
+
+    #[inline]
+    fn rand_f32(&mut self) -> f32 {
+        // xorshift32 -> [-1, 1)
+        let mut x = self.rng;
+        x ^= x << 13;
+        x ^= x >> 17;
+        x ^= x << 5;
+        self.rng = x;
+        (x as f32 / u32::MAX as f32) * 2.0 - 1.0
+    }
+
+    #[inline]
+    fn rand_unit(&mut self) -> f32 {
+        (self.rand_f32() + 1.0) * 0.5
+    }
+
+    #[inline]
+    fn white(&mut self) -> f32 {
+        self.rand_f32()
+    }
+
+    /// Paul Kellett pink-noise filter
+    #[inline]
+    fn pink_noise(&mut self) -> f32 {
+        let w = self.rand_f32();
+        self.pink[0] = 0.99886 * self.pink[0] + w * 0.0555179;
+        self.pink[1] = 0.99332 * self.pink[1] + w * 0.0750759;
+        self.pink[2] = 0.96900 * self.pink[2] + w * 0.1538520;
+        self.pink[3] = 0.86650 * self.pink[3] + w * 0.3104856;
+        self.pink[4] = 0.55000 * self.pink[4] + w * 0.5329522;
+        self.pink[5] = -0.7616 * self.pink[5] - w * 0.0168980;
+        let out = self.pink[0]
+            + self.pink[1]
+            + self.pink[2]
+            + self.pink[3]
+            + self.pink[4]
+            + self.pink[5]
+            + self.pink[6]
+            + w * 0.5362;
+        self.pink[6] = w * 0.115926;
+        (out * 0.11).clamp(-1.0, 1.0)
+    }
+
+    #[inline]
+    fn brown_noise(&mut self) -> f32 {
+        let w = self.rand_f32();
+        self.brown = (self.brown + 0.02 * w) * 0.998;
+        (self.brown * 3.5).clamp(-1.0, 1.0)
+    }
+
+    /// Traegerwelle
+    #[inline]
+    fn wave(&mut self, phase: f32, wf: CarrierWaveform) -> f32 {
+        match wf {
+            CarrierWaveform::Sine => phase.sin(),
+            CarrierWaveform::WarmSine => {
+                (phase.sin() + 0.18 * (2.0 * phase).sin()) / 1.18
+            }
+            CarrierWaveform::Triangle => {
+                // Dreieck aus Phase
+                let p = phase.rem_euclid(TAU) / TAU;
+                let tri = if p < 0.5 { 4.0 * p - 1.0 } else { 3.0 - 4.0 * p };
+                tri
+            }
+            CarrierWaveform::SingingBowl => {
+                let a = phase.sin();
+                let b = 0.32 * (2.76 * phase).sin();
+                let c = 0.16 * (5.40 * phase).sin();
+                let d = 0.08 * (8.93 * phase).sin();
+                (a + b + c + d) / 1.56
+            }
+        }
+    }
+
+    /// Sanfter isochroner Puls (click-frei) aus der Beat-Phase.
+    #[inline]
+    fn iso_envelope(phase: f32, duty: f32) -> f32 {
+        let p = phase.rem_euclid(TAU) / TAU;
+        let duty = duty.clamp(0.15, 0.9);
+        if p < duty {
+            let x = p / duty;
+            0.5 - 0.5 * (TAU * x).cos()
+        } else {
+            0.0
+        }
+    }
+
+    fn render(&mut self, p: &EngineParams) -> (f32, f32) {
+        let dt = 1.0 / self.sr;
+        let beat = p.beat_hz.clamp(0.05, 120.0);
+        let carrier = p.carrier_hz.clamp(30.0, 1000.0);
+
+        // ---- Kanal-Frequenzen je Modus ----
+        let (f_l, f_r) = match p.mode {
+            EntrainmentMode::Binaural | EntrainmentMode::Hybrid => {
+                (carrier - beat * 0.5, carrier + beat * 0.5)
+            }
+            _ => (carrier, carrier),
+        };
+        let f_mono2 = carrier + beat; // zweiter Ton fuer monaurale Schwebung
+
+        self.phase_l += TAU * f_l * dt;
+        self.phase_r += TAU * f_r * dt;
+        self.phase_iso += TAU * beat * dt;
+        self.phase_gamma += TAU * 40.0 * dt;
+        if self.phase_l > TAU * 1024.0 {
+            self.phase_l -= TAU * 1024.0;
+        }
+        if self.phase_r > TAU * 1024.0 {
+            self.phase_r -= TAU * 1024.0;
+        }
+        if self.phase_iso > TAU * 1024.0 {
+            self.phase_iso -= TAU * 1024.0;
+        }
+        if self.phase_gamma > TAU * 1024.0 {
+            self.phase_gamma -= TAU * 1024.0;
+        }
+
+        let wl = self.wave(self.phase_l, p.waveform);
+        let wr = self.wave(self.phase_r, p.waveform);
+        let w_mono2 = self.wave(f_mono2 * (self.t as f32) * TAU, p.waveform);
+
+        let iso_env = Synth::iso_envelope(self.phase_iso, p.duty);
+        let bilateral = 0.5 + 0.5 * (self.phase_iso).sin();
+
+        let (mut t_l, mut t_r) = match p.mode {
+            EntrainmentMode::Binaural => (wl, wr),
+            EntrainmentMode::Isochronic => (wl * iso_env, wr * iso_env),
+            EntrainmentMode::Monaural => {
+                let m = (wl * 0.65 + w_mono2 * 0.65) * 0.8;
+                (m, m)
+            }
+            EntrainmentMode::Bilateral => {
+                let mono = wl;
+                (mono * (0.25 + 0.75 * bilateral), mono * (0.25 + 0.75 * (1.0 - bilateral)))
+            }
+            EntrainmentMode::Hybrid => {
+                let l = wl * (0.45 + 0.55 * iso_env);
+                let r = wr * (0.45 + 0.55 * iso_env);
+                (l, r)
+            }
+        };
+
+        // Dezentes 40-Hz-Gamma-Overlay
+        if p.gamma_overlay {
+            let g = 0.88 + 0.12 * (0.5 + 0.5 * self.phase_gamma.sin());
+            t_l *= g;
+            t_r *= g;
+        }
+
+        // Spitzenbegrenzung des Traegersignals
+        t_l = (t_l * 0.55).clamp(-1.0, 1.0);
+        t_r = (t_r * 0.55).clamp(-1.0, 1.0);
+
+        // ---- End-Glocke ----
+        if p.bell > 0.001 {
+            self.bell_phase += TAU * 660.0 * dt;
+            if self.bell_phase > TAU * 1024.0 {
+                self.bell_phase -= TAU * 1024.0;
+            }
+            let b = (self.bell_phase.sin() + 0.5 * (2.0 * self.bell_phase).sin())
+                * 0.35
+                * p.bell;
+            t_l = (t_l + b).clamp(-1.0, 1.0);
+            t_r = (t_r + b).clamp(-1.0, 1.0);
+        }
+
+        // ---- Ambient ----
+        let a = &p.ambient;
+        self.lfo1 += TAU * 0.085 * dt;
+        self.lfo2 += TAU * 0.135 * dt;
+        self.t += dt as f64;
+
+        let mut amb_l = 0.0f32;
+        let mut amb_r = 0.0f32;
+
+        if a.has_sound() {
+            let swell = 0.55 + 0.45 * self.lfo1.sin();
+            let swirl = 0.5 + 0.5 * self.lfo2.sin();
+
+            if a.ocean > 0.0 {
+                let n = self.brown_noise();
+                let v = n * (0.45 + 0.55 * swell);
+                amb_l += v * a.ocean;
+                amb_r += v * a.ocean * (0.85 + 0.3 * swirl);
+            }
+            if a.rain > 0.0 {
+                let w = self.white();
+                // Hochpass fuer Regen-Charakter
+                self.lp_state += 0.08 * (w - self.lp_state);
+                let hp = w - self.lp_state;
+                amb_l += hp * 0.55 * a.rain;
+                amb_r += hp * 0.55 * a.rain * (0.9 + 0.2 * swirl);
+            }
+            if a.wind > 0.0 {
+                let pn = self.pink_noise();
+                let v = pn * (0.4 + 0.6 * swell);
+                amb_l += v * a.wind;
+                amb_r += v * a.wind * (0.8 + 0.4 * (1.0 - swirl));
+            }
+            if a.fire > 0.0 {
+                let bn = self.brown_noise();
+                // Knisterndes Feuer: zufaellige kurze Impulse
+                if self.rand_unit() < 0.0016 {
+                    self.fire_env = 1.0;
+                }
+                self.fire_env *= 0.995;
+                let crackle = self.white() * self.fire_env * 0.8;
+                let v = bn * 0.45 + crackle;
+                amb_l += v * a.fire;
+                amb_r += v * a.fire * (0.9 + 0.2 * swirl);
+            }
+            if a.pink > 0.0 {
+                let v = self.pink_noise();
+                amb_l += v * a.pink;
+                amb_r += v * a.pink;
+            }
+            if a.brown > 0.0 {
+                let v = self.brown_noise();
+                amb_l += v * a.brown;
+                amb_r += v * a.brown;
+            }
+            if a.pad > 0.0 {
+                // Sphaerenklang: langsam driftende Dur-Flaeche
+                let roots = [110.0f32, 164.81, 220.0, 277.18, 329.63, 440.0];
+                let mut s = 0.0;
+                for (i, f) in roots.iter().enumerate() {
+                    let det = 1.0 + 0.0015 * ((i as f32) + 1.0);
+                    self.pad_phases[i] += TAU * f * det * dt;
+                    if self.pad_phases[i] > TAU * 1024.0 {
+                        self.pad_phases[i] -= TAU * 1024.0;
+                    }
+                    s += self.pad_phases[i].sin() * (1.0 / (1.0 + i as f32));
+                }
+                let v = (s / 2.4) * (0.6 + 0.4 * swell);
+                amb_l += v * a.pad;
+                amb_r += v * a.pad * (0.92 + 0.16 * swirl);
+            }
+            if a.harp > 0.0 {
+                self.harp_next -= dt;
+                if self.harp_next <= 0.0 {
+                    let scale = [
+                        440.0f32, 493.88, 554.37, 659.25, 739.99, 880.0, 987.77, 1108.73,
+                    ];
+                    let idx = ((self.rand_unit() * scale.len() as f32) as usize)
+                        .min(scale.len() - 1);
+                    self.harp_freq = scale[idx];
+                    self.harp_env = 1.0;
+                    self.harp_next = 0.9 + self.rand_unit() * 2.6;
+                }
+                self.harp_phase += TAU * self.harp_freq * dt;
+                if self.harp_phase > TAU * 1024.0 {
+                    self.harp_phase -= TAU * 1024.0;
+                }
+                let v = self.harp_phase.sin() * self.harp_env;
+                self.harp_env *= 0.9994;
+                amb_l += v * 0.5 * a.harp;
+                amb_r += v * 0.5 * a.harp * (0.7 + 0.6 * swirl);
+            }
+            if a.bowls > 0.0 {
+                self.bowl_next -= dt;
+                if self.bowl_next <= 0.0 {
+                    let notes = [136.1f32, 174.0, 210.0, 256.0, 288.0];
+                    let idx =
+                        ((self.rand_unit() * notes.len() as f32) as usize).min(notes.len() - 1);
+                    self.bowl_freq = notes[idx];
+                    self.bowl_env = 1.0;
+                    self.bowl_next = 3.5 + self.rand_unit() * 5.0;
+                }
+                self.bowl_phase += TAU * self.bowl_freq * dt;
+                if self.bowl_phase > TAU * 1024.0 {
+                    self.bowl_phase -= TAU * 1024.0;
+                }
+                let bell = self.bowl_phase.sin()
+                    + 0.35 * (2.71 * self.bowl_phase).sin()
+                    + 0.12 * (5.13 * self.bowl_phase).sin();
+                let v = (bell / 1.47) * self.bowl_env;
+                self.bowl_env *= 0.99982;
+                amb_l += v * 0.55 * a.bowls;
+                amb_r += v * 0.55 * a.bowls;
+            }
+            if a.drone > 0.0 {
+                let ds = [55.0f32, 82.41, 110.0, 164.81];
+                let mut s = 0.0;
+                for (i, f) in ds.iter().enumerate() {
+                    let det = 1.0 + 0.0012 * ((i as f32) + 1.0);
+                    self.drone_phases[i] += TAU * f * det * dt;
+                    if self.drone_phases[i] > TAU * 1024.0 {
+                        self.drone_phases[i] -= TAU * 1024.0;
+                    }
+                    s += self.drone_phases[i].sin() * (1.0 / (1.0 + i as f32 * 0.7));
+                }
+                let v = (s / 1.45) * (0.75 + 0.25 * swell);
+                amb_l += v * a.drone;
+                amb_r += v * a.drone;
+            }
+        }
+
+        // ---- Mixer: Equal-Power-Crossfader ----
+        let m = &p.mixer;
+        let theta = (m.crossfader.clamp(-1.0, 1.0) + 1.0) * 0.5 * (std::f32::consts::PI * 0.5);
+        let cf_tone = theta.cos();
+        let cf_amb = theta.sin();
+
+        let tone_gain = if m.tone_muted { 0.0 } else { m.tone_volume * cf_tone };
+        let amb_gain = if m.ambient_muted {
+            0.0
+        } else {
+            m.ambient_volume * cf_amb
+        };
+
+        let master = m.master_volume * p.gain;
+
+        // Stereo-Balance
+        let bal = m.balance.clamp(-1.0, 1.0);
+        let (bl, br) = if bal < 0.0 {
+            (1.0, 1.0 + bal)
+        } else {
+            (1.0 - bal, 1.0)
+        };
+
+        let tone_l = t_l * tone_gain;
+        let tone_r = t_r * tone_gain;
+        let out_l = (tone_l + amb_l * amb_gain) * master * bl;
+        let out_r = (tone_r + amb_r * amb_gain) * master * br;
+
+        // Weiche Saettigung statt harter Begrenzung
+        let out_l = out_l.clamp(-3.0, 3.0);
+        let out_r = out_r.clamp(-3.0, 3.0);
+
+        // Scope-Akkumulation
+        let tone_energy = (t_l * t_l + t_r * t_r) * 0.5;
+        let amb_energy = (amb_l * amb_l + amb_r * amb_r) * 0.5;
+        self.rms_tone_acc += tone_energy * tone_gain * tone_gain;
+        self.rms_amb_acc += amb_energy * amb_gain * amb_gain;
+        self.scope_acc += 1;
+
+        (out_l, out_r)
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Engine
+// ---------------------------------------------------------------------------
+
+pub struct AudioEngine {
+    pub params: Arc<Mutex<EngineParams>>,
+    pub scope: Arc<Mutex<ScopeData>>,
+    pub sample_rate: f32,
+    pub device_name: String,
+    pub error: Option<String>,
+    _stream: Option<cpal::Stream>,
+}
+
+impl AudioEngine {
+    pub fn new() -> Self {
+        let params = Arc::new(Mutex::new(EngineParams::default()));
+        let scope = Arc::new(Mutex::new(ScopeData::default()));
+
+        match Self::start(params.clone(), scope.clone()) {
+            Ok((stream, sr, name)) => Self {
+                params,
+                scope,
+                sample_rate: sr,
+                device_name: name,
+                error: None,
+                _stream: Some(stream),
+            },
+            Err(e) => Self {
+                params,
+                scope,
+                sample_rate: 48000.0,
+                device_name: "-".to_string(),
+                error: Some(e),
+                _stream: None,
+            },
+        }
+    }
+
+    fn start(
+        params: Arc<Mutex<EngineParams>>,
+        scope: Arc<Mutex<ScopeData>>,
+    ) -> Result<(cpal::Stream, f32, String), String> {
+        let host = cpal::default_host();
+        let device = host
+            .default_output_device()
+            .ok_or_else(|| "Kein Standard-Ausgabegeraet gefunden".to_string())?;
+        let name = device
+            .description()
+            .map(|d| d.name().to_string())
+            .unwrap_or_else(|_| "Unbekanntes Geraet".to_string());
+
+        let supported = device
+            .default_output_config()
+            .map_err(|e| format!("Ausgabekonfiguration nicht verfuegbar: {e}"))?;
+
+        let sample_format = supported.sample_format();
+        let sr = supported.sample_rate() as f32;
+        let channels = supported.channels() as usize;
+        let config: cpal::StreamConfig = supported.into();
+
+        let err_fn = |e| eprintln!("[audio] Stream-Fehler: {e}");
+
+        macro_rules! build {
+            ($t:ty, $conv:expr) => {{
+                let params = params.clone();
+                let scope = scope.clone();
+                let mut synth = Synth::new(sr);
+                let conv = $conv;
+                device
+                    .build_output_stream(
+                        config,
+                        move |data: &mut [$t], _: &cpal::OutputCallbackInfo| {
+                            let p = match params.try_lock() {
+                                Ok(g) => g.clone(),
+                                Err(_) => {
+                                    for s in data.iter_mut() {
+                                        *s = conv(0.0f32);
+                                    }
+                                    return;
+                                }
+                            };
+                            let frames = data.len() / channels;
+                            let mut scoped = match scope.try_lock() {
+                                Ok(g) => Some(g),
+                                Err(_) => None,
+                            };
+                            let mut peak = 0.0f32;
+
+                            for i in 0..frames {
+                                let (mut l, mut r) = if p.playing {
+                                    synth.render(&p)
+                                } else {
+                                    // Ruhe: Phasen weiterlaufen lassen, aber still
+                                    (0.0, 0.0)
+                                };
+                                // Weiche Saettigung
+                                l = (l * 0.9).tanh();
+                                r = (r * 0.9).tanh();
+
+                                peak = peak.max(l.abs()).max(r.abs());
+
+                                let base = i * channels;
+                                if channels == 1 {
+                                    data[base] = conv((l + r) * 0.5);
+                                } else {
+                                    data[base] = conv(l);
+                                    data[base + 1] = conv(r);
+                                    for c in 2..channels {
+                                        data[base + c] = conv((l + r) * 0.5);
+                                    }
+                                }
+
+                                // Scope alle N Frames aktualisieren
+                                if let Some(sc) = scoped.as_mut() {
+                                    if synth.scope_acc >= 1 {
+                                        synth.scope_acc = 0;
+                                        let idx = sc.write_idx % SCOPE_LEN;
+                                        sc.left[idx] = l;
+                                        sc.right[idx] = r;
+                                        sc.write_idx = sc.write_idx.wrapping_add(1);
+                                    }
+                                }
+                            }
+
+                            if let Some(sc) = scoped.as_mut() {
+                                // Spektrum aus aktuellem Fenster grob ableiten
+                                let mut bins = [0.0f32; SPECTRUM_BINS];
+                                for b in 0..SPECTRUM_BINS {
+                                    let mut acc = 0.0;
+                                    let step = SCOPE_LEN / SPECTRUM_BINS;
+                                    for k in 0..step {
+                                        let i = (b * step + k) % SCOPE_LEN;
+                                        acc += sc.left[i].abs() + sc.right[i].abs();
+                                    }
+                                    bins[b] = acc / (step as f32 * 2.0);
+                                }
+                                // Zeitliche Glaettung
+                                for b in 0..SPECTRUM_BINS {
+                                    sc.spectrum[b] = sc.spectrum[b] * 0.82 + bins[b] * 0.18;
+                                }
+                                sc.rms_tone = sc.rms_tone * 0.85 + synth.rms_tone_acc.min(1.0) * 0.15;
+                                sc.rms_ambient =
+                                    sc.rms_ambient * 0.85 + synth.rms_amb_acc.min(1.0) * 0.15;
+                                sc.peak = peak;
+                                synth.rms_tone_acc = 0.0;
+                                synth.rms_amb_acc = 0.0;
+                            }
+                        },
+                        err_fn,
+                        None,
+                    )
+                    .map_err(|e| format!("Stream-Aufbau fehlgeschlagen: {e}"))?
+            }};
+        }
+
+        let stream = match sample_format {
+            cpal::SampleFormat::F32 => build!(f32, |x: f32| x),
+            cpal::SampleFormat::I16 => build!(i16, |x: f32| (x * i16::MAX as f32) as i16),
+            cpal::SampleFormat::U16 => build!(u16, |x: f32| {
+                ((x * 0.5 + 0.5) * u16::MAX as f32) as u16
+            }),
+            cpal::SampleFormat::I32 => build!(i32, |x: f32| (x * i32::MAX as f32) as i32),
+            cpal::SampleFormat::F64 => build!(f64, |x: f32| x as f64),
+            other => return Err(format!("Nicht unterstuetztes Sample-Format: {other:?}")),
+        };
+
+        stream
+            .play()
+            .map_err(|e| format!("Stream-Start fehlgeschlagen: {e}"))?;
+
+        Ok((stream, sr, name))
+    }
+
+    pub fn set_params(&self, p: EngineParams) {
+        if let Ok(mut g) = self.params.lock() {
+            *g = p;
+        }
+    }
+
+    pub fn is_ok(&self) -> bool {
+        self.error.is_none()
+    }
+}
