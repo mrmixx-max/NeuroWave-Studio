@@ -36,6 +36,7 @@ import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -48,6 +49,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -60,6 +63,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -69,11 +74,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.audio.EnginePlaybackStatus
 import com.example.model.BrainwaveBand
+import com.example.model.Lang
 import com.example.ui.screens.MixerAmbientScreen
 import com.example.ui.screens.PresetsLibraryScreen
 import com.example.ui.screens.ProgramEditorScreen
 import com.example.ui.screens.StudioScreen
 import com.example.ui.screens.TimerScreen
+import com.example.ui.theme.AccentPrimary
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.NeuroWaveTheme
 import com.example.ui.theme.ObsidianBase
@@ -198,6 +205,12 @@ fun NeuroWaveApp(
                     Scaffold(
                         containerColor = ObsidianBase,
                         snackbarHost = { SnackbarHost(snackbarHostState) },
+                        topBar = {
+                            NeuroWaveTopBar(
+                                language = uiState.language,
+                                onToggleLanguage = viewModel::toggleLanguage
+                            )
+                        },
                         modifier = Modifier.weight(1f)
                     ) { innerPadding ->
                         Box(
@@ -219,6 +232,12 @@ fun NeuroWaveApp(
                 Scaffold(
                     containerColor = ObsidianBase,
                     snackbarHost = { SnackbarHost(snackbarHostState) },
+                    topBar = {
+                        NeuroWaveTopBar(
+                            language = uiState.language,
+                            onToggleLanguage = viewModel::toggleLanguage
+                        )
+                    },
                     bottomBar = {
                         Column {
                             // Persistent Compact Mini-Player on non-Studio tabs
@@ -382,6 +401,93 @@ private fun LiveMiniPlayerBar(
                 contentDescription = if (status.isPlaying) "Pausieren" else "Starten",
                 tint = ObsidianBase,
                 modifier = Modifier.size(20.dp)
+            )
+        }
+    }
+}
+
+/**
+ * Kopfleiste mit App-Name und Sprachumschalter.
+ *
+ * Die App hatte bisher keine obere Leiste. Der Umschalter sitzt hier, weil er
+ * global wirkt — auf Oberflächentexte und auf Inhaltsdaten (Programmnamen,
+ * Pack-Titel, Kategorien, Klangwelten) — und aus jedem Bereich erreichbar
+ * sein muss. Der Sprachwechsel läuft über [NeuroWaveViewModel.toggleLanguage]
+ * und wird in den Einstellungen gespeichert.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun NeuroWaveTopBar(
+    language: Lang,
+    onToggleLanguage: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    TopAppBar(
+        title = {
+            Column {
+                Text(
+                    text = "NEUROWAVE STUDIO",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = TextPrimary,
+                    letterSpacing = 1.5.sp
+                )
+                Text(
+                    text = if (language.isEnglish) "Brainwave Studio" else "Gehirnwellen-Studio",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = TextMuted
+                )
+            }
+        },
+        actions = {
+            LanguageSwitch(language = language, onToggle = onToggleLanguage)
+        },
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = ObsidianSurface,
+            titleContentColor = TextPrimary
+        ),
+        modifier = modifier.testTag("top_bar")
+    )
+}
+
+/**
+ * Kompakter DE/EN-Umschalter: beide Sprachen stehen nebeneinander, die aktive
+ * ist hervorgehoben, ein Tipp wechselt. Bewusst kein Aufklappmenü — bei zwei
+ * Optionen ist der direkte Tipp schneller und der Zustand sofort ablesbar.
+ *
+ * Der Test-Tag "language_switch" erlaubt es dem UI-Test, den Umschalter zu
+ * finden und zu betätigen.
+ */
+@Composable
+internal fun LanguageSwitch(
+    language: Lang,
+    onToggle: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .padding(end = 12.dp)
+            .clip(RoundedCornerShape(50))
+            .background(ObsidianBase)
+            .border(1.dp, ObsidianBorder, RoundedCornerShape(50))
+            .clickable(onClick = onToggle)
+            .padding(horizontal = 4.dp, vertical = 4.dp)
+            .semantics { contentDescription = "Sprache wechseln / Switch language" }
+            .testTag("language_switch"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        Lang.ALL.forEach { lang ->
+            val aktiv = lang == language
+            Text(
+                text = lang.code,
+                style = MaterialTheme.typography.labelMedium,
+                color = if (aktiv) ObsidianBase else TextMuted,
+                fontWeight = if (aktiv) FontWeight.Bold else FontWeight.Normal,
+                maxLines = 1,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(if (aktiv) AccentPrimary else Color.Transparent)
+                    .padding(horizontal = 10.dp, vertical = 4.dp)
             )
         }
     }

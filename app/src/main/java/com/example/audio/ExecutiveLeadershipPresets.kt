@@ -46,6 +46,9 @@ object ExecutiveLeadershipPresets {
         id = "c_level_morning",
         title = "C-Level Morning Ignition",
         tagline = "Vom SMR in den Wachheits-Peak — in 15 Minuten",
+        titleEn = "C-Level Morning Ignition",
+        taglineEn = "From SMR to peak alertness in 15 minutes",
+        descriptionEn = "Starting the leadership day: SMR anchor first, then beta, then a short 22 Hz alertness peak.",
         category = "Executive",
         description = "Der Start in den Fuehrungstag: erst SMR-Anker, dann Beta, dann " +
             "ein kurzer 22-Hz-Wachheits-Peak. Drei Stufen, jede mit eigener " +
@@ -70,6 +73,9 @@ object ExecutiveLeadershipPresets {
         id = "verhandlungs_souveraenitaet",
         title = "Verhandlungs-Souveränität",
         tagline = "Erst Ruhe, dann Präsenz: ruhig verhandeln",
+        titleEn = "Negotiation Sovereignty",
+        taglineEn = "Calm first, presence second: negotiate steady",
+        descriptionEn = "A brief beta prelude, then a deliberate descent into alpha and a return to SMR presence. For talks where calm beats speed.",
         category = "Executive",
         description = "Kurz Beta als Auftakt, dann bewusst ins Alpha absenken und " +
             "aus der Ruhe in SMR-Praesenz zurueckkehren. Fuer Gespraeche, in denen " +
@@ -94,6 +100,9 @@ object ExecutiveLeadershipPresets {
         id = "deep_strategy",
         title = "Deep-Strategy & Zahlen-Sprint",
         tagline = "Low-Beta, Gamma-Peak, SMR — 45 Min Tiefe",
+        titleEn = "Deep Strategy & Number Sprint",
+        taglineEn = "Low beta, gamma peak, SMR: 45 min of depth",
+        descriptionEn = "A long low-beta stretch for number work, then a 15-minute 40 Hz gamma peak, then an SMR wind-down. The workhorse.",
         category = "Executive",
         description = "Lange Low-Beta-Strecke fuer Zahlenarbeit, dann ein " +
             "15-minuetiger 40-Hz-Gamma-Peak fuer die Synthese, danach SMR-Ausklang. " +
@@ -118,6 +127,9 @@ object ExecutiveLeadershipPresets {
         id = "pitch_keynote",
         title = "Pitch- & Keynote-Zündung",
         tagline = "Alpha rein, Beta raus: Bühne in 12 Minuten",
+        titleEn = "Pitch & Keynote Ignition",
+        taglineEn = "Alpha in, beta out: stage-ready in 12 minutes",
+        descriptionEn = "Four minutes of alpha to gather yourself, then eight minutes of beta ignition. For the talk where the first two sentences decide.",
         category = "Executive",
         description = "Vier Minuten Alpha zum Sammeln, dann acht Minuten Beta-Zuendung " +
             "mit aufgesetztem 38-Hz-Gamma-Impuls. Fuer den Auftritt, bei dem die " +
@@ -141,6 +153,9 @@ object ExecutiveLeadershipPresets {
         id = "krisen_kaelte",
         title = "Krisen-Kälte / Druck-Immunität",
         tagline = "Druck kommt an, du bleibst ruhig",
+        titleEn = "Crisis Cold / Pressure Immunity",
+        taglineEn = "Pressure lands, you stay calm",
+        descriptionEn = "From stress beta quickly into the 13 Hz SMR anchor and hold for twelve minutes, then lift to 14 Hz. Monaural.",
         category = "Executive",
         description = "Aus dem Stress-Beta schnell in den 13-Hz-SMR-Anker und dort " +
             "zwoelf Minuten halten, dann leicht anheben auf 14 Hz. Monaural, damit " +
@@ -165,6 +180,9 @@ object ExecutiveLeadershipPresets {
         id = "post_lunch_fokus",
         title = "Post-Lunch-Fokus-Boost",
         tagline = "Durchs Mittagstief ohne Kaffee",
+        titleEn = "Post-Lunch Focus Boost",
+        taglineEn = "Through the afternoon slump, no coffee",
+        descriptionEn = "Against the afternoon dip: raise low beta, briefly go to 19 Hz, then run out cleanly with three minutes of SMR.",
         category = "Executive",
         description = "Gegen das Nachmittagstief: Low-Beta anheben, kurz auf 19 Hz " +
             "gehen und mit drei Minuten SMR sauber auslaufen, statt ueberdreht zu enden.",
@@ -188,6 +206,9 @@ object ExecutiveLeadershipPresets {
         id = "boardroom_vision",
         title = "Boardroom-Vision / Querdenker-Flow",
         tagline = "Theta-Assoziation trifft Gamma-Synthese",
+        titleEn = "Boardroom Vision / Contrarian Flow",
+        taglineEn = "Theta association meets gamma synthesis",
+        descriptionEn = "Fifteen minutes of theta for unusual connections, then a gamma block, then alpha clarity for the presentation.",
         category = "Executive",
         description = "Fuenfzehn Minuten Theta fuer ungewoehnliche Verknuepfungen, " +
             "dann ein Gamma-Block, in dem das Material zusammenschiebt, und Alpha-Klarheit " +
@@ -212,6 +233,9 @@ object ExecutiveLeadershipPresets {
         id = "schwieriges_gespraech",
         title = "Schwieriges Gespräch / Führungs-Klarheit",
         tagline = "Empathie und Autorität im selben Ton",
+        titleEn = "Difficult Conversation / Leadership Clarity",
+        taglineEn = "Empathy and authority in the same tone",
+        descriptionEn = "Ten minutes of alpha empathy so you listen instead of arguing, then five minutes at 12.5 Hz for clear, calm authority.",
         category = "Executive",
         description = "Zehn Minuten Alpha-Empathie, damit du hoerst statt zu " +
             "argumentieren, dann fuenf Minuten 12,5 Hz fuer klare, ruhige Autoritaet " +
@@ -235,6 +259,9 @@ object ExecutiveLeadershipPresets {
         id = "ceo_powernap",
         title = "CEO-Powernap ohne Kater",
         tagline = "20 Minuten Schlaf, kein Kater danach",
+        titleEn = "CEO Power Nap Without the Fog",
+        taglineEn = "20 minutes of sleep, no fog afterwards",
+        descriptionEn = "Thirteen minutes of theta recovery, then a brisk wake-up ramp to 16 Hz and three minutes stabilising at 14 Hz.",
         category = "Executive",
         description = "Dreizehn Minuten Theta-Regeneration, dann ein zuegiger " +
             "Aufwach-Ramp auf 16 Hz und drei Minuten Stabilisierung auf 14 Hz. " +
@@ -259,6 +286,9 @@ object ExecutiveLeadershipPresets {
         id = "jetlag_reset",
         title = "Jetlag- & Langstrecken-Reset",
         tagline = "Schumann-Erdung gegen Jetlag-Trägheit",
+        titleEn = "Jet Lag & Long-Haul Reset",
+        taglineEn = "Schumann grounding against jet-lag inertia",
+        descriptionEn = "Ground on the 7.83 Hz earth resonance first, then recover briefly at 5.5 Hz and become available again with an exponential ramp to 15 Hz.",
         category = "Executive",
         description = "Erst auf die Erdresonanz 7,83 Hz erden, dann kurz auf 5,5 Hz " +
             "regenerieren und mit einem exponentiellen Beta-Ramp auf 15 Hz wieder " +
@@ -283,6 +313,9 @@ object ExecutiveLeadershipPresets {
         id = "feierabend_cut",
         title = "Feierabend-Cut / Cortisol-Abschaltung",
         tagline = "Cortisol runter, kein Aufwach-Ramp",
+        titleEn = "End-of-Day Cut / Cortisol Shutdown",
+        taglineEn = "Cortisol down, no wake-up ramp",
+        descriptionEn = "From office beta through alpha into 6.2 Hz deep relaxation — deliberately without a wake-up ramp.",
         category = "Executive",
         description = "Vom Buero-Beta ueber Alpha in 6,2 Hz Tief-Entspannung — bewusst " +
             "ohne Aufwach-Ramp, weil dieser Abend nicht mehr produktiv werden soll.",
@@ -305,6 +338,9 @@ object ExecutiveLeadershipPresets {
         id = "executive_deep_sleep",
         title = "Executive Deep-Sleep Recovery",
         tagline = "Von Alpha bis Tief-Delta in 50 Minuten",
+        titleEn = "Executive Deep-Sleep Recovery",
+        taglineEn = "From alpha to deep delta in 50 minutes",
+        descriptionEn = "Fifty minutes of stepwise descent to 1.0 Hz deep delta, with no wake-up ramp. For the night after a long day.",
         category = "Executive",
         description = "Fuenfzig Minuten stufenweiser Abstieg bis 1,0 Hz Tief-Delta, " +
             "ohne Aufwach-Ramp. Fuer die Nacht nach einem langen Fuehrungstag.",
@@ -333,6 +369,9 @@ object ExecutiveLeadershipPresets {
         id = "empathische_fuehrung",
         title = "Empathische Führung / Aktives Zuhören",
         tagline = "Zuhören, ohne sich zu verlieren",
+        titleEn = "Empathic Leadership / Active Listening",
+        taglineEn = "Listen without losing yourself",
+        descriptionEn = "Ten minutes of alpha openness for real listening, then five minutes at 10.5 Hz so alertness does not tip over.",
         category = "Leadership",
         description = "Zehn Minuten Alpha-Offenheit fuer echtes Zuhoeren, dann " +
             "fuenf Minuten 10,5 Hz, damit die Wachheit dabei nicht kippt.",
@@ -355,6 +394,9 @@ object ExecutiveLeadershipPresets {
         id = "konflikt_mediation",
         title = "Konflikt-Mediation / Deeskalation",
         tagline = "Erst deeskalieren, dann neutral bleiben",
+        titleEn = "Conflict Mediation / De-escalation",
+        taglineEn = "De-escalate first, then stay neutral",
+        descriptionEn = "Nine minutes of deep alpha calm to settle, then six minutes at 11.5 Hz for a neutrality that does not feel cold.",
         category = "Leadership",
         description = "Neun Minuten tiefe Alpha-Ruhe zum Herunterholen, dann sechs " +
             "Minuten 11,5 Hz fuer eine Neutralitaet, die nicht kalt wirkt.",
@@ -377,6 +419,9 @@ object ExecutiveLeadershipPresets {
         id = "anti_decision_fatigue",
         title = "Anti-Decision-Fatigue / Entscheidungs-Reset",
         tagline = "Raus aus der Entscheidungsmüdigkeit",
+        titleEn = "Anti-Decision-Fatigue / Decision Reset",
+        taglineEn = "Out of decision fatigue",
+        descriptionEn = "A hard mental reset to 10 Hz first, then SMR stability, and finally a short 40 Hz pulse for the last open decision.",
         category = "Leadership",
         description = "Erst ein harter Mental-Reset auf 10 Hz, dann SMR-Stabilitaet " +
             "und am Ende ein kurzer 40-Hz-Impuls fuer die letzte offene Entscheidung.",
@@ -400,6 +445,9 @@ object ExecutiveLeadershipPresets {
         id = "townhall_charisma",
         title = "Townhall- & Team-Charisma",
         tagline = "Drei Stufen zur souveränen Bühne",
+        titleEn = "Town Hall & Team Charisma",
+        taglineEn = "Three steps to a commanding stage",
+        descriptionEn = "Three minutes of alpha as a base, five minutes of beta energy, four minutes at 18 Hz for sovereign presence on stage.",
         category = "Leadership",
         description = "Drei Minuten Alpha als Basis, fuenf Minuten Beta-Energie, " +
             "vier Minuten 18 Hz fuer souveraene Ausstrahlung vor vollem Saal.",
@@ -423,6 +471,9 @@ object ExecutiveLeadershipPresets {
         id = "loslassen_delegieren",
         title = "Loslassen & Delegieren",
         tagline = "Kontrolle abgeben und weitermachen",
+        titleEn = "Letting Go & Delegating",
+        taglineEn = "Let go of control and keep moving",
+        descriptionEn = "From control beta into alpha expanse and finally onto the 7.83 Hz earth resonance. For the moment when letting go is harder than doing it yourself.",
         category = "Leadership",
         description = "Vom Kontroll-Beta in Alpha-Weite und schliesslich auf die " +
             "Erdresonanz 7,83 Hz. Fuer den Moment, in dem Abgeben schwerer faellt " +
@@ -446,6 +497,9 @@ object ExecutiveLeadershipPresets {
         id = "change_resilienz",
         title = "Change-Management-Resilienz",
         tagline = "Wandel tragen, ohne zu kippen",
+        titleEn = "Change Management Resilience",
+        taglineEn = "Carry change without tipping over",
+        descriptionEn = "Twelve minutes of SMR stability as a foundation, seven minutes of composure, six minutes of calm drive — for change that runs for months.",
         category = "Leadership",
         description = "Zwoelf Minuten SMR-Stabilitaet als Fundament, sieben Minuten " +
             "Gelassenheit, sechs Minuten ruhige Tatkraft — fuer Veraenderungen, die " +
@@ -470,6 +524,9 @@ object ExecutiveLeadershipPresets {
         id = "coaching_menschenkenntnis",
         title = "Mitarbeiter-Coaching & Menschenkenntnis",
         tagline = "Intuition öffnen, Dialog halten",
+        titleEn = "Coaching & Reading People",
+        taglineEn = "Open intuition, hold the dialogue",
+        descriptionEn = "Fourteen minutes of theta for intuition and undertones, then eleven minutes of alpha dialogue so it becomes a conversation.",
         category = "Leadership",
         description = "Vierzehn Minuten Theta fuer Intuition und Zwischentoene, dann " +
             "elf Minuten Alpha-Dialog, damit daraus ein Gespraech wird und keine Deutung.",
@@ -492,6 +549,9 @@ object ExecutiveLeadershipPresets {
         id = "burnout_schutz",
         title = "Führungs-Regeneration / Burnout-Schutz",
         tagline = "Regeneration, bevor die Grenze kommt",
+        titleEn = "Leadership Recovery / Burnout Shield",
+        taglineEn = "Recovery before you hit the limit",
+        descriptionEn = "Ten minutes of theta, fourteen minutes of borderline delta at 3.5 Hz and six minutes of gentle return to 8.5 Hz.",
         category = "Leadership",
         description = "Zehn Minuten Theta, vierzehn Minuten Grenz-Delta bei 3,5 Hz " +
             "und sechs Minuten sanfte Rueckkehr auf 8,5 Hz. Tiefe Erholung mit " +
@@ -520,6 +580,9 @@ object ExecutiveLeadershipPresets {
         id = "eiserner_thron",
         title = "Eiserner Thron / Absolute Entschlusskraft",
         tagline = "Entschluss, Durchsetzung, eiskalte Klarheit",
+        titleEn = "Iron Throne / Absolute Resolve",
+        taglineEn = "Resolve, enforcement, ice-cold clarity",
+        descriptionEn = "Four minutes of SMR focus, eleven minutes of 19 Hz assertiveness, five minutes of 15 Hz ice-cold clarity.",
         category = "Sovereign",
         description = "Vier Minuten SMR-Fokus, elf Minuten 19 Hz Durchsetzungskraft, " +
             "fuenf Minuten 15 Hz eiskalte Klarheit. Fuer Entscheidungen, die niemand " +
@@ -544,6 +607,9 @@ object ExecutiveLeadershipPresets {
         id = "machiavelli",
         title = "Machiavelli-Schachbrett / Großstrategie",
         tagline = "Alpha, Theta, Gamma: Großstrategie",
+        titleEn = "Machiavelli Chessboard / Grand Strategy",
+        taglineEn = "Alpha, theta, gamma: grand strategy",
+        descriptionEn = "Eight minutes of alpha overview, twelve minutes of theta pattern recognition, twelve minutes of gamma synthesis and eight minutes of SMR fixation.",
         category = "Sovereign",
         description = "Acht Minuten Alpha-Ueberblick, zwoelf Minuten Theta fuer " +
             "Mustererkennung, zwoelf Minuten Gamma-Synthese und acht Minuten SMR-Fixierung. " +
@@ -569,6 +635,9 @@ object ExecutiveLeadershipPresets {
         id = "souveraene_einsamkeit",
         title = "Souveräne Einsamkeit / Stoische Immunität",
         tagline = "Stoisches Schild gegen äußere Störungen",
+        titleEn = "Sovereign Solitude / Stoic Immunity",
+        taglineEn = "A stoic shield against outside noise",
+        descriptionEn = "Twelve Hz as an SMR shield, then 8.5 Hz deep stoic composure, finally 11 Hz unshakeable presence. Monaural.",
         category = "Sovereign",
         description = "Zwoelf Hz als SMR-Schild, dann 8,5 Hz tiefe stoische " +
             "Gelassenheit, am Ende 11 Hz unerschuetterliche Praesenz. Monaural, " +

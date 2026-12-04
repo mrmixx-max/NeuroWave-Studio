@@ -27,6 +27,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -53,7 +54,12 @@ import com.example.audio.EntrainmentMethodV2
 import com.example.audio.ExecutiveLeadershipPresets
 import com.example.audio.PresetPhase
 import com.example.audio.RampCurveV2
+import com.example.audio.descriptionFor
+import com.example.audio.labelFor
+import com.example.audio.taglineFor
+import com.example.audio.titleFor
 import com.example.model.BrainwaveBand
+import com.example.model.Lang
 import com.example.model.CarrierWaveform
 import com.example.model.EntrainmentMode
 import com.example.ui.theme.ObsidianBorder
@@ -81,6 +87,10 @@ import kotlin.math.pow
  */
 @Composable
 fun PresetPacksContent(viewModel: NeuroWaveViewModel) {
+    // Sprache aus dem Zustand: wirkt auf Titel, Kurztext, Beschreibung, Methode,
+    // Traegerwelle und Klangwelt. Ohne diesen Wert blieben die Karten deutsch,
+    // auch wenn der Umschalter auf Englisch steht.
+    val lang = viewModel.uiState.collectAsState().value.language
     var selectedCategory by rememberSaveable { mutableStateOf<String?>(null) }
     var detailPreset by remember { mutableStateOf<V2Preset?>(null) }
 
@@ -104,7 +114,10 @@ fun PresetPacksContent(viewModel: NeuroWaveViewModel) {
                 letterSpacing = 1.2.sp
             )
             Text(
-                text = "${all.size} kuratierte Mehrphasen-Presets — ${categories.size} Kategorien",
+                text = if (lang.isEnglish)
+                    "${all.size} curated multi-phase presets — ${categories.size} categories"
+                else
+                    "${all.size} kuratierte Mehrphasen-Presets — ${categories.size} Kategorien",
                 color = TextMuted,
                 fontSize = 11.sp
             )
@@ -140,6 +153,7 @@ fun PresetPacksContent(viewModel: NeuroWaveViewModel) {
         visible.forEach { preset ->
             PresetPackCard(
                 preset = preset,
+                lang = lang,
                 onClick = { detailPreset = preset }
             )
         }
@@ -157,6 +171,7 @@ fun PresetPacksContent(viewModel: NeuroWaveViewModel) {
     detailPreset?.let { preset ->
         PresetPackDetailDialog(
             preset = preset,
+            lang = lang,
             onDismiss = { detailPreset = null },
             onApply = {
                 applyPresetToStudio(viewModel, preset)
@@ -171,7 +186,7 @@ fun PresetPacksContent(viewModel: NeuroWaveViewModel) {
 // ===========================================================================
 
 @Composable
-private fun PresetPackCard(preset: V2Preset, onClick: () -> Unit) {
+private fun PresetPackCard(preset: V2Preset, lang: Lang, onClick: () -> Unit) {
     val accent = categoryAccent(preset.category)
     val lo = preset.phases.minOf { minOf(it.startBeatHz, it.endBeatHz) }
     val hi = preset.phases.maxOf { maxOf(it.startBeatHz, it.endBeatHz) }
@@ -220,7 +235,7 @@ private fun PresetPackCard(preset: V2Preset, onClick: () -> Unit) {
                     background = ObsidianCardElevated
                 )
                 Pill(
-                    text = preset.method.label(false).uppercase(),
+                    text = preset.method.labelFor(lang).uppercase(),
                     color = TextMuted,
                     background = ObsidianCardElevated
                 )
@@ -228,7 +243,7 @@ private fun PresetPackCard(preset: V2Preset, onClick: () -> Unit) {
 
             // Zeile 2: Titel
             Text(
-                text = preset.title,
+                text = preset.titleFor(lang),
                 color = TextPrimary,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -238,7 +253,7 @@ private fun PresetPackCard(preset: V2Preset, onClick: () -> Unit) {
 
             // Zeile 3: Tagline
             Text(
-                text = preset.tagline,
+                text = preset.taglineFor(lang),
                 color = TextSecondary,
                 fontSize = 11.5.sp,
                 maxLines = 2,
@@ -264,14 +279,14 @@ private fun PresetPackCard(preset: V2Preset, onClick: () -> Unit) {
                 )
                 Text("·", color = TextMuted, fontSize = 10.sp)
                 Text(
-                    text = preset.carrierWave.label(false),
+                    text = preset.carrierWave.labelFor(lang),
                     color = TextMuted,
                     fontSize = 10.sp
                 )
             }
 
             Text(
-                text = "${preset.recommendedAmbient.displayName}  ·  ${fmtDb(preset.defaultAmbientDb)} dB",
+                text = "${preset.recommendedAmbient.labelFor(lang)}  ·  ${fmtDb(preset.defaultAmbientDb)} dB",
                 color = TextMuted,
                 fontSize = 9.5.sp
             )
@@ -312,6 +327,7 @@ private fun PhaseTimeline(phases: List<PresetPhase>, modifier: Modifier = Modifi
 @Composable
 private fun PresetPackDetailDialog(
     preset: V2Preset,
+    lang: Lang,
     onDismiss: () -> Unit,
     onApply: () -> Unit
 ) {
@@ -339,20 +355,20 @@ private fun PresetPackDetailDialog(
                         letterSpacing = 1.2.sp
                     )
                     Text(
-                        text = preset.title,
+                        text = preset.titleFor(lang),
                         color = TextPrimary,
                         fontSize = 19.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = preset.tagline,
+                        text = preset.taglineFor(lang),
                         color = TextSecondary,
                         fontSize = 12.sp
                     )
                 }
 
                 Text(
-                    text = preset.description,
+                    text = preset.descriptionFor(lang),
                     color = TextMuted,
                     fontSize = 11.sp
                 )
@@ -362,17 +378,17 @@ private fun PresetPackDetailDialog(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    MetricBox("Dauer", "${preset.totalMinutes.toInt()} Min", Modifier.weight(1f))
-                    MetricBox("Methode", preset.method.label(false), Modifier.weight(1f))
-                    MetricBox("Träger", "${fmtHz(preset.phases.first().carrierHz)} Hz", Modifier.weight(1f))
+                    MetricBox(if (lang.isEnglish) "Duration" else if (lang.isEnglish) "Duration" else "Dauer", "${preset.totalMinutes.toInt()} Min", Modifier.weight(1f))
+                    MetricBox(if (lang.isEnglish) "Method" else if (lang.isEnglish) "Method" else "Methode", preset.method.labelFor(lang), Modifier.weight(1f))
+                    MetricBox(if (lang.isEnglish) "Carrier" else if (lang.isEnglish) "Carrier" else "Träger", "${fmtHz(preset.phases.first().carrierHz)} Hz", Modifier.weight(1f))
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    MetricBox("Welle", preset.carrierWave.label(false), Modifier.weight(1f))
-                    MetricBox("Ambient", preset.recommendedAmbient.displayName, Modifier.weight(1.2f))
-                    MetricBox("Pegel", "${fmtDb(preset.defaultAmbientDb)} dB", Modifier.weight(0.8f))
+                    MetricBox(if (lang.isEnglish) "Wave" else if (lang.isEnglish) "Wave" else "Welle", preset.carrierWave.labelFor(lang), Modifier.weight(1f))
+                    MetricBox("Ambient", preset.recommendedAmbient.labelFor(lang), Modifier.weight(1.2f))
+                    MetricBox(if (lang.isEnglish) "Level" else if (lang.isEnglish) "Level" else "Pegel", "${fmtDb(preset.defaultAmbientDb)} dB", Modifier.weight(0.8f))
                 }
 
                 // Frequenzverlauf
@@ -406,7 +422,7 @@ private fun PresetPackDetailDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     TextButton(onClick = onDismiss) {
-                        Text("Schließen", color = TextSecondary, fontSize = 12.sp)
+                        Text(if (lang.isEnglish) "Close" else "Schließen", color = TextSecondary, fontSize = 12.sp)
                     }
                     Spacer(Modifier.weight(1f))
                     Button(
@@ -424,7 +440,7 @@ private fun PresetPackDetailDialog(
                         )
                         Spacer(Modifier.width(6.dp))
                         Text(
-                            text = "Im Studio anwenden",
+                            text = if (lang.isEnglish) "Apply in Studio" else "Im Studio anwenden",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold
                         )

@@ -16,6 +16,7 @@ import com.example.model.AmbientScenePreset
 import com.example.model.BrainwaveBand
 import com.example.model.BrainwavePreset
 import com.example.model.CarrierWaveform
+import com.example.model.Lang
 import com.example.model.DefaultAmbientSound
 import com.example.model.EntrainmentMode
 import com.example.model.FrequencyPreset
@@ -67,6 +68,7 @@ data class ProgramEditorDraft(
 data class NeuroWaveUiState(
     val selectedTab: AppTab = AppTab.STUDIO,
     val librarySubMode: LibrarySubMode = LibrarySubMode.PROGRAMS,
+    val language: Lang = Lang.DE,
     val carrierHz: Float = 200f,
     val beatHz: Float = 7.83f,
     val mode: EntrainmentMode = EntrainmentMode.BINAURAL,
@@ -226,7 +228,8 @@ class NeuroWaveViewModel(application: Application) : AndroidViewModel(applicatio
                         durationMinutes = initial.timerMinutes.coerceIn(1, 180)
                     ),
                     favoriteIds = initial.favoriteIds,
-                    customSinglePresets = initial.customPresets
+                    customSinglePresets = initial.customPresets,
+                    language = Lang.fromCode(initial.languageName)
                 )
             }
             pushToEngine()
@@ -236,7 +239,8 @@ class NeuroWaveViewModel(application: Application) : AndroidViewModel(applicatio
                     _uiState.update {
                         it.copy(
                             favoriteIds = prefs.favoriteIds,
-                            customSinglePresets = prefs.customPresets
+                            customSinglePresets = prefs.customPresets,
+                            language = Lang.fromCode(prefs.languageName)
                         )
                     }
                 }
@@ -256,6 +260,23 @@ class NeuroWaveViewModel(application: Application) : AndroidViewModel(applicatio
 
     fun selectTab(tab: AppTab) {
         _uiState.update { it.copy(selectedTab = tab) }
+    }
+
+    /**
+     * Wechselt die Anzeigesprache und speichert sie dauerhaft.
+     *
+     * Die Sprache wirkt auf Oberflächentexte ([com.example.model.Strings]) und auf
+     * Inhaltsdaten (Programmnamen, Pack-Titel, Klangwelten), die beide Fassungen
+     * direkt im Datenmodell tragen.
+     */
+    fun setLanguage(lang: Lang) {
+        _uiState.update { it.copy(language = lang) }
+        viewModelScope.launch { prefsRepo.saveLanguage(lang) }
+    }
+
+    /** Wechselt zwischen Deutsch und Englisch. */
+    fun toggleLanguage() {
+        setLanguage(_uiState.value.language.other())
     }
 
     fun setLibrarySubMode(subMode: LibrarySubMode) {

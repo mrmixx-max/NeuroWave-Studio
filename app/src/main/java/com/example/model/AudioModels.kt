@@ -172,23 +172,46 @@ enum class PresetCategory(val label: String) {
 enum class ProgramCategory(
     val displayName: String,
     val shortLabel: String,
-    val accentColor: Color
+    val accentColor: Color,
+    val displayNameEn: String = "",
+    val shortLabelEn: String = ""
 ) {
-    EXECUTIVE("Geschäftsleute & Executive Focus", "Executive", BandBetaColor),
-    COGNITION("Intelligenz, Lernen & Kognition", "Kognition", BandGammaColor),
-    ENERGY("Anregend, Energie & Tatkraft", "Energie", Color(0xFFFF8C42)),
-    MEDITATION("Meditation & Bewusstsein", "Meditation", BandThetaColor),
-    SLEEP("Schlaf & Tiefenregeneration", "Schlaf", BandDeltaColor),
-    MOOD("Stimmung & Balance", "Balance", BandAlphaColor),
+    EXECUTIVE("Geschäftsleute & Executive Focus", "Executive", BandBetaColor,
+        "Business & Executive Focus", "Executive"),
+    COGNITION("Intelligenz, Lernen & Kognition", "Kognition", BandGammaColor,
+        "Intelligence, Learning & Cognition", "Cognition"),
+    ENERGY("Anregend, Energie & Tatkraft", "Energie", Color(0xFFFF8C42),
+        "Stimulating, Energy & Drive", "Energy"),
+    MEDITATION("Meditation & Bewusstsein", "Meditation", BandThetaColor,
+        "Meditation & Consciousness", "Meditation"),
+    SLEEP("Schlaf & Tiefenregeneration", "Schlaf", BandDeltaColor,
+        "Sleep & Deep Regeneration", "Sleep"),
+    MOOD("Stimmung & Balance", "Balance", BandAlphaColor,
+        "Mood & Balance", "Balance"),
 
     // --- Kategorien der Expansion Packs (identisch zur Windows-Fassung) ---
-    LEADERSHIP("Führung & Verantwortung", "Führung", Color(0xFF9C6ADE)),
-    SOVEREIGN("Souveränität & Wirkmacht", "Souverän", Color(0xFFD4AF37)),
-    FOCUS("Fokus & Tiefe Arbeit", "Fokus", Color(0xFF4A90D9)),
-    LEARNING("Lernen & Aufnahme", "Lernen", BandGammaColor),
-    DEPTH("Tiefe & Innenschau", "Tiefe", Color(0xFF6B7FD7)),
-    CREATIVITY("Kreativität & Ideenfluss", "Kreativität", Color(0xFF00BFA5)),
-    EQUILIBRIUM("Ausgleich & Balance", "Ausgleich", BandAlphaColor)
+    LEADERSHIP("Führung & Verantwortung", "Führung", Color(0xFF9C6ADE),
+        "Leadership & Responsibility", "Leadership"),
+    SOVEREIGN("Souveränität & Wirkmacht", "Souverän", Color(0xFFD4AF37),
+        "Sovereignty & Command", "Sovereign"),
+    FOCUS("Fokus & Tiefe Arbeit", "Fokus", Color(0xFF4A90D9),
+        "Focus & Deep Work", "Focus"),
+    LEARNING("Lernen & Aufnahme", "Lernen", BandGammaColor,
+        "Learning & Intake", "Learning"),
+    DEPTH("Tiefe & Innenschau", "Tiefe", Color(0xFF6B7FD7),
+        "Depth & Inner Work", "Depth"),
+    CREATIVITY("Kreativität & Ideenfluss", "Kreativität", Color(0xFF00BFA5),
+        "Creativity & Idea Flow", "Creativity"),
+    EQUILIBRIUM("Ausgleich & Balance", "Ausgleich", BandAlphaColor,
+        "Equilibrium & Balance", "Balance");
+
+    /** Anzeigename in der gewählten Sprache. */
+    fun label(lang: Lang): String =
+        if (lang.isEnglish && displayNameEn.isNotBlank()) displayNameEn else displayName
+
+    /** Kurzform für Filterleisten. */
+    fun short(lang: Lang): String =
+        if (lang.isEnglish && shortLabelEn.isNotBlank()) shortLabelEn else shortLabel
 }
 
 /**
@@ -298,8 +321,20 @@ data class BrainwavePreset(
     val mode: EntrainmentMode = EntrainmentMode.BINAURAL,
     val stages: List<FrequencyStage>,
     val defaultAmbientSound: DefaultAmbientSound = DefaultAmbientSound.CELESTIAL_PAD,
-    val defaultCrossfade: Float = 0.0f
+    val defaultCrossfade: Float = 0.0f,
+    /** Englischer Name. Leer bedeutet: [name] gilt für beide Sprachen. */
+    val nameEn: String = "",
+    /** Englische Beschreibung. Leer bedeutet: [description] gilt für beide Sprachen. */
+    val descriptionEn: String = ""
 ) {
+    /** Anzeigename in der gewählten Sprache, mit Rückfall auf Deutsch. */
+    fun name(lang: Lang): String =
+        if (lang.isEnglish && nameEn.isNotBlank()) nameEn else name
+
+    /** Beschreibung in der gewählten Sprache, mit Rückfall auf Deutsch. */
+    fun description(lang: Lang): String =
+        if (lang.isEnglish && descriptionEn.isNotBlank()) descriptionEn else description
+
     val totalDurationMinutes: Int
         get() = stages.sumOf { it.durationMinutes }.coerceAtLeast(1)
 

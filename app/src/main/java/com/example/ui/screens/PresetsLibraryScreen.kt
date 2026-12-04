@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.audio.BrainwavePresetsV2
 import com.example.audio.ExecutiveLeadershipPresets
+import com.example.model.Lang
 import com.example.model.BrainwavePreset
 import com.example.model.FrequencyPreset
 import com.example.model.PresetCategory
@@ -119,9 +120,15 @@ fun PresetsLibraryScreen(
                         Text(
                             text = when (uiState.librarySubMode) {
                                 LibrarySubMode.PROGRAMS ->
-                                    "${uiState.allPrograms.size} Mehrstufen-Programme"
+                                    if (uiState.language.isEnglish)
+                                        "${uiState.allPrograms.size} multi-stage programs"
+                                    else
+                                        "${uiState.allPrograms.size} Mehrstufen-Programme"
                                 LibrarySubMode.EXPLORER ->
-                                    "LunarSight Frequenz-Explorer"
+                                    if (uiState.language.isEnglish)
+                                        "LunarSight Frequency Explorer"
+                                    else
+                                        "LunarSight Frequenz-Explorer"
                                 LibrarySubMode.PACKS ->
                                     "${BrainwavePresetsV2.ALL.size + ExecutiveLeadershipPresets.ALL.size} Expansion Packs"
                             },
@@ -242,7 +249,7 @@ fun PresetsLibraryScreen(
                         )
                         ProgramCategory.entries.forEach { cat ->
                             CategoryFilterPill(
-                                label = cat.shortLabel,
+                                label = cat.short(uiState.language),
                                 selected = uiState.selectedProgramCategory == cat && !uiState.showOnlyCustomPrograms,
                                 accent = cat.accentColor,
                                 onClick = { viewModel.selectProgramCategory(cat, false) },
@@ -279,6 +286,7 @@ fun PresetsLibraryScreen(
                 items(uiState.filteredPrograms, key = { it.id }) { program ->
                     BrainwaveProgramCard(
                         program = program,
+                        lang = uiState.language,
                         isActive = uiState.activeProgram?.id == program.id,
                         onPlay = { viewModel.applyBrainwaveProgram(program, autoPlay = true) },
                         onEdit = { viewModel.loadProgramIntoEditor(program) },
@@ -487,6 +495,7 @@ private fun CategoryFilterPill(
 @Composable
 private fun BrainwaveProgramCard(
     program: BrainwavePreset,
+    lang: Lang,
     isActive: Boolean,
     onPlay: () -> Unit,
     onEdit: () -> Unit,
@@ -525,7 +534,7 @@ private fun BrainwaveProgramCard(
                             .padding(horizontal = 7.dp, vertical = 3.dp)
                     ) {
                         Text(
-                            text = program.category.shortLabel.uppercase(),
+                            text = program.category.short(lang).uppercase(),
                             fontFamily = JetBrainsMonoFontFamily,
                             fontSize = 9.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -556,13 +565,13 @@ private fun BrainwaveProgramCard(
                 }
 
                 Text(
-                    text = program.name,
+                    text = program.name(lang),
                     style = MaterialTheme.typography.titleMedium,
                     color = TextPrimary,
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    text = program.description,
+                    text = program.description(lang),
                     style = MaterialTheme.typography.bodySmall,
                     color = TextSecondary,
                     maxLines = 3,

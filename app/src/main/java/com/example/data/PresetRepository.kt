@@ -202,6 +202,8 @@ object BuiltInBrainwavePrograms {
             name = "Deep Work Laser",
             category = ProgramCategory.EXECUTIVE,
             description = "Konzentriertes, tiefes Arbeiten ohne Nervosität im SMR/Low-Beta-Bereich (14–16 Hz) mit sanftem Einstieg und ruhigem Ausklang.",
+            nameEn = "Deep Work Laser",
+            descriptionEn = "Concentrated, deep work without jitter in the SMR/low-beta range (14-16 Hz), with a gentle entry and a calm wind-down.",
             mode = EntrainmentMode.ISOCHRONIC,
             stages = listOf(
                 FrequencyStage("dw_1", "Fokus-Einstieg", 5, 11.0f, 14.0f, 280f, 0.50f),
@@ -216,6 +218,8 @@ object BuiltInBrainwavePrograms {
             name = "Executive Entscheidungsstärke",
             category = ProgramCategory.EXECUTIVE,
             description = "Analytische Schärfe bei 18 Hz Beta kombiniert mit ruhiger 10 Hz Alpha-Stabilisierung für souveräne strategische Entscheidungen.",
+            nameEn = "Executive Decision Strength",
+            descriptionEn = "Analytical sharpness at 18 Hz beta combined with calm 10 Hz alpha stabilisation for confident strategic decisions.",
             mode = EntrainmentMode.HYBRID,
             stages = listOf(
                 FrequencyStage("ed_1", "Alpha-Zentrierung", 5, 10.0f, 10.0f, 256f, 0.55f),
@@ -230,6 +234,8 @@ object BuiltInBrainwavePrograms {
             name = "Verhandlungs-Ruhe & Präsenz",
             category = ProgramCategory.EXECUTIVE,
             description = "Gezielter Stressabbau und ruhige Ausstrahlung bei 10,5 Hz Alpha vor wichtigen Meetings, Pitches oder Verhandlungen.",
+            nameEn = "Negotiation Calm & Presence",
+            descriptionEn = "Targeted stress relief and calm presence at 10.5 Hz alpha before important meetings, pitches or negotiations.",
             mode = EntrainmentMode.BINAURAL,
             stages = listOf(
                 FrequencyStage("vn_1", "Puls beruhigen", 5, 13.5f, 10.5f, 256f),
@@ -243,6 +249,8 @@ object BuiltInBrainwavePrograms {
             name = "20-Minuten-Business-Power-Nap",
             category = ProgramCategory.EXECUTIVE,
             description = "Effizienter Mittags-Reset: Rampe von 12 Hz hinab ins erholsame 4,5 Hz Theta mit anschließendem frischem Wecken auf 15 Hz.",
+            nameEn = "20-Minute Business Power Nap",
+            descriptionEn = "Efficient midday reset: a ramp from 12 Hz down into restorative 4.5 Hz theta, then a fresh wake-up to 15 Hz.",
             mode = EntrainmentMode.BINAURAL,
             stages = listOf(
                 FrequencyStage("pn_1", "Sanftes Abschalten", 5, 12.0f, 4.5f, 200f),
@@ -257,6 +265,8 @@ object BuiltInBrainwavePrograms {
             name = "Feierabend-Decompression",
             category = ProgramCategory.EXECUTIVE,
             description = "Löst den Druck des Arbeitstages in 15 Minuten: fließende Rampe von aktivem 18 Hz Beta in entspanntes 8 Hz Alpha.",
+            nameEn = "After-Work Decompression",
+            descriptionEn = "Releases the pressure of the working day in 15 minutes: a flowing ramp from active 18 Hz beta into relaxed 8 Hz alpha.",
             mode = EntrainmentMode.BINAURAL,
             stages = listOf(
                 FrequencyStage("fd_1", "Anspannung loslassen", 8, 18.0f, 10.0f, 240f),
@@ -274,6 +284,8 @@ object BuiltInBrainwavePrograms {
             name = "Gamma Peak Cognition",
             category = ProgramCategory.COGNITION,
             description = "Maximale mentale Klarheit, schnelle Informationsverarbeitung und neuronale Kohärenz durch präzise 40 Hz Gamma-Stimulation.",
+            nameEn = "Gamma Peak Cognition",
+            descriptionEn = "Maximum mental clarity, fast information processing and neural coherence through precise 40 Hz gamma stimulation.",
             mode = EntrainmentMode.HYBRID,
             stages = listOf(
                 FrequencyStage("gp_1", "Wache Vorbereitung", 4, 16.0f, 32.0f, 360f, 0.50f),
@@ -288,6 +300,8 @@ object BuiltInBrainwavePrograms {
             name = "Super-Learning & Gedächtnis",
             category = ProgramCategory.COGNITION,
             description = "Die klassische Alpha-Theta-Brücke (7,83–10 Hz) für mühelose Aufnahmefähigkeit, Vokabellernen und langfristige Speicherung.",
+            nameEn = "Super-Learning & Memory",
+            descriptionEn = "The classic alpha-theta bridge (7.83-10 Hz) for effortless absorption, vocabulary learning and long-term retention.",
             mode = EntrainmentMode.BINAURAL,
             stages = listOf(
                 FrequencyStage("sl_1", "Entspannte Offenheit", 8, 11.0f, 10.0f, 256f),
@@ -302,6 +316,8 @@ object BuiltInBrainwavePrograms {
             name = "Analytisches Problemlösen",
             category = ProgramCategory.COGNITION,
             description = "Systematische Leistungssteigerung von 15 Hz auf 20 Hz Beta für Coding, Mathematik, Recherche und komplexe Strukturen.",
+            nameEn = "Analytical Problem Solving",
+            descriptionEn = "Systematic performance build from 15 Hz to 20 Hz beta for coding, mathematics, research and complex structures.",
             mode = EntrainmentMode.ISOCHRONIC,
             stages = listOf(
                 FrequencyStage("ap_1", "Struktur-Aufbau", 7, 13.0f, 15.0f, 300f, 0.50f),
@@ -316,6 +332,8 @@ object BuiltInBrainwavePrograms {
             name = "Kreativer Durchbruch & Flow",
             category = ProgramCategory.COGNITION,
             description = "Öffnet intuitive Ideenräume im 6,5 Hz Theta und überführt Inspirationen sanft in umsetzbaren 10 Hz Alpha-Flow.",
+            nameEn = "Creative Breakthrough & Flow",
+            descriptionEn = "Opens intuitive idea spaces in 6.5 Hz theta and gently moves inspiration into actionable 10 Hz alpha flow.",
             mode = EntrainmentMode.BINAURAL,
             stages = listOf(
                 FrequencyStage("cf_1", "Ideen-Tiefe (Theta)", 12, 9.0f, 6.5f, 216f),
@@ -334,6 +352,8 @@ object BuiltInBrainwavePrograms {
             name = "Digitaler Espresso / Wachmacher",
             category = ProgramCategory.ENERGY,
             description = "Koffeinfreier Energieschub in 15 Minuten: dynamische Rampe von 10 Hz Alpha auf belebendes 20 Hz High-Beta.",
+            nameEn = "Digital Espresso / Wake-Up",
+            descriptionEn = "A caffeine-free energy boost in 15 minutes: a dynamic ramp from 10 Hz alpha to invigorating 20 Hz high beta.",
             mode = EntrainmentMode.ISOCHRONIC,
             stages = listOf(
                 FrequencyStage("de_1", "Aufsteigender Impuls", 5, 10.0f, 16.0f, 300f, 0.45f),
@@ -347,6 +367,8 @@ object BuiltInBrainwavePrograms {
             name = "Morgen-Aktivierung & Tatkraft",
             category = ProgramCategory.ENERGY,
             description = "Klarer, positiver Start in den Tag mit rhythmischen Isochron-Pulsen von 14 Hz auf 18 Hz für sofortige Handlungsbereitschaft.",
+            nameEn = "Morning Activation & Drive",
+            descriptionEn = "A clear, positive start to the day with rhythmic isochronic pulses from 14 Hz to 18 Hz for immediate readiness to act.",
             mode = EntrainmentMode.ISOCHRONIC,
             stages = listOf(
                 FrequencyStage("ma_1", "Sanftes Erwachen", 6, 10.0f, 14.0f, 285f, 0.50f),
@@ -360,6 +382,8 @@ object BuiltInBrainwavePrograms {
             name = "Nachmittagstief-Killer",
             category = ProgramCategory.ENERGY,
             description = "Vertreibt Müdigkeit nach dem Mittagessen mit einem direkten, klaren 16 Hz Beta-Boost.",
+            nameEn = "Afternoon Slump Killer",
+            descriptionEn = "Shakes off post-lunch tiredness with a direct, clear 16 Hz beta boost.",
             mode = EntrainmentMode.MONAURAL,
             stages = listOf(
                 FrequencyStage("nk_1", "Aktivierung", 4, 12.0f, 16.0f, 310f),
@@ -373,6 +397,8 @@ object BuiltInBrainwavePrograms {
             name = "Sport & Ausdauer-Drive",
             category = ProgramCategory.ENERGY,
             description = "Antreibender 22 Hz Beta-Puls mit kraftvollem isochronem Rhythmus für Workout, Laufen und maximale Motivation.",
+            nameEn = "Sport & Endurance Drive",
+            descriptionEn = "Driving 22 Hz beta pulse with a powerful isochronic rhythm for workouts, running and maximum motivation.",
             mode = EntrainmentMode.ISOCHRONIC,
             stages = listOf(
                 FrequencyStage("sp_1", "Warm-Up Drive", 5, 14.0f, 19.0f, 340f, 0.45f),
@@ -391,6 +417,8 @@ object BuiltInBrainwavePrograms {
             name = "Schumann-Resonanz Erdung",
             category = ProgramCategory.MEDITATION,
             description = "Die klassische 7,83 Hz Erdfrequenz nach LunarSight auf warmem 136,1 Hz Om-Träger für tiefe Erdung und Regeneration.",
+            nameEn = "Schumann Resonance Grounding",
+            descriptionEn = "The classic 7.83 Hz earth frequency on a warm 136.1 Hz om carrier for deep grounding and regeneration.",
             mode = EntrainmentMode.BINAURAL,
             stages = listOf(
                 FrequencyStage("sc_1", "Ankommen", 5, 10.0f, 7.83f, 136.1f),
@@ -404,6 +432,8 @@ object BuiltInBrainwavePrograms {
             name = "Tiefe Zen-Meditation",
             category = ProgramCategory.MEDITATION,
             description = "45-minütige geführte Stille: behutsame Rampe von 10 Hz Alpha hinab in weites 5,5 Hz Theta und ruhige Rückkehr.",
+            nameEn = "Deep Zen Meditation",
+            descriptionEn = "45 minutes of guided stillness: a careful ramp from 10 Hz alpha down into wide 5.5 Hz theta and a calm return.",
             mode = EntrainmentMode.BINAURAL,
             stages = listOf(
                 FrequencyStage("zn_1", "Geist sammeln (Alpha)", 10, 10.0f, 7.5f, 192f),
@@ -418,6 +448,8 @@ object BuiltInBrainwavePrograms {
             name = "Achtsamkeit & Atem-Fokus",
             category = ProgramCategory.MEDITATION,
             description = "Klares, präsentes 8,5 Hz Alpha-Feld zur Begleitung von Atemmeditation, Body-Scan und bewusster Gegenwärtigkeit.",
+            nameEn = "Mindfulness & Breath Focus",
+            descriptionEn = "A clear, present 8.5 Hz alpha field to accompany breath meditation, body scan and conscious presence.",
             mode = EntrainmentMode.BILATERAL,
             stages = listOf(
                 FrequencyStage("af_1", "Atem-Zentrierung", 4, 10.5f, 8.5f, 256f),
@@ -431,6 +463,8 @@ object BuiltInBrainwavePrograms {
             name = "Luzides Träumen / Traum-Induktion",
             category = ProgramCategory.MEDITATION,
             description = "60-Minuten-Traumreise: sanfter Abstieg von 8 Hz auf 4 Hz Theta mit dezenten 40-Hz-Gamma-Klarheitsimpulsen in der REM-Phase.",
+            nameEn = "Lucid Dreaming / Dream Induction",
+            descriptionEn = "A 60-minute dream journey: gentle descent from 8 Hz to 4 Hz theta with subtle 40 Hz gamma clarity pulses in REM.",
             mode = EntrainmentMode.HYBRID,
             stages = listOf(
                 FrequencyStage("ld_1", "Hypnagoger Übergang", 12, 8.0f, 5.5f, 210f, 0.55f),
@@ -450,6 +484,8 @@ object BuiltInBrainwavePrograms {
             name = "Sanftes Einschlafen",
             category = ProgramCategory.SLEEP,
             description = "Begleitet das Gehirn natürlich in den Schlaf: stufenlose Rampe von 12 Hz Alpha über 6 Hz Theta in ruhiges 2 Hz Delta.",
+            nameEn = "Gentle Sleep Onset",
+            descriptionEn = "Accompanies the brain naturally into sleep: a seamless ramp from 12 Hz alpha through 6 Hz theta into calm 2 Hz delta.",
             mode = EntrainmentMode.BINAURAL,
             stages = listOf(
                 FrequencyStage("se_1", "Abend-Entspannung (Alpha)", 10, 12.0f, 6.0f, 192f),
@@ -464,6 +500,8 @@ object BuiltInBrainwavePrograms {
             name = "Tiefschlaf-Durchschlafhilfe",
             category = ProgramCategory.SLEEP,
             description = "90-Minuten-Vollzyklus bei 1,5–2,5 Hz Delta, eingebettet in samtiges dunkles Braunrauschen zur ruhigen Geräuschmaskierung.",
+            nameEn = "Deep Sleep Aid",
+            descriptionEn = "A 90-minute full cycle at 1.5-2.5 Hz delta, embedded in velvety dark brown noise for calm sound masking.",
             mode = EntrainmentMode.BINAURAL,
             stages = listOf(
                 FrequencyStage("td_1", "Sanftes Absinken", 15, 4.5f, 2.5f, 150f),
@@ -478,6 +516,8 @@ object BuiltInBrainwavePrograms {
             name = "Körperliche Regeneration",
             category = ProgramCategory.SLEEP,
             description = "Wohltuende 3,5 Hz Delta-Schwingung auf 174 Hz Erdungs-Träger zur tiefen muskulären und vegetativen Erholung.",
+            nameEn = "Physical Regeneration",
+            descriptionEn = "Soothing 3.5 Hz delta vibration on a 174 Hz grounding carrier for deep muscular and autonomic recovery.",
             mode = EntrainmentMode.BINAURAL,
             stages = listOf(
                 FrequencyStage("kr_1", "Körper-Entlastung", 8, 7.0f, 3.5f, 174f),
@@ -492,6 +532,8 @@ object BuiltInBrainwavePrograms {
             name = "Gedankenkarussell stoppen",
             category = ProgramCategory.SLEEP,
             description = "Holt kreisende Gedanken sanft ab (14 Hz) und führt sie in 25 Minuten zielgerichtet in stille 4 Hz Theta-Ruhe.",
+            nameEn = "Stop the Racing Mind",
+            descriptionEn = "Gently collects circling thoughts (14 Hz) and guides them purposefully into still 4 Hz theta calm within 25 minutes.",
             mode = EntrainmentMode.HYBRID,
             stages = listOf(
                 FrequencyStage("gk_1", "Gedanken abholen", 5, 14.0f, 10.0f, 220f, 0.55f),
@@ -510,6 +552,8 @@ object BuiltInBrainwavePrograms {
             name = "Anti-Stress & Cortisol-Reset",
             category = ProgramCategory.MOOD,
             description = "Beruhigt das Nervensystem mit weichen 9 Hz Alpha-Wellen und atmosphärischem Sommernacht-Regen.",
+            nameEn = "Anti-Stress & Cortisol Reset",
+            descriptionEn = "Calms the nervous system with soft 9 Hz alpha waves and atmospheric summer-night rain.",
             mode = EntrainmentMode.BINAURAL,
             stages = listOf(
                 FrequencyStage("as_1", "Stress-Abbau", 6, 12.0f, 9.0f, 240f),
@@ -523,6 +567,8 @@ object BuiltInBrainwavePrograms {
             name = "Selbstvertrauen & innere Ruhe",
             category = ProgramCategory.MOOD,
             description = "Harmonische 10 Hz Alpha-Stabilität getragen von einem warmen Sphärenklang-Pad für Gelassenheit und Zuversicht.",
+            nameEn = "Confidence & Inner Calm",
+            descriptionEn = "Harmonic 10 Hz alpha stability carried by a warm celestial pad for composure and confidence.",
             mode = EntrainmentMode.BINAURAL,
             stages = listOf(
                 FrequencyStage("sr_1", "Herzrhythmus-Ruhe", 5, 11.5f, 10.0f, 285f),
@@ -536,6 +582,8 @@ object BuiltInBrainwavePrograms {
             name = "Kopf-Frei-Reset",
             category = ProgramCategory.MOOD,
             description = "Kurzer 15-Minuten-Neustart zwischen zwei Terminen: startet erdend bei 7,83 Hz und hebt dich frisch auf 11 Hz Alpha.",
+            nameEn = "Clear-Head Reset",
+            descriptionEn = "A short 15-minute restart between appointments: grounds at 7.83 Hz and lifts you fresh to 11 Hz alpha.",
             mode = EntrainmentMode.BINAURAL,
             stages = listOf(
                 FrequencyStage("kf_1", "Erdung (Schumann)", 7, 7.83f, 7.83f, 200f),
@@ -549,6 +597,8 @@ object BuiltInBrainwavePrograms {
             name = "Herz-Kohärenz (528 Hz Solfeggio)",
             category = ProgramCategory.MOOD,
             description = "Strahlender 528 Hz Solfeggio-Träger gepaart mit 10,5 Hz Alpha und sanfter Äther-Harfe für emotionale Ausgeglichenheit.",
+            nameEn = "Heart Coherence (528 Hz Solfeggio)",
+            descriptionEn = "A radiant 528 Hz Solfeggio carrier paired with 10.5 Hz alpha and a gentle aether harp for emotional balance.",
             mode = EntrainmentMode.BILATERAL,
             stages = listOf(
                 FrequencyStage("hk_1", "Weite & Wärme", 10, 9.0f, 10.5f, 528f),
@@ -562,6 +612,8 @@ object BuiltInBrainwavePrograms {
             name = "Abend-Geborgenheit am Kamin",
             category = ProgramCategory.MOOD,
             description = "Sanftes Ausklingen am späten Abend mit 7,5 Hz Theta-Alpha-Übergang und knisterndem Lagerfeuer.",
+            nameEn = "Evening Comfort by the Fire",
+            descriptionEn = "A gentle late-evening wind-down with a 7.5 Hz theta-alpha transition and crackling campfire.",
             mode = EntrainmentMode.BINAURAL,
             stages = listOf(
                 FrequencyStage("ak_1", "Wärme & Ruhe", 10, 9.5f, 7.5f, 174f),

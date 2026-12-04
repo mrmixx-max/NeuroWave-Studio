@@ -12,6 +12,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.example.model.BrainwaveBand
 import com.example.model.EntrainmentMode
 import com.example.model.FrequencyPreset
+import com.example.model.Lang
 import com.example.model.PresetCategory
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -29,7 +30,8 @@ data class StoredPreferences(
     val crossfader: Float = 0.0f,
     val timerMinutes: Int = 30,
     val favoriteIds: Set<String> = setOf("ls_7_83", "ls_10_0", "ls_40_0", "ls_2_5"),
-    val customPresets: List<FrequencyPreset> = emptyList()
+    val customPresets: List<FrequencyPreset> = emptyList(),
+    val languageName: String = Lang.DE.name
 )
 
 class PreferencesRepository(private val context: Context) {
@@ -44,6 +46,7 @@ class PreferencesRepository(private val context: Context) {
         val TIMER_MIN = intPreferencesKey("timer_minutes")
         val FAVORITES = stringSetPreferencesKey("favorite_preset_ids")
         val CUSTOM_PRESETS = stringSetPreferencesKey("custom_presets_encoded")
+        val LANGUAGE = stringPreferencesKey("language")
     }
 
     val preferencesFlow: Flow<StoredPreferences> = context.neuroWaveDataStore.data.map { prefs ->
@@ -58,8 +61,16 @@ class PreferencesRepository(private val context: Context) {
             crossfader = prefs[Keys.CROSSFADER] ?: 0.0f,
             timerMinutes = prefs[Keys.TIMER_MIN] ?: 30,
             favoriteIds = prefs[Keys.FAVORITES] ?: setOf("ls_7_83", "ls_10_0", "ls_40_0", "ls_2_5"),
-            customPresets = parsedCustom
+            customPresets = parsedCustom,
+            languageName = prefs[Keys.LANGUAGE] ?: Lang.DE.name
         )
+    }
+
+    /** Speichert die gewählte Sprache dauerhaft. */
+    suspend fun saveLanguage(lang: Lang) {
+        context.neuroWaveDataStore.edit { prefs ->
+            prefs[Keys.LANGUAGE] = lang.name
+        }
     }
 
     suspend fun saveSessionSettings(

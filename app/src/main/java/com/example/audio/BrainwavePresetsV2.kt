@@ -110,8 +110,14 @@ data class BrainwavePreset(
     val title: String,
     /** Prägnanter deutscher Kurztext für UI-Karten (max. 60 Zeichen). */
     val tagline: String = "",
+    /** Englischer Kurztext für UI-Karten (max. 60 Zeichen). */
+    val taglineEn: String = "",
     val category: String,
     val description: String,
+    /** Englischer Titel für Karten und Listen. */
+    val titleEn: String = "",
+    /** Englische Beschreibung. */
+    val descriptionEn: String = "",
     val method: EntrainmentMethodV2,
     val carrierWave: CarrierWaveV2,
     val totalMinutes: Float,
@@ -210,6 +216,9 @@ object BrainwavePresetsV2 {
         id = "hyper_coding",
         title = "Hyper-Coding Sprint",
         tagline = "Vom Beta in den Gamma-Peak und zurück",
+        titleEn = "Hyper-Coding Sprint",
+        taglineEn = "From beta into the gamma peak and back",
+        descriptionEn = "From relaxed beta into a 40 Hz gamma peak and back to SMR calm. For long, concentrated build sessions.",
         category = "Fokus",
         description = "Vom entspannten Beta in einen 40-Hz-Gamma-Peak und zurueck in " +
             "die SMR-Beruhigung. Fuer lange, konzentrierte Bau-Sitzungen.",
@@ -234,6 +243,9 @@ object BrainwavePresetsV2 {
         id = "laser_analyse",
         title = "Laser-Analyse",
         tagline = "Konstantes Low-Beta für Detailarbeit",
+        titleEn = "Laser Analysis",
+        taglineEn = "Steady low beta for detail work",
+        descriptionEn = "Steady low beta around 16 Hz. Ideal for detail work, code review and analytical reading.",
         category = "Fokus",
         description = "Konstantes Low-Beta um 16 Hz. Ideal fuer Detailarbeit, " +
             "Code-Review und analytisches Lesen.",
@@ -256,6 +268,9 @@ object BrainwavePresetsV2 {
         id = "adhs_anker",
         title = "ADHS-Anker / SMR",
         tagline = "Sanft in den sensomotorischen Rhythmus",
+        titleEn = "ADHD Anchor / SMR",
+        taglineEn = "A gentle build into the sensorimotor rhythm",
+        descriptionEn = "A gentle build into the sensorimotor rhythm (12-15 Hz). Monaural, so it works without headphones.",
         category = "Fokus",
         description = "Sanfter Aufbau in den sensomotorischen Rhythmus (12-15 Hz). " +
             "Monaural, also auch ohne Kopfhoerer wirksam.",
@@ -279,6 +294,9 @@ object BrainwavePresetsV2 {
         id = "gamma_zuendung",
         title = "40-Hz-Gamma-Zuendung",
         tagline = "Kurzer Gamma-Reiz mit Alpha-Abstieg",
+        titleEn = "40 Hz Gamma Ignition",
+        taglineEn = "A short gamma burst with an alpha descent",
+        descriptionEn = "A short, strong gamma pulse followed by an alpha descent. For a quick mental reset.",
         category = "Fokus",
         description = "Kurzer, kraeftiger Gamma-Reiz mit anschliessendem Alpha-Abstieg. " +
             "Fuer einen schnellen mentalen Frischkick.",
@@ -302,6 +320,9 @@ object BrainwavePresetsV2 {
         id = "super_learning",
         title = "Super-Learning",
         tagline = "Alpha, Schumann-Tiefe, zurück ins Alpha",
+        titleEn = "Super-Learning",
+        taglineEn = "Alpha, Schumann depth, back to alpha",
+        descriptionEn = "Alpha, then the Schumann frequency 7.83 Hz for deep intake, then back to alpha. A classic for absorbing material.",
         category = "Lernen",
         description = "Alpha, dann die Schumann-Frequenz 7,83 Hz fuer tiefe Aufnahme, " +
             "dann zurueck ins Alpha. Klassiker fuer Stoffaneignung.",
@@ -326,6 +347,9 @@ object BrainwavePresetsV2 {
         id = "pruefungs_recall",
         title = "Pruefungs-Recall",
         tagline = "Stufenweise hoch bis 20 Hz Beta",
+        titleEn = "Exam Recall",
+        taglineEn = "Step by step up to 20 Hz beta",
+        descriptionEn = "A stepwise climb through beta up to 20 Hz. For recalling what you have learned under time pressure.",
         category = "Lernen",
         description = "Stufenweiser Anstieg ueber Beta bis 20 Hz. Fuer das Abrufen " +
             "von Gelerntem unter Zeitdruck.",
@@ -350,6 +374,9 @@ object BrainwavePresetsV2 {
         id = "theta_durchbruch",
         title = "Theta-Durchbruch",
         tagline = "Bis 4,5 Hz Tief-Theta und zurück",
+        titleEn = "Theta Breakthrough",
+        taglineEn = "Down to 4.5 Hz deep theta and back",
+        descriptionEn = "Descending to 4.5 Hz deep theta, then returning to alpha. For creative and intuitive access.",
         category = "Tiefe",
         description = "Absenken bis 4,5 Hz Tief-Theta, dann Rueckkehr ins Alpha. " +
             "Fuer kreative und intuitive Zugaenge.",
@@ -373,6 +400,9 @@ object BrainwavePresetsV2 {
         id = "schreib_flow",
         title = "Bilateraler Schreib-Flow",
         tagline = "Langer Alpha-Flow fürs Schreiben",
+        titleEn = "Bilateral Writing Flow",
+        taglineEn = "A long alpha flow for writing",
+        descriptionEn = "A long alpha flow around 9.5 Hz with bilateral 3D guidance. For hours of writing without fatigue.",
         category = "Kreativitaet",
         description = "Langer Alpha-Flow um 9,5 Hz mit bilateraler 3D-Fuehrung. " +
             "Fuer stundenlanges Schreiben ohne Ermuedung.",
@@ -396,6 +426,9 @@ object BrainwavePresetsV2 {
         id = "kosmische_synaesthesie",
         title = "Kosmische Synaesthesie",
         tagline = "Theta-Grundlage mit Gamma-Overlay",
+        titleEn = "Cosmic Synaesthesia",
+        taglineEn = "A theta foundation with a gamma overlay",
+        descriptionEn = "A theta foundation with a 40 Hz gamma overlay phase. Carried by the Shepard illusion.",
         category = "Tiefe",
         description = "Theta-Grundlage mit einer 40-Hz-Gamma-Overlay-Phase. " +
             "Klanglich getragen von der Shepard-Illusion.",
@@ -420,6 +453,9 @@ object BrainwavePresetsV2 {
         id = "tiefschlaf",
         title = "Tiefschlaf-Abstieg",
         tagline = "Eine Stunde Abstieg bis 1,2 Hz",
+        titleEn = "Deep Sleep Descent",
+        taglineEn = "One hour of descent to 1.2 Hz",
+        descriptionEn = "One hour of gradual descent from alpha through theta and delta to 1.2 Hz. For falling asleep.",
         category = "Schlaf",
         description = "Eine Stunde gleitender Abstieg von Alpha ueber Theta und Delta " +
             "bis 1,2 Hz. Fuer das Einschlafen.",
@@ -444,6 +480,9 @@ object BrainwavePresetsV2 {
         id = "epsilon_reset",
         title = "Epsilon-Koma-Reset",
         tagline = "Sehr tiefer Abstieg bis 0,4 Hz",
+        titleEn = "Epsilon Coma Reset",
+        taglineEn = "A very deep descent to 0.4 Hz",
+        descriptionEn = "A very deep descent to 0.4 Hz epsilon. For experienced users only; monaural, so no headphones needed.",
         category = "Schlaf",
         description = "Sehr tiefer Abstieg bis 0,4 Hz Epsilon. Nur fuer erfahrene " +
             "Anwender; monaural, damit kein Kopfhoerer noetig ist.",
@@ -467,6 +506,9 @@ object BrainwavePresetsV2 {
         id = "powernap",
         title = "20-Minuten-Powernap",
         tagline = "Kurzer Theta-Schlaf, wach aufwachen",
+        titleEn = "20-Minute Power Nap",
+        taglineEn = "Short theta sleep, wake up clear",
+        descriptionEn = "A short theta nap with a gentle wake-up ramp to 15 Hz. You end up awake rather than groggy.",
         category = "Schlaf",
         description = "Kurzer Theta-Schlaf mit sanftem Aufwach-Ramp auf 15 Hz. " +
             "Endet wach statt benommen.",
@@ -489,6 +531,9 @@ object BrainwavePresetsV2 {
         id = "schumann_erdung",
         title = "Schumann-Erdung",
         tagline = "Langes Plateau auf 7,83 Hz",
+        titleEn = "Schumann Grounding",
+        taglineEn = "A long plateau at 7.83 Hz",
+        descriptionEn = "A long plateau on the earth resonance 7.83 Hz. For winding down after loud days.",
         category = "Ausgleich",
         description = "Langes Plateau auf der Erdresonanz 7,83 Hz. Zum Herunterkommen " +
             "nach lauten Tagen.",
@@ -511,6 +556,9 @@ object BrainwavePresetsV2 {
         id = "vagus_reset",
         title = "Vagus-Reset",
         tagline = "Absenken in ruhiges Theta",
+        titleEn = "Vagus Reset",
+        taglineEn = "Descending into calm theta",
+        descriptionEn = "Descending into calm theta around 6.3 Hz. For nervous relief and recovery.",
         category = "Ausgleich",
         description = "Absenken in ruhiges Theta um 6,3 Hz. Fuer nervliche Entlastung " +
             "und Erholung.",
@@ -534,6 +582,9 @@ object BrainwavePresetsV2 {
         id = "luzide_schwelle",
         title = "Luzide Schwelle",
         tagline = "Bis an die hypnagoge Schwelle",
+        titleEn = "Lucid Threshold",
+        taglineEn = "Right up to the hypnagogic threshold",
+        descriptionEn = "Sinking to the hypnagogic threshold (3.8 Hz) and returning to waking theta. For lucid states of awareness.",
         category = "Tiefe",
         description = "Absinken bis an die hypnagoge Schwelle (3,8 Hz) und Rueckkehr " +
             "in waches Theta. Fuer luzide Bewusstseinszustaende.",

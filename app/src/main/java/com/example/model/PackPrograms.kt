@@ -107,7 +107,9 @@ private fun com.example.audio.BrainwavePreset.toProgram(): BrainwavePreset {
             )
         },
         defaultAmbientSound = recommendedAmbient.toDefaultAmbientSound(),
-        defaultCrossfade = 0.20f
+        defaultCrossfade = 0.20f,
+        nameEn = titleEn,
+        descriptionEn = descriptionEn
     )
 }
 
