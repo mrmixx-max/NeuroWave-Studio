@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.sp
 import com.example.audio.BrainwavePresetsV2
 import com.example.audio.ExecutiveLeadershipPresets
 import com.example.model.Lang
+import com.example.model.LunarSightCatalog
 import com.example.model.BrainwavePreset
 import com.example.model.FrequencyPreset
 import com.example.model.PresetCategory
@@ -172,19 +173,19 @@ fun PresetsLibraryScreen(
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     SubModeButton(
-                        label = "Programme",
-                        selected = uiState.librarySubMode == LibrarySubMode.PROGRAMS,
-                        onClick = { viewModel.setLibrarySubMode(LibrarySubMode.PROGRAMS) },
-                        modifier = Modifier.weight(1f).testTag("library_tab_programs")
-                    )
-                    SubModeButton(
-                                            label = "LunarSight",
+                                            label = "${s.tabPrograms} (${uiState.allPrograms.size})",
+                                            selected = uiState.librarySubMode == LibrarySubMode.PROGRAMS,
+                                            onClick = { viewModel.setLibrarySubMode(LibrarySubMode.PROGRAMS) },
+                                            modifier = Modifier.weight(1f).testTag("library_tab_programs")
+                                        )
+                                        SubModeButton(
+                                            label = "${s.tabLunarSight} (${LunarSightCatalog.presets.size})",
                                             selected = uiState.librarySubMode == LibrarySubMode.EXPLORER,
                                             onClick = { viewModel.setLibrarySubMode(LibrarySubMode.EXPLORER) },
                                             modifier = Modifier.weight(1f).testTag("library_tab_explorer")
                                         )
                                         SubModeButton(
-                                            label = "Packs (38)",
+                                            label = s.tabPacks,
                                             selected = uiState.librarySubMode == LibrarySubMode.PACKS,
                                             onClick = { viewModel.setLibrarySubMode(LibrarySubMode.PACKS) },
                                             modifier = Modifier.weight(1f).testTag("library_tab_packs")

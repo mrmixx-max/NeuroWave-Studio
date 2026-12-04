@@ -1,0 +1,117 @@
+package com.example
+
+import android.app.Application
+import androidx.test.core.app.ApplicationProvider
+import com.example.audio.BrainwavePresetsV2
+import com.example.audio.ExecutiveLeadershipPresets
+import com.example.data.BuiltInBrainwavePrograms
+import com.example.model.PackPrograms
+import com.example.model.LunarSightCatalog
+import com.example.viewmodel.NeuroWaveViewModel
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/**
+ * Zählt nach, was jeder Bereich der App wirklich anbietet.
+ *
+ * Anlass: der Verdacht, es fehlten Presets. Tatsächlich wirbt der
+ * LunarSight-Explorer mit „35+ Einzelfrequenzen" — das ist ein **anderer**
+ * Bereich als die Programmbibliothek, und 35 ist dort die richtige Zahl.
+ * Dieser Test hält die Zahlen beider Bereiche fest, damit sie nicht
+ * verwechselt werden und damit ein späterer Rückgang auffällt.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class PresetInventoryTest {
+
+    @Test
+    fun `die Bibliothek fuehrt alle 64 Programme`() {
+        assertEquals(64, BuiltInBrainwavePrograms.all.size)
+        assertEquals(26, BuiltInBrainwavePrograms.classic.size)
+        assertEquals(38, PackPrograms.ALL.size)
+        // Die Aggregation muss die Summe sein, nicht nur ein Teil
+        assertEquals(
+            BuiltInBrainwavePrograms.classic.size + PackPrograms.ALL.size,
+            BuiltInBrainwavePrograms.all.size
+        )
+    }
+
+    @Test
+    fun `die 38 Packs teilen sich in 15 und 23`() {
+        assertEquals(15, BrainwavePresetsV2.ALL.size)
+        assertEquals(23, ExecutiveLeadershipPresets.ALL.size)
+        assertEquals(38, BrainwavePresetsV2.ALL.size + ExecutiveLeadershipPresets.ALL.size)
+    }
+
+    @Test
+    fun `kein Programm geht in der Abbildung verloren`() {
+        // Jedes der 38 Packs muss als Programm in der Bibliothek ankommen
+        val packIds = (BrainwavePresetsV2.ALL + ExecutiveLeadershipPresets.ALL).map { it.id }.toSet()
+        val programIds = PackPrograms.ALL.map { it.id }.toSet()
+        assertEquals(
+            "Packs ohne Programm-Abbildung: ${packIds - programIds}",
+            packIds.size, programIds.size
+        )
+    }
+
+    @Test
+    fun `die 64 Programme haben eindeutige Kennungen`() {
+        val alle = BuiltInBrainwavePrograms.all
+        val ids = alle.map { it.id }
+        assertEquals("Doppelte Kennungen", alle.size, ids.toSet().size)
+    }
+
+    @Test
+    fun `der LunarSight-Explorer fuehrt 35 Einzelfrequenzen`() {
+        // Das ist die Zahl, die als "35" in der Oberflaeche steht -
+        // Frequenzen, nicht Presets.
+        assertEquals(35, LunarSightCatalog.presets.size)
+    }
+
+    @Test
+    fun `Frequenzen und Presets sind zwei getrennte Bereiche`() {
+        // Die 35 Frequenzen sind keine Programme und tauchen dort nicht auf
+        val programIds = BuiltInBrainwavePrograms.all.map { it.id }.toSet()
+        val freqIds = LunarSightCatalog.presets.map { it.id }.toSet()
+        val gemeinsam = programIds intersect freqIds
+        assertTrue("Frequenz-Kennungen tauchen als Programme auf: $gemeinsam", gemeinsam.isEmpty())
+    }
+
+    @Test
+        fun `die 13 Kategorien sind alle belegt`() {
+            val kategorien = BuiltInBrainwavePrograms.all.map { it.category }.toSet()
+            assertEquals("Nicht alle Kategorien haben Programme", 13, kategorien.size)
+        }
+
+        @Test
+        fun `das ViewModel liefert alle 64 an die Oberflaeche`() {
+            // Der eigentliche Beweis: nicht was im Code steht, sondern was
+            // die Bibliothek tatsächlich zu sehen bekommt.
+            val model = NeuroWaveViewModel(
+                ApplicationProvider.getApplicationContext<android.app.Application>()
+            )
+            val zustand = model.uiState.value
+            assertEquals(
+                "Die Bibliothek zeigt nicht alle Programme",
+                64, zustand.allPrograms.size
+            )
+            assertEquals(
+                "Der Filter 'Alle' zeigt nicht alle Programme",
+                64, zustand.filteredPrograms.size
+            )
+        }
+
+        @Test
+        fun `jede der 13 Kategorien hat mindestens ein Programm`() {
+            val jeKategorie = BuiltInBrainwavePrograms.all.groupingBy { it.category }.eachCount()
+            assertEquals(13, jeKategorie.size)
+            val leer = jeKategorie.filterValues { it == 0 }
+            assertTrue("Leere Kategorien: $leer", leer.isEmpty())
+            // Und die Summe muss wieder 64 ergeben
+            assertEquals(64, jeKategorie.values.sum())
+        }
+    }
