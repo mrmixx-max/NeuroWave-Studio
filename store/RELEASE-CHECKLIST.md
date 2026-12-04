@@ -1,6 +1,6 @@
 # Play-Store-Release — Checkliste
 
-**App:** NeuroWave Studio · **Paket-ID:** `de.neurowave.studio` · **Version:** 1.0.1 (versionCode 2)
+**App:** NeuroWave Studio · **Paket-ID:** `de.neurowave.studio` · **Version:** 1.0.2 (versionCode 3)
 **Stand:** 4. Dezember 2025
 
 Diese Liste trennt sauber, was **im Repository fertig** ist, was **du selbst tun
@@ -179,6 +179,7 @@ Robolectric-Template-Test war zudem **kaputt** (er erwartete den Platzhalter
 |---|---|---|
 | `ExpansionPacksDataTest` | 13 | 38 Presets vollständig, IDs eindeutig, Phasensummen = Dauer, Taglines ≤ 60 Zeichen, Beat 0–60 Hz, Träger 20–1000 Hz, keine leeren Felder |
 | `PresetsLibraryUiTest` | 3 | Rendert die Bibliothek auf **360 dp** (Telefonbreite): alle drei Untermodus-Schalter vollständig beschriftet, Packs-Tab klickbar, 38 Presets sichtbar |
+| `PackProgramsConversionTest` | 10 | 64 Programme in einer Liste, 127 Phasen erhalten, Beschreibungen/Phasennamen/Frequenzen identisch zur Quelle, alle 13 Kategorien belegt |
 | `ExampleRobolectricTest` | 1 | App-Name korrekt |
 | `ExampleUnitTest` | 1 | Template |
 
