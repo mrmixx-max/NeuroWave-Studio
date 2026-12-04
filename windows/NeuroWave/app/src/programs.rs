@@ -454,3 +454,58 @@ pub fn builtin_programs() -> Vec<BrainwavePreset> {
 
     v
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::HashSet;
+
+    /// Die App muss genau 64 Programme ausliefern: 26 klassische + 38 Packs.
+    /// Entspricht der Android-Fassung (BuiltInBrainwavePrograms.all).
+    #[test]
+    fn genau_64_programme() {
+        let alle = builtin_programs();
+        let ids: HashSet<_> = alle.iter().map(|p| p.id.clone()).collect();
+        assert_eq!(
+            ids.len(),
+            alle.len(),
+            "doppelte Kennungen in builtin_programs()"
+        );
+        assert_eq!(alle.len(), 64, "erwartet 64 Programme, gefunden {}", alle.len());
+    }
+
+    /// 26 klassische Programme plus 38 Expansion Packs.
+    #[test]
+    fn aufteilung_26_plus_38() {
+        let packs = crate::packs::expansion_packs();
+        assert_eq!(packs.len(), 38, "Expansion Packs");
+        assert_eq!(
+            builtin_programs().len() - packs.len(),
+            26,
+            "klassische Programme"
+        );
+    }
+
+    /// Jedes Programm muss abspielbar sein: Phasen, Name und englischer Name.
+    #[test]
+    fn alle_programme_sind_vollstaendig() {
+        let mut fehler = Vec::new();
+        for p in builtin_programs() {
+            if p.stages.is_empty() {
+                fehler.push(format!("{}: keine Phasen", p.id));
+            }
+            if p.name.is_empty() {
+                fehler.push(format!("{}: kein Name", p.id));
+            }
+            if p.name_en.is_empty() {
+                fehler.push(format!("{}: kein englischer Name", p.id));
+            }
+            for st in &p.stages {
+                if st.minutes == 0 {
+                    fehler.push(format!("{}: Phase ohne Dauer", p.id));
+                }
+            }
+        }
+        assert!(fehler.is_empty(), "{:#?}", fehler);
+    }
+}
