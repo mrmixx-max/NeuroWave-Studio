@@ -53,9 +53,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.audio.BrainwavePresetsV2
+import com.example.audio.ExecutiveLeadershipPresets
 import com.example.model.BrainwavePreset
 import com.example.model.FrequencyPreset
 import com.example.model.PresetCategory
@@ -114,10 +117,13 @@ fun PresetsLibraryScreen(
                             letterSpacing = 1.2.sp
                         )
                         Text(
-                            text = if (uiState.librarySubMode == LibrarySubMode.PROGRAMS) {
-                                "${uiState.allPrograms.size} Mehrstufen-Programme"
-                            } else {
-                                "LunarSight Frequenz-Explorer"
+                            text = when (uiState.librarySubMode) {
+                                LibrarySubMode.PROGRAMS ->
+                                    "${uiState.allPrograms.size} Mehrstufen-Programme"
+                                LibrarySubMode.EXPLORER ->
+                                    "LunarSight Frequenz-Explorer"
+                                LibrarySubMode.PACKS ->
+                                    "${BrainwavePresetsV2.ALL.size + ExecutiveLeadershipPresets.ALL.size} Expansion Packs"
                             },
                             style = MaterialTheme.typography.titleLarge,
                             color = TextPrimary
@@ -164,19 +170,19 @@ fun PresetsLibraryScreen(
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     SubModeButton(
-                        label = "Programme (6 Kategorien)",
+                        label = "Programme",
                         selected = uiState.librarySubMode == LibrarySubMode.PROGRAMS,
                         onClick = { viewModel.setLibrarySubMode(LibrarySubMode.PROGRAMS) },
                         modifier = Modifier.weight(1f).testTag("library_tab_programs")
                     )
                     SubModeButton(
-                                            label = "LunarSight Explorer",
+                                            label = "LunarSight",
                                             selected = uiState.librarySubMode == LibrarySubMode.EXPLORER,
                                             onClick = { viewModel.setLibrarySubMode(LibrarySubMode.EXPLORER) },
                                             modifier = Modifier.weight(1f).testTag("library_tab_explorer")
                                         )
                                         SubModeButton(
-                                            label = "Expansion Packs (38)",
+                                            label = "Packs (38)",
                                             selected = uiState.librarySubMode == LibrarySubMode.PACKS,
                                             onClick = { viewModel.setLibrarySubMode(LibrarySubMode.PACKS) },
                                             modifier = Modifier.weight(1f).testTag("library_tab_packs")
@@ -440,7 +446,9 @@ private fun SubModeButton(
             text = label,
             style = MaterialTheme.typography.labelLarge,
             color = if (selected) AccentPrimary else TextSecondary,
-            maxLines = 1,
+            maxLines = 2,
+            softWrap = true,
+            textAlign = TextAlign.Center,
             overflow = TextOverflow.Ellipsis
         )
     }

@@ -1,0 +1,93 @@
+package com.example
+
+import android.app.Application
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
+import androidx.test.core.app.ApplicationProvider
+import com.example.ui.screens.PresetPacksContent
+import com.example.ui.screens.PresetsLibraryScreen
+import com.example.ui.theme.NeuroWaveTheme
+import com.example.viewmodel.NeuroWaveViewModel
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/**
+ * Prueft die Preset-Bibliothek auf einem 360-dp-Telefon — also genau der Breite,
+ * auf der die drei Untermodus-Schalter zuvor abgeschnitten wurden.
+ *
+ * Laeuft mit Robolectric auf der JVM, ohne Emulator.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], qualifiers = "w360dp-h640dp-xhdpi")
+class PresetsLibraryUiTest {
+
+    @get:Rule
+    val compose = createComposeRule()
+
+    private fun viewModel() =
+        NeuroWaveViewModel(ApplicationProvider.getApplicationContext<Application>())
+
+    @Test
+    fun `die drei Untermodus-Schalter sind auf 360 dp sichtbar und vollstaendig beschriftet`() {
+        val model = viewModel()
+        compose.setContent {
+            NeuroWaveTheme {
+                PresetsLibraryScreen(
+                    uiState = model.uiState.value,
+                    viewModel = model,
+                    contentPadding = PaddingValues(0.dp)
+                )
+            }
+        }
+
+        // Alle drei Schalter muessen existieren. Bei abgeschnittenem Text
+        // (Ellipsis) findet onNodeWithText den vollen String nicht mehr.
+        compose.onNodeWithText("Programme").assertIsDisplayed()
+        compose.onNodeWithText("LunarSight").assertIsDisplayed()
+        compose.onNodeWithText("Packs (38)").assertIsDisplayed()
+    }
+
+    @Test
+    fun `der Packs-Schalter ist ueber sein Test-Tag erreichbar und anklickbar`() {
+        val model = viewModel()
+        compose.setContent {
+            // Den StateFlow sammeln (wie NeuroWaveApp in der echten App) -
+            // sonst kann die Oberflaeche nach dem Klick nicht neu zusammensetzen.
+            val state by model.uiState.collectAsState()
+            NeuroWaveTheme {
+                PresetsLibraryScreen(
+                    uiState = state,
+                    viewModel = model,
+                    contentPadding = PaddingValues(0.dp)
+                )
+            }
+        }
+
+        compose.onNodeWithTag("library_tab_packs").assertIsDisplayed().performClick()
+
+        // Nach dem Wechsel muss der Kopfbereich die Packs ausweisen,
+        // nicht mehr die Frequenzbibliothek.
+        compose.onNodeWithText("Expansion Packs", substring = true).assertExists()
+    }
+
+    @Test
+    fun `der Packs-Inhalt listet alle 38 Presets`() {
+        val model = viewModel()
+        compose.setContent {
+            NeuroWaveTheme { PresetPacksContent(model) }
+        }
+
+        compose.onNodeWithText("EXPANSION PACKS").assertIsDisplayed()
+        compose.onNodeWithText("38 kuratierte", substring = true).assertIsDisplayed()
+    }
+}

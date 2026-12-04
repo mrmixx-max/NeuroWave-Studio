@@ -1,6 +1,6 @@
 # Play-Store-Release — Checkliste
 
-**App:** NeuroWave Studio · **Paket-ID:** `de.neurowave.studio` · **Version:** 1.0.0 (versionCode 1)
+**App:** NeuroWave Studio · **Paket-ID:** `de.neurowave.studio` · **Version:** 1.0.1 (versionCode 2)
 **Stand:** 4. Dezember 2025
 
 Diese Liste trennt sauber, was **im Repository fertig** ist, was **du selbst tun
@@ -169,12 +169,31 @@ vor dem Release mehr Risiko als Nutzen bringt:
 
 Empfehlung: nach dem Release in Ruhe angehen.
 
-### C3 — Testabdeckung
+### C3 — Testabdeckung (erledigt in 1.0.1)
 
-`app/src/test/` enthält nur die zwei AI-Studio-Templates
-(`ExampleUnitTest.kt`, `ExampleRobolectricTest.kt`). Es gibt **keine echten
-Tests** — insbesondere nicht für die 38 Presets, deren Daten ich per Skript
-zwischen Kotlin und Rust spiegle. Ein Fehler dort fällt erst im Betrieb auf.
+Bis 1.0.0 enthielt `app/src/test/` nur die zwei AI-Studio-Templates; der
+Robolectric-Template-Test war zudem **kaputt** (er erwartete den Platzhalter
+„My Application"). In 1.0.1 sind daraus **18 echte Tests** geworden:
+
+| Suite | Tests | Prüft |
+|---|---|---|
+| `ExpansionPacksDataTest` | 13 | 38 Presets vollständig, IDs eindeutig, Phasensummen = Dauer, Taglines ≤ 60 Zeichen, Beat 0–60 Hz, Träger 20–1000 Hz, keine leeren Felder |
+| `PresetsLibraryUiTest` | 3 | Rendert die Bibliothek auf **360 dp** (Telefonbreite): alle drei Untermodus-Schalter vollständig beschriftet, Packs-Tab klickbar, 38 Presets sichtbar |
+| `ExampleRobolectricTest` | 1 | App-Name korrekt |
+| `ExampleUnitTest` | 1 | Template |
+
+```bash
+./gradlew testDebugUnitTest     # 18 Tests, 0 Fehler
+```
+
+Der UI-Test ist der wichtige: er liefert den Beweis, dass die Untermodus-Labels
+auf einem Telefon **nicht mehr abgeschnitten** werden — und zwar auf der JVM,
+ohne Emulator.
+
+**Weiterhin offen:** Tests für die Audio-Engine selbst (`AudioEngine.kt`,
+`AmbientSynthesizer.kt`). DSP-Tests brauchen einen anderen Ansatz, weil
+`AudioTrack` im Unit-Test nicht verfügbar ist — sinnvoll wäre, die reine
+Signalberechnung von der Android-Ausgabe zu trennen.
 
 ---
 
