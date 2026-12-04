@@ -1,0 +1,785 @@
+package com.example.viewmodel
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.audio.AudioEngine
+import com.example.audio.AudioEngineService
+import com.example.audio.DspParams
+import com.example.audio.EnginePlaybackStatus
+import com.example.data.PreferencesRepository
+import com.example.data.PresetRepository
+import com.example.model.AmbientLayers
+import com.example.model.AmbientScenePreset
+import com.example.model.BrainwaveBand
+import com.example.model.BrainwavePreset
+import com.example.model.CarrierWaveform
+import com.example.model.DefaultAmbientSound
+import com.example.model.EntrainmentMode
+import com.example.model.FrequencyPreset
+import com.example.model.FrequencyStage
+import com.example.model.LunarSightCatalog
+import com.example.model.MixerState
+import com.example.model.OscilloscopeConfig
+import com.example.model.OscilloscopeMode
+import com.example.model.OscilloscopeSnapshot
+import com.example.model.PresetCategory
+import com.example.model.ProgramCategory
+import com.example.model.SessionTimerConfig
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+enum class AppTab {
+    STUDIO, MIXER, PRESETS, EDITOR, TIMER
+}
+
+enum class LibrarySubMode {
+    PROGRAMS, EXPLORER
+}
+
+data class ProgramEditorDraft(
+    val editingId: String? = null,
+    val name: String = "Mein Fokus-Programm",
+    val category: ProgramCategory = ProgramCategory.MEDITATION,
+    val description: String = "Sanfte mehrstufige Session mit stufenloser Frequenzrampe.",
+    val mode: EntrainmentMode = EntrainmentMode.BINAURAL,
+    val defaultAmbientSound: DefaultAmbientSound = DefaultAmbientSound.CELESTIAL_PAD,
+    val defaultCrossfade: Float = 0.0f,
+    val stages: List<FrequencyStage> = listOf(
+        FrequencyStage("draft_1", "Ankommen & Ruhe", 5, 14.0f, 8.0f, 220f, 0.50f),
+        FrequencyStage("draft_2", "Tiefen-Theta Kern", 20, 6.0f, 6.0f, 192f, 0.50f),
+        FrequencyStage("draft_3", "Sanftes Aufwachen", 5, 6.0f, 14.0f, 256f, 0.50f)
+    ),
+    val selectedStageIndex: Int = 0
+) {
+    val totalMinutes: Int get() = stages.sumOf { it.durationMinutes }.coerceAtLeast(1)
+    val selectedStage: FrequencyStage? get() = stages.getOrNull(selectedStageIndex)
+}
+
+data class NeuroWaveUiState(
+    val selectedTab: AppTab = AppTab.STUDIO,
+    val librarySubMode: LibrarySubMode = LibrarySubMode.PROGRAMS,
+    val carrierHz: Float = 200f,
+    val beatHz: Float = 7.83f,
+    val mode: EntrainmentMode = EntrainmentMode.BINAURAL,
+    val waveform: CarrierWaveform = CarrierWaveform.SINE,
+    val isochronicSoftness: Float = 0.45f,
+    val isochronicDutyCycle: Float = 0.50f,
+    val ambientLayers: AmbientLayers = AmbientLayers(),
+    val activeSceneId: String? = "scene_deep_ocean",
+    val mixer: MixerState = MixerState(),
+    val timerConfig: SessionTimerConfig = SessionTimerConfig(),
+    val oscilloscopeConfig: OscilloscopeConfig = OscilloscopeConfig(),
+    val activePresetName: String = "Schumann-Resonanz (Erdfrequenz)",
+    val activeProgram: BrainwavePreset? = null,
+    // Program Library (25+ multi-stage presets + custom)
+    val programSearchQuery: String = "",
+    val selectedProgramCategory: ProgramCategory? = null, // null = Alle
+    val showOnlyCustomPrograms: Boolean = false,
+    val allPrograms: List<BrainwavePreset> = emptyList(),
+    // LunarSight Explorer (single frequencies)
+    val explorerSearchQuery: String = "",
+    val selectedExplorerCategory: PresetCategory = PresetCategory.ALL,
+    val favoriteIds: Set<String> = setOf("ls_7_83", "ls_10_0", "ls_40_0", "ls_2_5"),
+    val customSinglePresets: List<FrequencyPreset> = emptyList(),
+    // Program Studio Editor
+    val editorDraft: ProgramEditorDraft = ProgramEditorDraft(),
+    val snackbarMessage: String? = null
+) {
+    val activeBand: BrainwaveBand get() = BrainwaveBand.fromBeatHz(beatHz)
+
+    val filteredPrograms: List<BrainwavePreset>
+        get() {
+            val q = programSearchQuery.trim().lowercase()
+            return allPrograms.filter { p ->
+                val customOk = !showOnlyCustomPrograms || p.isCustom
+                val catOk = selectedProgramCategory == null || p.category == selectedProgramCategory
+                val queryOk = q.isEmpty() ||
+                    p.name.lowercase().contains(q) ||
+                    p.description.lowercase().contains(q) ||
+                    p.category.displayName.lowercase().contains(q) ||
+                    p.frequencySummary.lowercase().contains(q)
+                customOk && catOk && queryOk
+            }
+        }
+
+    val filteredExplorerPresets: List<FrequencyPreset>
+        get() {
+            val q = explorerSearchQuery.trim().lowercase()
+            val list = customSinglePresets + LunarSightCatalog.presets
+            return list.filter { preset ->
+                val catMatch = when (selectedExplorerCategory) {
+                    PresetCategory.ALL -> true
+                    PresetCategory.FAVORITES -> preset.id in favoriteIds
+                    PresetCategory.CUSTOM -> preset.isCustom
+                    else -> preset.category == selectedExplorerCategory ||
+                        (selectedExplorerCategory.name == preset.band.name)
+                }
+                val queryMatch = q.isEmpty() ||
+                    preset.name.lowercase().contains(q) ||
+                    preset.description.lowercase().contains(q) ||
+                    preset.shortTag.lowercase().contains(q) ||
+                    preset.beatHz.toString().contains(q) ||
+                    preset.recommendedCarrierHz.toInt().toString().contains(q)
+                catMatch && queryMatch
+            }
+        }
+}
+
+class NeuroWaveViewModel(application: Application) : AndroidViewModel(application) {
+
+    private val prefsRepo = PreferencesRepository(application.applicationContext)
+    private val presetRepo = PresetRepository(application.applicationContext)
+
+    private val _uiState = MutableStateFlow(
+        NeuroWaveUiState(allPrograms = presetRepo.builtInPrograms)
+    )
+    val uiState: StateFlow<NeuroWaveUiState> = _uiState.asStateFlow()
+
+    val playbackStatus: StateFlow<EnginePlaybackStatus> = AudioEngine.status
+    val oscilloscopeSnapshot: StateFlow<OscilloscopeSnapshot> = AudioEngine.oscilloscope
+
+    private var saveJob: Job? = null
+
+    init {
+        viewModelScope.launch {
+            val initial = prefsRepo.preferencesFlow.first()
+            val mode = runCatching { EntrainmentMode.valueOf(initial.modeName) }
+                .getOrDefault(EntrainmentMode.BINAURAL)
+            _uiState.update { state ->
+                state.copy(
+                    beatHz = initial.beatHz.coerceIn(0.1f, 100f),
+                    carrierHz = initial.carrierHz.coerceIn(40f, 963f),
+                    mode = mode,
+                    mixer = state.mixer.copy(
+                        toneVolume = initial.toneVolume.coerceIn(0f, 1f),
+                        ambientVolume = initial.ambientVolume.coerceIn(0f, 1f),
+                        crossfader = initial.crossfader.coerceIn(-1f, 1f)
+                    ),
+                    timerConfig = state.timerConfig.copy(
+                        durationMinutes = initial.timerMinutes.coerceIn(1, 180)
+                    ),
+                    favoriteIds = initial.favoriteIds,
+                    customSinglePresets = initial.customPresets
+                )
+            }
+            pushToEngine()
+
+            launch {
+                prefsRepo.preferencesFlow.collect { prefs ->
+                    _uiState.update {
+                        it.copy(
+                            favoriteIds = prefs.favoriteIds,
+                            customSinglePresets = prefs.customPresets
+                        )
+                    }
+                }
+            }
+
+            launch {
+                presetRepo.allProgramsFlow.collect { programs ->
+                    _uiState.update { it.copy(allPrograms = programs) }
+                }
+            }
+        }
+    }
+
+    fun clearSnackbar() {
+        _uiState.update { it.copy(snackbarMessage = null) }
+    }
+
+    fun selectTab(tab: AppTab) {
+        _uiState.update { it.copy(selectedTab = tab) }
+    }
+
+    fun setLibrarySubMode(subMode: LibrarySubMode) {
+        _uiState.update { it.copy(librarySubMode = subMode) }
+    }
+
+    fun togglePlayback() {
+        val ctx = getApplication<Application>().applicationContext
+        if (playbackStatus.value.isPlaying) {
+            AudioEngineService.pausePlayback(ctx)
+        } else {
+            pushToEngine()
+            AudioEngineService.startPlayback(ctx)
+        }
+    }
+
+    fun stopAndResetSession() {
+        val ctx = getApplication<Application>().applicationContext
+        AudioEngineService.stopPlayback(ctx)
+    }
+
+    fun resetTimerOnly() {
+        AudioEngine.resetTimer()
+    }
+
+    // --- Manual Studio Frequency Controls (exits multi-stage program mode cleanly) ---
+    fun setBeatHz(hz: Float) {
+        val clamped = ((hz.coerceIn(0.1f, 100f) * 100f).toInt() / 100f)
+        _uiState.update {
+            it.copy(
+                beatHz = clamped,
+                activeProgram = null,
+                activePresetName = "Individuell (${BrainwaveBand.fromBeatHz(clamped).displayName})"
+            )
+        }
+        pushToEngine()
+        scheduleSave()
+    }
+
+    fun nudgeBeatHz(delta: Float) = setBeatHz(_uiState.value.beatHz + delta)
+
+    fun setCarrierHz(hz: Float) {
+        val clamped = ((hz.coerceIn(40f, 963f) * 10f).toInt() / 10f)
+        _uiState.update { it.copy(carrierHz = clamped, activeProgram = null) }
+        pushToEngine()
+        scheduleSave()
+    }
+
+    fun nudgeCarrierHz(delta: Float) = setCarrierHz(_uiState.value.carrierHz + delta)
+
+    fun selectBand(band: BrainwaveBand) {
+        _uiState.update {
+            it.copy(
+                beatHz = band.defaultBeatHz,
+                carrierHz = band.defaultCarrierHz,
+                activeProgram = null,
+                activePresetName = "${band.displayName}-Band (${band.rangeLabel})"
+            )
+        }
+        pushToEngine()
+        scheduleSave()
+    }
+
+    fun setEntrainmentMode(mode: EntrainmentMode) {
+        _uiState.update { it.copy(mode = mode) }
+        pushToEngine()
+        scheduleSave()
+    }
+
+    fun setCarrierWaveform(waveform: CarrierWaveform) {
+        _uiState.update { it.copy(waveform = waveform) }
+        pushToEngine()
+    }
+
+    fun setIsochronicSoftness(value: Float) {
+        _uiState.update { it.copy(isochronicSoftness = value.coerceIn(0f, 1f)) }
+        pushToEngine()
+    }
+
+    fun setIsochronicDutyCycle(value: Float) {
+        _uiState.update { it.copy(isochronicDutyCycle = value.coerceIn(0.2f, 0.8f)) }
+        pushToEngine()
+    }
+
+    fun clearActiveProgram() {
+        _uiState.update {
+            it.copy(
+                activeProgram = null,
+                activePresetName = "Individuell (${it.activeBand.displayName})"
+            )
+        }
+        pushToEngine()
+    }
+
+    // --- Audio Mixing Console (direct lock-free thread-safe gain updates) ---
+    fun setToneVolume(vol: Float) {
+        val clamped = vol.coerceIn(0f, 1f)
+        _uiState.update { it.copy(mixer = it.mixer.copy(toneVolume = clamped, toneMuted = false)) }
+        AudioEngine.setToneVolume(clamped)
+        scheduleSave()
+    }
+
+    fun setAmbientVolume(vol: Float) {
+        val clamped = vol.coerceIn(0f, 1f)
+        _uiState.update { it.copy(mixer = it.mixer.copy(ambientVolume = clamped, ambientMuted = false)) }
+        AudioEngine.setAmbientVolume(clamped)
+        scheduleSave()
+    }
+
+    fun setCrossfader(value: Float) {
+        val snapped = if (kotlin.math.abs(value) < 0.035f) 0f else value.coerceIn(-1f, 1f)
+        _uiState.update { it.copy(mixer = it.mixer.copy(crossfader = snapped)) }
+        AudioEngine.setCrossfader(snapped)
+        scheduleSave()
+    }
+
+    fun setMasterVolume(vol: Float) {
+        val clamped = vol.coerceIn(0f, 1f)
+        _uiState.update { it.copy(mixer = it.mixer.copy(masterVolume = clamped)) }
+        AudioEngine.setMasterVolume(clamped)
+    }
+
+    fun setStereoBalance(balance: Float) {
+        val snapped = if (kotlin.math.abs(balance) < 0.04f) 0f else balance.coerceIn(-1f, 1f)
+        _uiState.update { it.copy(mixer = it.mixer.copy(stereoBalance = snapped)) }
+        AudioEngine.setStereoBalance(snapped)
+    }
+
+    fun toggleToneMute() {
+        val next = !_uiState.value.mixer.toneMuted
+        _uiState.update { it.copy(mixer = it.mixer.copy(toneMuted = next)) }
+        AudioEngine.setToneMuted(next)
+    }
+
+    fun toggleAmbientMute() {
+        val next = !_uiState.value.mixer.ambientMuted
+        _uiState.update { it.copy(mixer = it.mixer.copy(ambientMuted = next)) }
+        AudioEngine.setAmbientMuted(next)
+    }
+
+    // --- Ambient Soundscape Layers ---
+    fun updateAmbientLayers(transform: (AmbientLayers) -> AmbientLayers) {
+        _uiState.update {
+            it.copy(
+                ambientLayers = transform(it.ambientLayers),
+                activeSceneId = null
+            )
+        }
+        pushToEngine()
+    }
+
+    fun applyAmbientScene(scene: AmbientScenePreset) {
+        _uiState.update {
+            it.copy(
+                ambientLayers = scene.layers,
+                activeSceneId = scene.id,
+                mixer = it.mixer.copy(
+                    crossfader = scene.crossfader,
+                    ambientMuted = false
+                )
+            )
+        }
+        pushToEngine()
+        scheduleSave()
+    }
+
+    // --- Oscilloscope Controls ---
+    fun setOscilloscopeMode(mode: OscilloscopeMode) {
+        _uiState.update { it.copy(oscilloscopeConfig = it.oscilloscopeConfig.copy(mode = mode)) }
+    }
+
+    fun cycleOscilloscopeZoom() {
+        val next = when (_uiState.value.oscilloscopeConfig.timebaseZoom) {
+            0.5f -> 1.0f
+            1.0f -> 2.0f
+            2.0f -> 4.0f
+            else -> 0.5f
+        }
+        _uiState.update { it.copy(oscilloscopeConfig = it.oscilloscopeConfig.copy(timebaseZoom = next)) }
+    }
+
+    fun toggleScopeTrace(trace: String) {
+        _uiState.update { state ->
+            val cfg = state.oscilloscopeConfig
+            val updated = when (trace) {
+                "L" -> cfg.copy(showLeftWave = !cfg.showLeftWave)
+                "R" -> cfg.copy(showRightWave = !cfg.showRightWave)
+                "SUM" -> cfg.copy(showSumWave = !cfg.showSumWave)
+                "ENV" -> cfg.copy(showEnvelope = !cfg.showEnvelope)
+                "FREEZE" -> cfg.copy(frozen = !cfg.frozen)
+                else -> cfg
+            }
+            state.copy(oscilloscopeConfig = updated)
+        }
+    }
+
+    // --- Timer & Session Journey Config ---
+    fun setTimerDuration(minutes: Int, infinite: Boolean = false) {
+        _uiState.update {
+            it.copy(
+                activeProgram = if (infinite) null else it.activeProgram,
+                timerConfig = it.timerConfig.copy(
+                    durationMinutes = minutes.coerceIn(1, 180),
+                    isInfinite = infinite
+                )
+            )
+        }
+        pushToEngine()
+        if (!playbackStatus.value.isPlaying) {
+            AudioEngine.resetTimer()
+        }
+        scheduleSave()
+    }
+
+    fun setFadeInSeconds(seconds: Int) {
+        _uiState.update { it.copy(timerConfig = it.timerConfig.copy(fadeInSeconds = seconds)) }
+        pushToEngine()
+    }
+
+    fun setFadeOutSeconds(seconds: Int) {
+        _uiState.update { it.copy(timerConfig = it.timerConfig.copy(fadeOutSeconds = seconds)) }
+        pushToEngine()
+    }
+
+    fun toggleEndBell(enabled: Boolean) {
+        _uiState.update { it.copy(timerConfig = it.timerConfig.copy(endBellEnabled = enabled)) }
+        pushToEngine()
+    }
+
+    fun toggleKeepScreenOn(enabled: Boolean) {
+        _uiState.update { it.copy(timerConfig = it.timerConfig.copy(keepScreenOn = enabled)) }
+    }
+
+    fun toggleFrequencyRamp(enabled: Boolean) {
+        _uiState.update { it.copy(timerConfig = it.timerConfig.copy(rampEnabled = enabled)) }
+        pushToEngine()
+    }
+
+    fun setRampTargetBeatHz(hz: Float) {
+        val clamped = ((hz.coerceIn(0.1f, 100f) * 100f).toInt() / 100f)
+        _uiState.update { it.copy(timerConfig = it.timerConfig.copy(rampTargetBeatHz = clamped)) }
+        pushToEngine()
+    }
+
+    // --- Multi-Stage BrainwavePreset Library Actions ---
+    fun setProgramSearchQuery(query: String) {
+        _uiState.update { it.copy(programSearchQuery = query) }
+    }
+
+    fun selectProgramCategory(category: ProgramCategory?, onlyCustom: Boolean = false) {
+        _uiState.update {
+            it.copy(
+                selectedProgramCategory = category,
+                showOnlyCustomPrograms = onlyCustom
+            )
+        }
+    }
+
+    /**
+     * Loads a complete multi-stage BrainwavePreset directly into the DSP Engine,
+     * Oscilloscope, Audio Mixing Console (ambient + crossfader), and Session Timer!
+     */
+    fun applyBrainwaveProgram(program: BrainwavePreset, autoPlay: Boolean = true, navigateToStudio: Boolean = true) {
+        val firstStage = program.stages.firstOrNull()
+        val isSleep = program.category == ProgramCategory.SLEEP
+        _uiState.update { state ->
+            state.copy(
+                activeProgram = program,
+                activePresetName = program.name,
+                beatHz = firstStage?.startBeatHz ?: state.beatHz,
+                carrierHz = firstStage?.carrierHz ?: state.carrierHz,
+                mode = program.mode,
+                isochronicDutyCycle = firstStage?.isochronicDutyCycle ?: state.isochronicDutyCycle,
+                ambientLayers = program.defaultAmbientSound.toAmbientLayers(),
+                activeSceneId = null,
+                mixer = state.mixer.copy(
+                    crossfader = program.defaultCrossfade,
+                    toneMuted = false,
+                    ambientMuted = program.defaultAmbientSound == DefaultAmbientSound.NONE
+                ),
+                timerConfig = state.timerConfig.copy(
+                    durationMinutes = program.totalDurationMinutes,
+                    isInfinite = false,
+                    fadeInSeconds = 5,
+                    fadeOutSeconds = 10,
+                    endBellEnabled = !isSleep,
+                    rampEnabled = false
+                ),
+                selectedTab = if (navigateToStudio) AppTab.STUDIO else state.selectedTab,
+                snackbarMessage = "Programm „${program.name}“ geladen (${program.totalDurationMinutes} Min)"
+            )
+        }
+        AudioEngine.resetTimer()
+        pushToEngine()
+        scheduleSave()
+        if (autoPlay) {
+            val ctx = getApplication<Application>().applicationContext
+            AudioEngineService.startPlayback(ctx)
+        }
+    }
+
+    fun duplicateProgramIntoEditor(program: BrainwavePreset) {
+        viewModelScope.launch {
+            val copy = presetRepo.duplicateProgram(program)
+            loadProgramIntoEditor(copy)
+            _uiState.update { it.copy(snackbarMessage = "Kopie „${copy.name}“ im Editor geöffnet") }
+        }
+    }
+
+    fun loadProgramIntoEditor(program: BrainwavePreset) {
+        _uiState.update {
+            it.copy(
+                selectedTab = AppTab.EDITOR,
+                editorDraft = ProgramEditorDraft(
+                    editingId = if (program.isCustom) program.id else null,
+                    name = if (program.isCustom) program.name else "${program.name} (Eigene Version)",
+                    category = program.category,
+                    description = program.description,
+                    mode = program.mode,
+                    defaultAmbientSound = program.defaultAmbientSound,
+                    defaultCrossfade = program.defaultCrossfade,
+                    stages = program.stages.mapIndexed { idx, s ->
+                        s.copy(id = "edit_${System.currentTimeMillis()}_$idx")
+                    },
+                    selectedStageIndex = 0
+                )
+            )
+        }
+    }
+
+    fun deleteCustomProgram(programId: String) {
+        viewModelScope.launch {
+            presetRepo.deleteCustomProgram(programId)
+            _uiState.update {
+                it.copy(
+                    activeProgram = if (it.activeProgram?.id == programId) null else it.activeProgram,
+                    snackbarMessage = "Eigenes Programm gelöscht"
+                )
+            }
+        }
+    }
+
+    fun exportProgramJson(program: BrainwavePreset): String = presetRepo.exportProgramToJson(program)
+
+    fun exportCurrentDraftJson(): String {
+        val d = _uiState.value.editorDraft
+        val preset = BrainwavePreset(
+            id = d.editingId ?: "custom_${System.currentTimeMillis()}",
+            name = d.name.trim().ifEmpty { "Mein Brainwave-Programm" },
+            category = d.category,
+            description = d.description.trim(),
+            isCustom = true,
+            mode = d.mode,
+            stages = d.stages,
+            defaultAmbientSound = d.defaultAmbientSound,
+            defaultCrossfade = d.defaultCrossfade
+        )
+        return presetRepo.exportProgramToJson(preset)
+    }
+
+    fun importProgramFromJson(jsonText: String) {
+        viewModelScope.launch {
+            val res = presetRepo.importProgramFromJson(jsonText)
+            res.onSuccess { imported ->
+                loadProgramIntoEditor(imported)
+                _uiState.update { it.copy(snackbarMessage = "Programm „${imported.name}“ erfolgreich importiert") }
+            }.onFailure { err ->
+                _uiState.update {
+                    it.copy(snackbarMessage = "Import fehlgeschlagen: ${err.message ?: "Ungültiges JSON"}")
+                }
+            }
+        }
+    }
+
+    // --- Programm-Studio Editor Mutations ---
+    fun updateEditorDraft(transform: (ProgramEditorDraft) -> ProgramEditorDraft) {
+        _uiState.update { it.copy(editorDraft = transform(it.editorDraft)) }
+    }
+
+    fun resetEditorDraft() {
+        _uiState.update { it.copy(editorDraft = ProgramEditorDraft()) }
+    }
+
+    fun addEditorStage() {
+        _uiState.update { state ->
+            val d = state.editorDraft
+            val prev = d.stages.lastOrNull()
+            val startHz = prev?.endBeatHz ?: 10.0f
+            val newStage = FrequencyStage(
+                id = "st_${System.currentTimeMillis()}",
+                label = "Phase ${d.stages.size + 1}",
+                durationMinutes = 10,
+                startBeatHz = startHz,
+                endBeatHz = startHz,
+                carrierHz = prev?.carrierHz ?: 200f,
+                isochronicDutyCycle = prev?.isochronicDutyCycle ?: 0.50f
+            )
+            val updatedList = d.stages + newStage
+            state.copy(
+                editorDraft = d.copy(
+                    stages = updatedList,
+                    selectedStageIndex = updatedList.lastIndex
+                )
+            )
+        }
+    }
+
+    fun updateEditorStage(index: Int, transform: (FrequencyStage) -> FrequencyStage) {
+        _uiState.update { state ->
+            val d = state.editorDraft
+            if (index !in d.stages.indices) return@update state
+            val mutable = d.stages.toMutableList()
+            mutable[index] = transform(mutable[index])
+            state.copy(editorDraft = d.copy(stages = mutable))
+        }
+    }
+
+    fun moveEditorStage(index: Int, delta: Int) {
+        _uiState.update { state ->
+            val d = state.editorDraft
+            val target = index + delta
+            if (index !in d.stages.indices || target !in d.stages.indices) return@update state
+            val mutable = d.stages.toMutableList()
+            val item = mutable.removeAt(index)
+            mutable.add(target, item)
+            state.copy(editorDraft = d.copy(stages = mutable, selectedStageIndex = target))
+        }
+    }
+
+    fun deleteEditorStage(index: Int) {
+        _uiState.update { state ->
+            val d = state.editorDraft
+            if (d.stages.size <= 1 || index !in d.stages.indices) return@update state
+            val mutable = d.stages.toMutableList()
+            mutable.removeAt(index)
+            val nextIdx = index.coerceAtMost(mutable.lastIndex)
+            state.copy(editorDraft = d.copy(stages = mutable, selectedStageIndex = nextIdx))
+        }
+    }
+
+    /**
+     * Live audio & oscilloscope preview of the currently selected stage in the Editor!
+     */
+    fun previewSelectedEditorStage() {
+        val d = _uiState.value.editorDraft
+        val stage = d.selectedStage ?: return
+        _uiState.update { state ->
+            state.copy(
+                activeProgram = null,
+                activePresetName = "Vorschau: ${stage.label}",
+                beatHz = stage.startBeatHz,
+                carrierHz = stage.carrierHz,
+                mode = d.mode,
+                isochronicDutyCycle = stage.isochronicDutyCycle,
+                ambientLayers = d.defaultAmbientSound.toAmbientLayers(),
+                mixer = state.mixer.copy(crossfader = d.defaultCrossfade)
+            )
+        }
+        pushToEngine()
+        val ctx = getApplication<Application>().applicationContext
+        AudioEngineService.startPlayback(ctx)
+    }
+
+    fun saveEditorProgram(andPlay: Boolean) {
+        val d = _uiState.value.editorDraft
+        if (d.stages.isEmpty()) return
+        val preset = BrainwavePreset(
+            id = d.editingId ?: "custom_prog_${System.currentTimeMillis()}",
+            name = d.name.trim().ifEmpty { "Eigenes Programm (${d.totalMinutes} Min)" },
+            category = d.category,
+            description = d.description.trim().ifEmpty {
+                "Selbst erstelltes ${d.stages.size}-Phasen-Programm (${d.totalMinutes} Min)."
+            },
+            isCustom = true,
+            mode = d.mode,
+            stages = d.stages,
+            defaultAmbientSound = d.defaultAmbientSound,
+            defaultCrossfade = d.defaultCrossfade
+        )
+        viewModelScope.launch {
+            presetRepo.saveCustomProgram(preset)
+            _uiState.update {
+                it.copy(
+                    editorDraft = it.editorDraft.copy(editingId = preset.id),
+                    snackbarMessage = "Programm „${preset.name}“ gespeichert"
+                )
+            }
+            if (andPlay) {
+                applyBrainwaveProgram(preset, autoPlay = true, navigateToStudio = true)
+            }
+        }
+    }
+
+    // --- LunarSight Explorer Single-Frequency Controls ---
+    fun setExplorerSearchQuery(query: String) {
+        _uiState.update { it.copy(explorerSearchQuery = query) }
+    }
+
+    fun setExplorerCategory(category: PresetCategory) {
+        _uiState.update { it.copy(selectedExplorerCategory = category) }
+    }
+
+    fun applySingleFrequencyPreset(preset: FrequencyPreset, autoPlay: Boolean = true) {
+        _uiState.update {
+            it.copy(
+                activeProgram = null,
+                beatHz = preset.beatHz,
+                carrierHz = preset.recommendedCarrierHz,
+                mode = preset.recommendedMode,
+                activePresetName = preset.name,
+                selectedTab = AppTab.STUDIO
+            )
+        }
+        pushToEngine()
+        scheduleSave()
+        if (autoPlay && !playbackStatus.value.isPlaying) {
+            val ctx = getApplication<Application>().applicationContext
+            AudioEngineService.startPlayback(ctx)
+        }
+    }
+
+    fun toggleFavorite(presetId: String) {
+        viewModelScope.launch { prefsRepo.toggleFavorite(presetId) }
+    }
+
+    fun saveCurrentAsSinglePreset(name: String, description: String) {
+        val s = _uiState.value
+        val trimmedName = name.trim().ifEmpty { "Mein Preset ${s.beatHz} Hz" }
+        val trimmedDesc = description.trim().ifEmpty {
+            "Individuelle Einstellung: ${s.beatHz} Hz ${s.mode.shortName} auf ${s.carrierHz} Hz Träger."
+        }
+        val preset = FrequencyPreset(
+            id = "custom_${System.currentTimeMillis()}",
+            name = trimmedName,
+            beatHz = s.beatHz,
+            recommendedCarrierHz = s.carrierHz,
+            band = s.activeBand,
+            category = PresetCategory.CUSTOM,
+            recommendedMode = s.mode,
+            shortTag = "Eigenes Preset",
+            description = trimmedDesc,
+            sourceRef = "Eigene Auswahl",
+            isCustom = true
+        )
+        viewModelScope.launch { prefsRepo.saveCustomPreset(preset) }
+    }
+
+    fun deleteCustomSinglePreset(presetId: String) {
+        viewModelScope.launch { prefsRepo.deleteCustomPreset(presetId) }
+    }
+
+    private fun pushToEngine() {
+        val s = _uiState.value
+        AudioEngine.updateParams(
+            DspParams(
+                carrierHz = s.carrierHz,
+                beatHz = s.beatHz,
+                mode = s.mode,
+                waveform = s.waveform,
+                isochronicSoftness = s.isochronicSoftness,
+                isochronicDutyCycle = s.isochronicDutyCycle,
+                ambientLayers = s.ambientLayers,
+                mixer = s.mixer,
+                timerConfig = s.timerConfig,
+                activeStages = s.activeProgram?.stages.orEmpty(),
+                activeProgramName = s.activeProgram?.name
+            )
+        )
+    }
+
+    private fun scheduleSave() {
+        saveJob?.cancel()
+        saveJob = viewModelScope.launch {
+            delay(450)
+            val s = _uiState.value
+            prefsRepo.saveSessionSettings(
+                beatHz = s.beatHz,
+                carrierHz = s.carrierHz,
+                mode = s.mode,
+                toneVolume = s.mixer.toneVolume,
+                ambientVolume = s.mixer.ambientVolume,
+                crossfader = s.mixer.crossfader,
+                timerMinutes = s.timerConfig.durationMinutes
+            )
+        }
+    }
+}

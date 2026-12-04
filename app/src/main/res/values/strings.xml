@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">NeuroWave</string>
+    <string name="nav_studio">Studio</string>
+    <string name="nav_ambient">Ambient</string>
+    <string name="nav_frequencies">Frequenzen</string>
+    <string name="nav_timer">Timer</string>
+    <string name="play_action">Wiedergabe starten</string>
+    <string name="pause_action">Wiedergabe pausieren</string>
+    <string name="stop_action">Wiedergabe stoppen</string>
+    <string name="headphones_recommended">Kopfhörer empfohlen für binaurale Schwebung</string>
+    <string name="no_headphones_required">Funktioniert auch ohne Kopfhörer</string>
+    <string name="notification_channel_name">NeuroWave Meditations-Audio</string>
+    <string name="notification_channel_desc">Zeigt laufende Gehirnwellen- und Meditationssessions im Hintergrund an</string>
+    <string name="notification_title">NeuroWave aktiv</string>
+    <string name="notification_stop">Stopp</string>
+    <string name="oscilloscope_cd">Echtzeit-Oszilloskop der Frequenzüberlagerung</string>
+    <string name="ambient_artwork_cd">Atmosphärische Nordlicht-Klanglandschaft</string>
+</resources>

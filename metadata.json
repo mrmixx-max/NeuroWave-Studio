@@ -1,0 +1,6 @@
+{
+  "name": "NeuroWave",
+  "description": "Präzisions-Generator für binaurale, isochrone und monaurale Gehirnwellen mit Echtzeit-Oszilloskop, Ambient-Klangwelten, LunarSight-Frequenzbibliothek und Meditations-Timer.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
