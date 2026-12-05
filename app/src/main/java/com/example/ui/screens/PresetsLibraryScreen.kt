@@ -124,7 +124,7 @@ fun PresetsLibraryScreen(
                                 LibrarySubMode.PROGRAMS ->
                                     "${uiState.allPrograms.size} ${s.programsSuffix}"
                                 LibrarySubMode.EXPLORER ->
-                                    s.lunarSightExplorerTitle
+                                    "${LunarSightCatalog.presets.size} ${if (s.isEnglish) "single frequencies" else "Einzelfrequenzen"}"
                                 LibrarySubMode.PACKS ->
                                     "${BrainwavePresetsV2.ALL.size + ExecutiveLeadershipPresets.ALL.size} ${s.packsTitleSuffix}"
                             },
@@ -173,13 +173,13 @@ fun PresetsLibraryScreen(
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     SubModeButton(
-                                            label = "${s.tabPrograms} (${uiState.allPrograms.size})",
+                                            label = s.tabPrograms,
                                             selected = uiState.librarySubMode == LibrarySubMode.PROGRAMS,
                                             onClick = { viewModel.setLibrarySubMode(LibrarySubMode.PROGRAMS) },
                                             modifier = Modifier.weight(1f).testTag("library_tab_programs")
                                         )
                                         SubModeButton(
-                                            label = "${s.tabLunarSight} (${LunarSightCatalog.presets.size})",
+                                            label = s.tabLunarSight,
                                             selected = uiState.librarySubMode == LibrarySubMode.EXPLORER,
                                             onClick = { viewModel.setLibrarySubMode(LibrarySubMode.EXPLORER) },
                                             modifier = Modifier.weight(1f).testTag("library_tab_explorer")

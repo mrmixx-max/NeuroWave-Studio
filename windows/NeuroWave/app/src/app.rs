@@ -22,6 +22,17 @@ pub enum Tab {
     Timer,
 }
 
+/// Was der Bereich "Presets" gerade zeigt.
+///
+/// Vorher zeigte dieser Bereich ausschliesslich die LunarSight-Frequenzen -
+/// die 64 Programme waren nur ueber den Editor erreichbar. Das war der Grund,
+/// warum die Bibliothek unvollstaendig wirkte.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum PresetView {
+    Programs,
+    Frequencies,
+}
+
 impl Tab {
     pub fn index(self) -> u8 {
         match self {
@@ -83,6 +94,8 @@ pub struct NeuroWaveApp {
     pub status: String,
     pub preset_group: String,
     pub program_filter: usize,
+    /// Umschalter im Presets-Bereich: Programme oder Frequenzen.
+    pub preset_view: PresetView,
 
     pub recorder: Option<Recorder>,
     pub rec_format: Format,
@@ -140,6 +153,7 @@ impl NeuroWaveApp {
             status,
             preset_group: String::new(),
             program_filter: 99,
+            preset_view: PresetView::Programs,
             recorder: None,
             rec_format: Format::Wav,
             rec_dir: crate::recorder::default_dir(),
@@ -1086,100 +1100,138 @@ impl NeuroWaveApp {
         let lang = self.lang();
         let t = lang.ui();
 
-        let mut uniq: Vec<String> = Vec::new();
-        for p in &self.presets {
-            let g = p.group(lang).to_string();
-            if !uniq.contains(&g) {
-                uniq.push(g);
-            }
-        }
-        if self.preset_group.is_empty() {
-            self.preset_group = t.all.to_string();
-        }
-
+        // Umschalter: Programme (64) oder Frequenzen (35).
+        // Vorher zeigte dieser Bereich nur die Frequenzen - die Programme
+        // waren ausschliesslich ueber den Editor erreichbar.
         theme::card(ui, theme::CARD, |ui| {
-            ui.label(RichText::new(t.library_title).size(10.0).color(theme::TEXT_MUTED));
-            ui.label(
-                RichText::new(format!("{} {}", self.presets.len(), t.library_sub))
-                    .size(12.0)
-                    .color(theme::TEXT_SECONDARY),
-            );
-            ui.add_space(4.0);
             ui.horizontal_wrapped(|ui| {
-                let all = t.all;
                 if ui
-                    .selectable_label(self.preset_group == all, all)
+                    .selectable_label(
+                        self.preset_view == PresetView::Programs,
+                        format!("{} ({})", t.view_programs, self.programs.len()),
+                    )
                     .clicked()
                 {
-                    self.preset_group = all.to_string();
+                    self.preset_view = PresetView::Programs;
                 }
-                for g in &uniq {
-                    if ui.selectable_label(&self.preset_group == g, g).clicked() {
-                        self.preset_group = g.clone();
-                    }
+                if ui
+                    .selectable_label(
+                        self.preset_view == PresetView::Frequencies,
+                        format!("{} ({})", t.view_frequencies, self.presets.len()),
+                    )
+                    .clicked()
+                {
+                    self.preset_view = PresetView::Frequencies;
                 }
             });
         });
 
         ui.add_space(6.0);
 
-        let mut clicked: Option<String> = None;
-        let filter = self.preset_group.clone();
-        let all = t.all;
-        egui::ScrollArea::vertical()
-            .auto_shrink([false, false])
-            .show(ui, |ui| {
-                for p in &self.presets {
-                    if filter != all && p.group(lang) != filter {
-                        continue;
-                    }
-                    let band = p.band();
-                    theme::accent_card(ui, band.accent(), |ui| {
-                        ui.horizontal(|ui| {
-                            let sel =
-                                self.settings.active_preset.as_deref() == Some(p.name.as_str());
-                            let title =
-                                RichText::new(p.name(lang)).strong().size(13.0).color(if sel {
-                                    band.accent()
-                                } else {
-                                    theme::TEXT_PRIMARY
-                                });
-                            if ui.button(title).clicked() {
-                                clicked = Some(p.name.clone());
-                            }
-                            ui.with_layout(
-                                egui::Layout::right_to_left(egui::Align::Center),
-                                |ui| {
-                                    ui.label(
-                                        RichText::new(format!(
-                                            "{:.2} Hz | {:.1} Hz",
-                                            p.beat_hz, p.carrier_hz
-                                        ))
-                                        .monospace()
-                                        .size(11.0)
-                                        .color(band.accent()),
-                                    );
-                                    ui.label(
-                                        RichText::new(p.mode.short(lang))
-                                            .size(10.0)
-                                            .color(theme::TEXT_MUTED),
-                                    );
-                                },
-                            );
-                        });
-                        ui.label(
-                            RichText::new(p.description(lang))
-                                .size(11.0)
-                                .color(theme::TEXT_SECONDARY),
+        match self.preset_view {
+            PresetView::Programs => self.draw_program_list(ui),
+            PresetView::Frequencies => self.draw_frequency_list(ui),
+        }
+    }
+
+    /// LunarSight-Frequenzbibliothek mit Gruppenfilter.
+    fn draw_frequency_list(&mut self, ui: &mut egui::Ui) {
+        let lang = self.lang();
+        let t = lang.ui();
+    let mut uniq: Vec<String> = Vec::new();
+    for p in &self.presets {
+        let g = p.group(lang).to_string();
+        if !uniq.contains(&g) {
+            uniq.push(g);
+        }
+    }
+    if self.preset_group.is_empty() {
+        self.preset_group = t.all.to_string();
+    }
+
+    theme::card(ui, theme::CARD, |ui| {
+        ui.label(RichText::new(t.library_title).size(10.0).color(theme::TEXT_MUTED));
+        ui.label(
+            RichText::new(format!("{} {}", self.presets.len(), t.library_sub))
+                .size(12.0)
+                .color(theme::TEXT_SECONDARY),
+        );
+        ui.add_space(4.0);
+        ui.horizontal_wrapped(|ui| {
+            let all = t.all;
+            if ui
+                .selectable_label(self.preset_group == all, all)
+                .clicked()
+            {
+                self.preset_group = all.to_string();
+            }
+            for g in &uniq {
+                if ui.selectable_label(&self.preset_group == g, g).clicked() {
+                    self.preset_group = g.clone();
+                }
+            }
+        });
+    });
+
+    ui.add_space(6.0);
+
+    let mut clicked: Option<String> = None;
+    let filter = self.preset_group.clone();
+    let all = t.all;
+    egui::ScrollArea::vertical()
+        .auto_shrink([false, false])
+        .show(ui, |ui| {
+            for p in &self.presets {
+                if filter != all && p.group(lang) != filter {
+                    continue;
+                }
+                let band = p.band();
+                theme::accent_card(ui, band.accent(), |ui| {
+                    ui.horizontal(|ui| {
+                        let sel =
+                            self.settings.active_preset.as_deref() == Some(p.name.as_str());
+                        let title =
+                            RichText::new(p.name(lang)).strong().size(13.0).color(if sel {
+                                band.accent()
+                            } else {
+                                theme::TEXT_PRIMARY
+                            });
+                        if ui.button(title).clicked() {
+                            clicked = Some(p.name.clone());
+                        }
+                        ui.with_layout(
+                            egui::Layout::right_to_left(egui::Align::Center),
+                            |ui| {
+                                ui.label(
+                                    RichText::new(format!(
+                                        "{:.2} Hz | {:.1} Hz",
+                                        p.beat_hz, p.carrier_hz
+                                    ))
+                                    .monospace()
+                                    .size(11.0)
+                                    .color(band.accent()),
+                                );
+                                ui.label(
+                                    RichText::new(p.mode.short(lang))
+                                        .size(10.0)
+                                        .color(theme::TEXT_MUTED),
+                                );
+                            },
                         );
                     });
-                    ui.add_space(4.0);
-                }
-            });
+                    ui.label(
+                        RichText::new(p.description(lang))
+                            .size(11.0)
+                            .color(theme::TEXT_SECONDARY),
+                    );
+                });
+                ui.add_space(4.0);
+            }
+        });
 
-        if let Some(name) = clicked {
-            self.load_frequency_preset(&name);
-        }
+    if let Some(name) = clicked {
+        self.load_frequency_preset(&name);
+    }
     }
 
     fn screen_editor(&mut self, ui: &mut egui::Ui) {
@@ -1188,6 +1240,43 @@ impl NeuroWaveApp {
 
         theme::card(ui, theme::CARD, |ui| {
             ui.label(RichText::new(t.program_studio).size(10.0).color(theme::TEXT_MUTED));
+            ui.label(
+                RichText::new(format!("{} {}", self.programs.len(), t.program_studio_sub))
+                    .size(12.0)
+                    .color(theme::TEXT_SECONDARY),
+            );
+            ui.add_space(4.0);
+            ui.horizontal_wrapped(|ui| {
+                if ui
+                    .selectable_label(self.program_filter == 99, t.all)
+                    .clicked()
+                {
+                    self.program_filter = 99;
+                }
+                for (i, c) in ProgramCategory::ALL.iter().enumerate() {
+                    if ui
+                        .selectable_label(self.program_filter == i, c.short(lang))
+                        .clicked()
+                    {
+                        self.program_filter = i;
+                    }
+                }
+            });
+        });
+
+        self.draw_program_list(ui);
+    }
+
+    /// Liste der 64 Programme mit Kategorie-Filter.
+    ///
+    /// Aus dem Editor herausgeloest, damit auch der Presets-Bereich sie
+    /// anzeigen kann - vorher waren die Programme dort gar nicht erreichbar.
+    fn draw_program_list(&mut self, ui: &mut egui::Ui) {
+        let lang = self.lang();
+        let t = lang.ui();
+
+        theme::card(ui, theme::CARD, |ui| {
+            ui.label(RichText::new(t.program_studio_title).size(10.0).color(theme::TEXT_MUTED));
             ui.label(
                 RichText::new(format!("{} {}", self.programs.len(), t.program_studio_sub))
                     .size(12.0)
@@ -1316,7 +1405,6 @@ impl NeuroWaveApp {
             self.load_program(&id);
         }
     }
-
     fn screen_timer(&mut self, ui: &mut egui::Ui, _scope: &ScopeData) {
         let t = self.tr();
 

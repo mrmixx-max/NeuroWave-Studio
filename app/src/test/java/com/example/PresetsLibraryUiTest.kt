@@ -52,10 +52,11 @@ class PresetsLibraryUiTest {
 
         // Alle drei Schalter muessen existieren. Bei abgeschnittenem Text
         // (Ellipsis) findet onNodeWithText den vollen String nicht mehr.
-        // Jeder Schalter traegt seine Anzahl - so ist auf einen Blick klar,
-        // wie viele Eintraege dahinter liegen.
-        compose.onNodeWithText("Programme (64)").assertIsDisplayed()
-        compose.onNodeWithText("LunarSight (35)").assertIsDisplayed()
+        // Kurze Beschriftungen: gemessen 72-80 dp gegen ~96 dp verfuegbar
+        // bei 360 dp. Laengere Fassungen ("Programme (64)" = 107 dp) werden
+        // abgeschnitten - genau der Fehler, der die Schalter unsichtbar machte.
+        compose.onNodeWithText("Programme").assertIsDisplayed()
+        compose.onNodeWithText("LunarSight").assertIsDisplayed()
         compose.onNodeWithText("Packs (38)").assertIsDisplayed()
     }
 

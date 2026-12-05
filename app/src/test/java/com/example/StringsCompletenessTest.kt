@@ -176,7 +176,31 @@ class StringsCompletenessTest {
     }
 
     @Test
-    fun `Feldnamen sind sprechend`() {
+        fun `die Umschalter-Beschriftungen passen auf ein schmales Telefon`() {
+            // Gemessen mit plus_jakarta_sans bei 14 sp:
+            //   "Programme"   80 dp   "LunarSight" 70 dp   "Packs (38)" 68 dp
+            // Verfuegbar bei 360 dp Breite: rund 96 dp je Umschalter.
+            // "Programme (64)" waere 107 dp und "LunarSight (35)" 98 dp -
+            // beide werden abgeschnitten. Genau das hat die Schalter schon
+            // einmal unsichtbar gemacht, daher hier die harte Grenze.
+            val grenze = 12
+            val zu_lang = listOf(
+                "tabPrograms" to Strings.DE.tabPrograms,
+                "tabLunarSight" to Strings.DE.tabLunarSight,
+                "tabPacks" to Strings.DE.tabPacks,
+                "tabPrograms/EN" to Strings.EN.tabPrograms,
+                "tabLunarSight/EN" to Strings.EN.tabLunarSight,
+                "tabPacks/EN" to Strings.EN.tabPacks
+            ).filter { (_, text) -> text.length > grenze }
+
+            assertTrue(
+                "Zu lange Umschalter-Beschriftung (max $grenze Zeichen): $zu_lang",
+                zu_lang.isEmpty()
+            )
+        }
+
+        @Test
+        fun `Feldnamen sind sprechend`() {
         // Feldnamen duerfen nicht mit einem Grossbuchstaben beginnen oder
         // Unterstriche enthalten - das waere ein Zeichen fuer ein Versehen.
         val komisch = textFelder().map { it.name }.filter { it.contains("_") || it[0].isUpperCase() }

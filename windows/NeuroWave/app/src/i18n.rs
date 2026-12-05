@@ -129,6 +129,9 @@ pub struct Ui {
     // ---- Editor ----
     pub program_studio: &'static str,
     pub program_studio_sub: &'static str,
+    pub view_programs: &'static str,
+    pub view_frequencies: &'static str,
+    pub program_studio_title: &'static str,
     pub col_phase: &'static str,
     pub col_duration: &'static str,
     pub col_frequency: &'static str,
@@ -242,6 +245,9 @@ pub static UI_DE: Ui = Ui {
 
     program_studio: "PROGRAMM-STUDIO",
     program_studio_sub: "eingebaute Multi-Phasen-Programme - zur Wiedergabe anklicken",
+    view_programs: "Programme",
+    view_frequencies: "Frequenzen",
+    program_studio_title: "PROGRAMMBIBLIOTHEK",
     col_phase: "PHASE",
     col_duration: "DAUER",
     col_frequency: "FREQUENZ",
@@ -354,6 +360,9 @@ pub static UI_EN: Ui = Ui {
 
     program_studio: "PROGRAM STUDIO",
     program_studio_sub: "built-in multi-stage programs - click to play",
+    view_programs: "Programs",
+    view_frequencies: "Frequencies",
+    program_studio_title: "PROGRAM LIBRARY",
     col_phase: "PHASE",
     col_duration: "DURATION",
     col_frequency: "FREQUENCY",
