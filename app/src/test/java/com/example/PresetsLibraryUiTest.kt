@@ -34,6 +34,32 @@ class PresetsLibraryUiTest {
     @get:Rule
     val compose = createComposeRule()
 
+    /**
+     * Wartet, bis der Text dargestellt wird: abwechselnd Prüfung und Leerlauf der Test-Oberfläche.
+     * Bewusst ohne `waitUntil` und ohne Thread.sleep: Unter Robolectric auf JDK 21 wirft das
+     * Pollen mit Thread.sleep NoClassDefFoundError (jdk.internal.event.ThreadSleepEvent).
+     * Nach 100 Runden schlägt die letzte Prüfung mit der üblichen Meldung fehl.
+     */
+    private fun waitUntilShownText(text: String, substring: Boolean = false) {
+        repeat(100) {
+            val angezeigt = runCatching {
+                compose.onNodeWithText(text, substring = substring).assertIsDisplayed()
+            }.isSuccess
+            if (angezeigt) return
+            compose.waitForIdle()
+        }
+        compose.onNodeWithText(text, substring = substring).assertIsDisplayed()
+    }
+
+    private fun waitUntilShownTag(tag: String) {
+        repeat(100) {
+            val angezeigt = runCatching { compose.onNodeWithTag(tag).assertIsDisplayed() }.isSuccess
+            if (angezeigt) return
+            compose.waitForIdle()
+        }
+        compose.onNodeWithTag(tag).assertIsDisplayed()
+    }
+
     private fun viewModel() =
         NeuroWaveViewModel(ApplicationProvider.getApplicationContext<Application>())
 
@@ -56,10 +82,13 @@ class PresetsLibraryUiTest {
         // bei 360 dp. Laengere Fassungen ("Programme (147)" = 107 dp) werden
         // abgeschnitten - genau der Fehler, der die Schalter unsichtbar machte.
         compose.waitForIdle()
+        waitUntilShownText("Programme")
         compose.onNodeWithText("Programme").assertIsDisplayed()
         compose.waitForIdle()
+        waitUntilShownText("LunarSight")
         compose.onNodeWithText("LunarSight").assertIsDisplayed()
         compose.waitForIdle()
+        waitUntilShownText("Packs (38)")
         compose.onNodeWithText("Packs (38)").assertIsDisplayed()
     }
 
@@ -80,6 +109,7 @@ class PresetsLibraryUiTest {
         }
 
         compose.waitForIdle()
+        waitUntilShownTag("library_tab_packs")
         compose.onNodeWithTag("library_tab_packs").assertIsDisplayed().performClick()
 
         // Nach dem Wechsel muss der Kopfbereich die Packs ausweisen,
@@ -103,9 +133,11 @@ class PresetsLibraryUiTest {
 
         // Kopfbereich: 26 klassische + 157 Expansion Packs / Vol. 3–6
         compose.waitForIdle()
+        waitUntilShownText("189 Mehrstufen-Programme")
         compose.onNodeWithText("189 Mehrstufen-Programme").assertIsDisplayed()
         // Erster Kategorie-Chip zaehlt ebenfalls alle Programme
         compose.waitForIdle()
+        waitUntilShownText("Alle (189)")
         compose.onNodeWithText("Alle (189)").assertIsDisplayed()
     }
 
@@ -117,8 +149,10 @@ class PresetsLibraryUiTest {
         }
 
         compose.waitForIdle()
+        waitUntilShownText("EXPANSION PACKS")
         compose.onNodeWithText("EXPANSION PACKS").assertIsDisplayed()
         compose.waitForIdle()
+        waitUntilShownText("38 kuratierte", substring = true)
         compose.onNodeWithText("38 kuratierte", substring = true).assertIsDisplayed()
     }
 }
