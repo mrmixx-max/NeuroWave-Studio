@@ -34,10 +34,10 @@ import org.robolectric.annotation.Config
 class PresetInventoryTest {
 
     @Test
-    fun `die Bibliothek fuehrt alle 189 Programme`() {
-        assertEquals(189, BuiltInBrainwavePrograms.all.size)
+    fun `die Bibliothek fuehrt alle 193 Programme`() {
+        assertEquals(193, BuiltInBrainwavePrograms.all.size)
         assertEquals(26, BuiltInBrainwavePrograms.classic.size)
-        assertEquals(157, PackPrograms.ALL.size)
+        assertEquals(161, PackPrograms.ALL.size)
         assertEquals(6, HermeticPresetsV1.all.size)
         // Die Aggregation muss die Summe sein, nicht nur ein Teil
         assertEquals(
@@ -47,11 +47,11 @@ class PresetInventoryTest {
     }
 
     @Test
-    fun `die 157 Packs umfassen Vol 2 bis Vol 6`() {
+    fun `die 161 Packs umfassen Vol 2 bis Vol 6`() {
         assertEquals(15, BrainwavePresetsV2.ALL.size)
         assertEquals(23, ExecutiveLeadershipPresets.ALL.size)
         assertEquals(
-            157,
+            161,
             BrainwavePresetsV2.ALL.size + ExecutiveLeadershipPresets.ALL.size +
                 PresetsV3Data.ALL.size + PresetsV4Data.ALL.size +
                 PresetsV5Data.ALL.size + PresetsDivineV6.ALL.size
@@ -65,12 +65,12 @@ class PresetInventoryTest {
             PresetsV5Data.ALL.map { it.id } + PresetsDivineV6.ALL.map { it.id }
         val fehlend = (klassischeIds + volIds).filter { PackPrograms.byId(it) == null }
         assertEquals("Packs ohne Programm-Abbildung: $fehlend", emptyList<String>(), fehlend)
-        assertEquals(157, klassischeIds.size + volIds.size)
-        assertEquals(157, PackPrograms.ALL.size)
+        assertEquals(161, klassischeIds.size + volIds.size)
+        assertEquals(161, PackPrograms.ALL.size)
     }
 
     @Test
-    fun `die 189 Programme haben eindeutige Kennungen`() {
+    fun `die 193 Programme haben eindeutige Kennungen`() {
         val alle = BuiltInBrainwavePrograms.all
         val ids = alle.map { it.id }
         assertEquals("Doppelte Kennungen", alle.size, ids.toSet().size)
@@ -99,7 +99,7 @@ class PresetInventoryTest {
         }
 
         @Test
-        fun `das ViewModel liefert alle 189 an die Oberflaeche`() {
+        fun `das ViewModel liefert alle 193 an die Oberflaeche`() {
             // Der eigentliche Beweis: nicht was im Code steht, sondern was
             // die Bibliothek tatsächlich zu sehen bekommt.
             val model = NeuroWaveViewModel(
@@ -108,11 +108,11 @@ class PresetInventoryTest {
             val zustand = model.uiState.value
             assertEquals(
                 "Die Bibliothek zeigt nicht alle Programme",
-                189, zustand.allPrograms.size
+                193, zustand.allPrograms.size
             )
             assertEquals(
                 "Der Filter 'Alle' zeigt nicht alle Programme",
-                189, zustand.filteredPrograms.size
+                193, zustand.filteredPrograms.size
             )
         }
 
@@ -122,7 +122,7 @@ class PresetInventoryTest {
             assertEquals(15, jeKategorie.size)
             val leer = jeKategorie.filterValues { it == 0 }
             assertTrue("Leere Kategorien: $leer", leer.isEmpty())
-            // Und die Summe muss wieder 189 ergeben
-            assertEquals(189, jeKategorie.values.sum())
+            // Und die Summe muss wieder 193 ergeben
+            assertEquals(193, jeKategorie.values.sum())
         }
     }

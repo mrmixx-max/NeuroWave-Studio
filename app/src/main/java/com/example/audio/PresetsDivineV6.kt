@@ -82,7 +82,7 @@ object PresetsDivineV6 {
     const val CATEGORY_DE = "Göttlich"
     const val CATEGORY_EN = "Divine"
     const val ACCENT_HEX = 0xFFF5C97BL
-    const val TOTAL_STAGES = 106
+    const val TOTAL_STAGES = 119
 
     val ALL: List<DivinePresetV6> = listOf(
         DivinePresetV6(
@@ -765,6 +765,83 @@ object PresetsDivineV6 {
                 DivineStageV6("Tor der Ewigkeit", "Gate of Eternity", 15, 8.0f, 3.0f, 120.375f, 0.5f, false),
                 DivineStageV6("0,5-Hz-Epsilon-Einheit", "0.5 Hz Epsilon Unity", 30, 0.5f, 0.5f, 120.375f, 0.5f, false),
                 DivineStageV6("Rückkehr zur Erde", "Return to Earth", 5, 7.83f, 7.83f, 120.375f, 0.5f, false)
+            )
+        ),
+        DivinePresetV6(
+            id = "diamant_logos_resonanz",
+            pillar = 6,
+            titleDe = "Diamant-Logos-Resonanz / Göttlicher Kanal",
+            titleEn = "Diamond-Logos Resonance / Divine Channel",
+            taglineDe = "Tiefe 6-Hz-Stille in 40-Hz-Kronen-Licht über 741-Hz-Shimmer",
+            taglineEn = "Deep 6 Hz stillness to 40 Hz crown light",
+            descriptionDe = "Öffnet den weiten kathedralen Raum kontemplativer Klarheit: zwölf Minuten Sinken auf 6 Hz Theta, fünfzehn Minuten leuchtende 40-Hz-Gamma-Kohärenz im Diamant-Logos und geerdete Rückkehr auf 7,83 Hz.",
+            descriptionEn = "Opens the vast cathedral space of contemplative clarity: twelve minutes descending to 6 Hz theta, fifteen minutes of luminous 40 Hz gamma coherence in Diamond Logos, and grounded return at 7.83 Hz.",
+            method = EntrainmentMethodV2.HYBRID,
+            carrierWave = CarrierWaveV2.HARMONIC_WARM,
+            sphere = DivineSphereV6.SCHOPFER_KANAL_741,
+            ambientDb = -14.0f,
+            stages = listOf(
+                DivineStageV6("Öffnung zur Stille", "Opening to Stillness", 8, 10.5f, 10.5f, 741.0f, 0.5f, false),
+                DivineStageV6("Theta-Abstieg", "Theta Descent", 15, 5.5f, 5.5f, 741.0f, 0.5f, false),
+                DivineStageV6("40-Hz-Kronen-Licht", "40 Hz Crown Light", 10, 40.0f, 40.0f, 741.0f, 0.5f, true),
+                DivineStageV6("Schumann-Erdung", "Schumann Grounding", 7, 7.83f, 10.0f, 741.0f, 0.5f, false)
+            )
+        ),
+        DivinePresetV6(
+            id = "aura_solaris_alchemie",
+            pillar = 6,
+            titleDe = "Aura-Solaris-Alchemie / Fülle-Ausrichtung",
+            titleEn = "Aura-Solaris Alchemy / Abundance Alignment",
+            taglineDe = "Monaurale 7,83-Hz-Erdung über 528-Hz-Schöpfer-Licht",
+            taglineEn = "Monaural 7.83 Hz grounding over 528 Hz creator light",
+            descriptionDe = "Bringt Lebenswerk und innere Berufung auf eine einzige Achse: im 528-Hz-Aura-Solaris-Shimmer vertieft sich die Frage bei 6,5 Hz Theta, 14 Hz richten den Alltag danach aus.",
+            descriptionEn = "Aligns life's work and deepest calling on a single axis: within 528 Hz Aura Solaris shimmer, 6.5 Hz theta deepens inquiry, 14 Hz orders daily direction.",
+            method = EntrainmentMethodV2.MONAURAL,
+            carrierWave = CarrierWaveV2.SINE,
+            sphere = DivineSphereV6.FULLE_RESONANZ_528,
+            ambientDb = -13.0f,
+            stages = listOf(
+                DivineStageV6("Schumann-Anker", "Schumann Anchor", 10, 7.83f, 7.83f, 528.0f, 0.5f, false),
+                DivineStageV6("Theta-Suggestibilität", "Theta Suggestibility", 12, 6.5f, 6.5f, 528.0f, 0.5f, false),
+                DivineStageV6("Alpha-Verankerung", "Alpha Anchoring", 8, 10.5f, 10.5f, 528.0f, 0.5f, false)
+            )
+        ),
+        DivinePresetV6(
+            id = "andromeda_kammer",
+            pillar = 6,
+            titleDe = "Andromeda-Kammer / Hemisphären-Harmonie",
+            titleEn = "Andromeda Chamber / Hemispheric Harmony",
+            taglineDe = "Bilaterale 3D-Balance auf 432-Hz-Astral-Schachbrett",
+            taglineEn = "Bilateral 3D balance on 432 Hz Astral Chessboard",
+            descriptionDe = "Erzeugt spürbare, ruhige Gravitas noch vor dem ersten Wort: bilaterale 3D-Weite auf 432 Hz senkt Nervosität auf 13 Hz, baut souveräne Präsenz auf und hebt die Ausstrahlung in wache Führungenergie.",
+            descriptionEn = "Cultivates unmistakable calm gravitas before a single word is spoken: bilateral 3D width on 432 Hz eases tension to 13 Hz, builds steady presence, and elevates radiance into alert command.",
+            method = EntrainmentMethodV2.BILATERAL_3D,
+            carrierWave = CarrierWaveV2.HARMONIC_WARM,
+            sphere = DivineSphereV6.HEMISPHAEREN_KLANG_432,
+            ambientDb = -14.0f,
+            stages = listOf(
+                DivineStageV6("SMR-Zentrierung", "SMR Centering", 10, 13.0f, 13.0f, 432.0f, 0.5f, false),
+                DivineStageV6("Theta-Schwelle", "Theta Threshold", 12, 4.0f, 4.0f, 432.0f, 0.5f, false),
+                DivineStageV6("Alpha-Integration", "Alpha Integration", 8, 10.5f, 10.5f, 432.0f, 0.5f, false)
+            )
+        ),
+        DivinePresetV6(
+            id = "obsidian_nebel_schlaf",
+            pillar = 6,
+            titleDe = "Obsidian-Nebel-Schlaf / Erebus-Regeneration",
+            titleEn = "Obsidian-Nebula Sleep / Erebus Regeneration",
+            taglineDe = "Isochroner 1,5-Hz-Delta-Abstieg auf 174-Hz-Eisernen Thron",
+            taglineEn = "Isochronic 1.5 Hz delta descent on 174 Hz Iron Throne",
+            descriptionDe = "Geleitet den Geist behutsam in tiefsten, traumlosen Erholungsschlaf: von 10 Hz Alpha über 1,5 Hz Delta bis in zwölf Minuten samtige 0,3-Hz-Tiefstfrequenz unter warmem 174-Hz-Drone.",
+            descriptionEn = "Escorts the mind smoothly into profound, restorative deep sleep: descending from 10 Hz alpha via 1.5 Hz delta into twelve minutes of velvety 0.3 Hz slow-wave stillness under a warm 174 Hz drone.",
+            method = EntrainmentMethodV2.ISOCHRONIC,
+            carrierWave = CarrierWaveV2.TRIANGLE,
+            sphere = DivineSphereV6.EREBUS_SCHATTEN_174,
+            ambientDb = -14.0f,
+            stages = listOf(
+                DivineStageV6("Alpha-Einstieg", "Alpha Entry", 8, 10.0f, 10.0f, 174.0f, 0.5f, false),
+                DivineStageV6("Delta-Abstieg", "Delta Descent", 20, 1.5f, 1.5f, 174.0f, 0.5f, false),
+                DivineStageV6("Epsilon-Stille", "Epsilon Stillness", 12, 0.3f, 0.3f, 174.0f, 0.5f, false)
             )
         )
     )

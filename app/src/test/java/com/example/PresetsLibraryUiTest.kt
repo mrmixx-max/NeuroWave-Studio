@@ -70,9 +70,9 @@ class PresetsLibraryUiTest {
         compose.onNodeWithTag("library_tab_explorer").assertIsDisplayed()
         compose.onNodeWithTag("library_tab_packs").assertIsDisplayed()
 
-        // Die Kopfzeile muss die eingebaute Anzahl ausweisen (189).
+        // Die Kopfzeile muss die eingebaute Anzahl ausweisen (193).
         val zustand = model.uiState.value
-        assertEquals(189, zustand.allPrograms.count { !it.isCustom })
+        assertEquals(193, zustand.allPrograms.count { !it.isCustom })
     }
 
     @Test
@@ -99,7 +99,7 @@ class PresetsLibraryUiTest {
     }
 
     @Test
-    fun `die Programmliste weist alle 189 Programme aus`() {
+    fun `die Programmliste weist alle 193 Programme aus`() {
         val model = viewModel()
         compose.setContent {
             val state by model.uiState.collectAsState()
@@ -114,12 +114,12 @@ class PresetsLibraryUiTest {
 
         compose.waitForIdle()
 
-        // Die Bibliothek fuehrt 189 eingebaute Programme. Eigene Programme des
+        // Die Bibliothek fuehrt 193 eingebaute Programme. Eigene Programme des
         // Nutzers kommen hinzu; sie liegen in den Einstellungen und koennen aus
         // vorherigen Tests stammen. Deshalb wird die eingebaute Zahl fest
         // geprueft.
         val zustand = model.uiState.value
-        assertEquals(189, zustand.allPrograms.count { !it.isCustom })
+        assertEquals(193, zustand.allPrograms.count { !it.isCustom })
 
         // Der Screen rendert ohne Exception (wuerde sonst beim setContent
         // crashen). Das ist die zuverlaessigste UI-Pruefung unter Robolectric,

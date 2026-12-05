@@ -53,13 +53,17 @@ enum class DivineSphereV6(
     KUNDALINI_STROM_963(6, 963.0f, "Kundalini-Strom 963", "Kundalini Current 963", "ascending_overtone_spectrum_136_to_963", "Aufsteigendes Naturton-Spektrum (136,1 → 272,2 → 481,5 → 963 Hz) im weiten FDN-Raum.", "Ascending natural overtone spectrum (136.1 to 272.2 to 481.5 to 963 Hz) in the FDN space.", DefaultAmbientSound.HARMONIC_DRONE),
     MONOLITH_GLOCKEN_852(6, 852.0f, "Monolith-Glocken 852", "Monolith Bells 852", "tibetan_singing_bowl_modal_12s_decay_852", "Prozedurale tibetische Klangschalen (SingingBowlModal auf 213/426/852 Hz) mit 12 s Ausklang.", "Procedural Tibetan singing bowls (SingingBowlModal on 213/426/852 Hz) with a 12 s decay.", DefaultAmbientSound.TEMPLE_BOWLS),
     ASTRAL_TEMPEL_852(6, 852.0f, "Astral-Tempel 852", "Astral Temple 852", "ultra_slow_stereo_phase_mist_852", "106,5 / 213 / 426 / 852 Hz umhüllt von extrem langsamem Stereo-Phasen-Nebel.", "106.5 / 213 / 426 / 852 Hz enveloped in an ultra-slow stereo phase mist.", DefaultAmbientSound.SPACE_DRONE),
-    EWIGE_ACHSE_136(6, 136.1f, "Ewige Achse 136", "Eternal Axis 136", "cosmic_deep_axis_epsilon_infinity_136", "34,025 / 68,05 / 136,1 Hz kosmische Tiefen-Achse für die Stille der Epsilon-Unendlichkeit.", "34.025 / 68.05 / 136.1 Hz cosmic deep axis built for Epsilon infinity stillness.", DefaultAmbientSound.DEEP_GONG);
+    EWIGE_ACHSE_136(6, 136.1f, "Ewige Achse 136", "Eternal Axis 136", "cosmic_deep_axis_epsilon_infinity_136", "34,025 / 68,05 / 136,1 Hz kosmische Tiefen-Achse für die Stille der Epsilon-Unendlichkeit.", "34.025 / 68.05 / 136.1 Hz cosmic deep axis built for Epsilon infinity stillness.", DefaultAmbientSound.DEEP_GONG),
+    SCHOPFER_KANAL_741(6, 741.0f, "Schöpfer-Kanal 741", "Creator Channel 741", "precision_bandpass_breath_002hz_741_pillar6", "185,25 / 370,5 / 741 Hz mit kühlem, präzisem Bandpass-Atmen bei 0,02 Hz in Säule VI.", "185.25 / 370.5 / 741 Hz with crisp, precision bandpass breathing at 0.02 Hz in Pillar VI.", DefaultAmbientSound.CRYSTAL),
+    FULLE_RESONANZ_528(6, 528.0f, "Fülle-Resonanz 528", "Abundance Resonance 528", "glass_harmonica_6s_swell_528_pillar6", "132 / 264 / 528 Hz getragen von seidigen Glasharmonika-Wellen mit 6-Sekunden-Swell für Säule VI.", "132 / 264 / 528 Hz carried by silky glass harmonica waves with a 6-second swell for Pillar VI.", DefaultAmbientSound.CRYSTAL),
+    HEMISPHAEREN_KLANG_432(6, 432.0f, "Hemisphären-Klang 432", "Hemispheric Sound 432", "just_intonation_5_harmonics_cathedral_fdn_432_pillar6", "54 / 108 / 216 / 432 / 648 Hz im kristallklaren Kathedral-FDN-Hall für Säule VI.", "Pure just-intonation sphere (54/108/216/432/648 Hz) inside a crystal-clear cathedral FDN for Pillar VI.", DefaultAmbientSound.HARMONIC_DRONE),
+    EREBUS_SCHATTEN_174(6, 174.0f, "Erebus-Schatten 174", "Erebus Shadow 174", "monumental_sub_drone_700hz_analog_lp_174_pillar6", "Monumentaler Sub-Drone (43,5 / 87 / 174 / 261 Hz) mit warmem 700-Hz-Analog-Lowpass für Säule VI.", "Monumental sub-drone (43.5 / 87 / 174 / 261 Hz) sculpted by a warm 700 Hz analog lowpass for Pillar VI.", DefaultAmbientSound.DEEP_GONG);
 
     fun label(lang: Lang): String = if (lang.isEnglish) labelEn else labelDe
     fun character(lang: Lang): String = if (lang.isEnglish) characterEn else characterDe
 
     companion object {
-        const val COUNT: Int = 36
+        const val COUNT: Int = 40
         val ALL: List<DivineSphereV6> = entries
 
         fun fromIndex(index: Int): DivineSphereV6? =

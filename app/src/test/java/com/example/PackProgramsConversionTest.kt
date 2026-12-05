@@ -16,21 +16,21 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Prueft, dass die 157 Expansion Packs & Vol.-3–6-Presets sauber in die
+ * Prueft, dass die 161 Expansion Packs & Vol.-3–6-Presets sauber in die
  * Programmbibliothek ueberfuehrt werden — also dass die Telefon-App dieselben
- * **189 Programme** anbietet wie die Windows-Fassung (inkl. der sechs hermetischen Presets).
+ * **193 Programme** anbietet wie die Windows-Fassung (inkl. der sechs hermetischen Presets).
  */
 class PackProgramsConversionTest {
 
     @Test
-    fun `die Bibliothek enthaelt 189 Programme`() {
-        assertEquals(189, BuiltInBrainwavePrograms.all.size)
+    fun `die Bibliothek enthaelt 193 Programme`() {
+        assertEquals(193, BuiltInBrainwavePrograms.all.size)
     }
 
     @Test
-    fun `26 klassische, 157 Packs und 6 hermetische ergeben 189`() {
+    fun `26 klassische, 161 Packs und 6 hermetische ergeben 193`() {
         assertEquals(26, BuiltInBrainwavePrograms.classic.size)
-        assertEquals(157, PackPrograms.ALL.size)
+        assertEquals(161, PackPrograms.ALL.size)
         assertEquals(6, HermeticPresetsV1.all.size)
         assertEquals(
             BuiltInBrainwavePrograms.classic.size + PackPrograms.ALL.size + HermeticPresetsV1.all.size,
@@ -66,7 +66,7 @@ class PackProgramsConversionTest {
             PresetsV5Data.ALL.sumOf { it.phases.size } +
             PresetsDivineV6.ALL.sumOf { it.stages.size }
         val zielPhasen = PackPrograms.ALL.sumOf { it.stages.size }
-        assertEquals(454, quellPhasen)
+        assertEquals(467, quellPhasen)
         assertEquals(quellPhasen, zielPhasen)
     }
 

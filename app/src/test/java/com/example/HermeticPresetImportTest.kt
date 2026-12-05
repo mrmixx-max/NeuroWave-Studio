@@ -109,7 +109,7 @@ class HermeticPresetImportTest {
         // Aufraeumen ist hier Pflicht, nicht Hoeflichkeit: die importierten
         // Programme liegen in den Einstellungen des Testgeraets und bleiben dort
         // fuer alle folgenden Testklassen derselben JVM liegen. Die Bibliothek
-        // zeigte danach 195 statt 189 Programme, und die Layout-Pruefungen auf
+        // zeigte danach 195 statt 193 Programme, und die Layout-Pruefungen auf
         // 360 dp schlugen fehl, sobald der Zaehler in den Kopfzeilen auftauchte.
         runBlocking { imported.forEach { repo.deleteCustomProgram(it.id) } }
         val rest = runBlocking { repo.customProgramsFlow.first() }

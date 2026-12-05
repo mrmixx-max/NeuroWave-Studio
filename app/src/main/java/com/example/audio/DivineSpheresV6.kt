@@ -931,6 +931,39 @@ private class SphereVoiceV6(private val srInt: Int, initSphere: DivineSphereV6, 
                 outL = (stackL * 0.56f + fdn.outL * 0.48f) * axis
                 outR = (stackR * 0.56f + fdn.outR * 0.48f) * axis
             }
+            DivineSphereV6.SCHOPFER_KANAL_741 -> {
+                val breath = 0.5f + 0.5f * advLfo(0, 0.02)
+                if ((filterTick and 63) == 0) {
+                    val cf = 360f + breath * 540f
+                    bpL.setBandpass(srf, cf, 1.45f)
+                    bpR.setBandpass(srf, cf * 1.03f, 1.45f)
+                }
+                stack5(185.25, 0.18f, 370.5, 0.28f, 741.0, 0.30f, 0.0, 0.0f, 0.0, 0.0f, 0.16)
+                fdn.process(stackL * 0.55f, stackR * 0.55f, 0.78f, 0.24f, 0.18f)
+                outL = (stackL * 0.55f + fdn.outL * 0.52f) * breath
+                outR = (stackR * 0.55f + fdn.outR * 0.52f) * breath
+            }
+            DivineSphereV6.FULLE_RESONANZ_528 -> {
+                val swell = 0.6f + 0.4f * advLfo(0, 0.167)
+                stack5(132.0, 0.20f * swell, 264.0, 0.30f * swell, 528.0, 0.35f * swell, 0.0, 0.0f, 0.0, 0.0f, 0.14)
+                fdn.process(stackL * 0.50f, stackR * 0.50f, 0.80f, 0.22f, 0.12f)
+                outL = stackL * 0.60f + fdn.outL * 0.45f
+                outR = stackR * 0.60f + fdn.outR * 0.45f
+            }
+            DivineSphereV6.HEMISPHAEREN_KLANG_432 -> {
+                val b = 0.85f + 0.15f * advLfo(0, 0.024)
+                stack5(54.0, 0.18f, 108.0, 0.28f, 216.0, 0.30f, 432.0, 0.20f, 648.0, 0.10f, 0.16)
+                fdn.process(stackL * 0.55f, stackR * 0.55f, 0.78f, 0.24f, 0.18f)
+                outL = (stackL * 0.55f + fdn.outL * 0.52f) * b
+                outR = (stackR * 0.55f + fdn.outR * 0.52f) * b
+            }
+            DivineSphereV6.EREBUS_SCHATTEN_174 -> {
+                val pulse = 0.7f + 0.3f * advLfo(0, 0.04)
+                stack4(43.5, 0.25f, 87.0, 0.35f, 174.0, 0.30f, 261.0, 0.15f, 0.12)
+                fdn.process(stackL * 0.45f, stackR * 0.45f, 0.85f, 0.15f, 0.08f)
+                outL = (stackL * 0.50f + fdn.outL * 0.55f) * pulse
+                outR = (stackR * 0.50f + fdn.outR * 0.55f) * pulse
+            }
         }
     }
 }

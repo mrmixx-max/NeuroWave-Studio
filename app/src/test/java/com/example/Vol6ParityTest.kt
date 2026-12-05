@@ -21,13 +21,13 @@ import kotlin.math.sqrt
  * Vol. 6 "Göttlich" / "Divine" — Vollständiges Paritäts- & DSP-Verifikations-Gate (Android/Kotlin).
  *
  * Prüft:
- * - Exakt 36 Göttliche Klangsphären (`DivineSphereV6`) und 36 Göttliche Presets (`PresetsDivineV6`)
+ * - Exakt 40 Göttliche Klangsphären (`DivineSphereV6`) und 40 Göttliche Presets (`PresetsDivineV6`)
  * - 6 Säulen à 6 Sphären & 6 Presets, 1:1 bijektive Kopplung
  * - Alle Topologien eindeutig, zweisprachige Texte (DE & EN) vollständig, Taglines <= 60 Zeichen
  * - `ProgramCategory.GOETTLICH` (DE "Göttlich", EN "Divine", Imperial Gold #F5C97B)
- * - Bibliothek wächst sauber von 147 auf 189 Programme (26 klassisch + 157 Packs/Vol. 3–6 + 6 hermetisch)
+ * - Bibliothek wächst sauber von 147 auf 193 Programme (26 klassisch + 161 Packs/Vol. 3–6 + 6 hermetisch)
  * - `evaluatePhase` an t=0, t=mid, t=end
- * - Alle 36 Sphären in `DivineSphereEngineV6` liefern reines, wohlklingendes Signal (0 < RMS, Peak <= 1.0, kein NaN/Inf)
+ * - Alle 40 Sphären in `DivineSphereEngineV6` liefern reines, wohlklingendes Signal (0 < RMS, Peak <= 1.0, kein NaN/Inf)
  * - -60 dB / Mute ergibt nach Einschwingen exakte 0.0-Stille
  * - Equal-Power-Crossfade beim Sphärenwechsel bleibt klickfrei, endlich und innerhalb [-1, 1]
  * - `DivineSphereSampleAdapterV6` ist sample-exakt identisch zu `DivineSphereEngineV6.render`
@@ -35,21 +35,22 @@ import kotlin.math.sqrt
 class Vol6ParityTest {
 
     @Test
-    fun `es gibt genau 36 Goettliche Sphaeren und 36 Goettliche Presets in 6 Saeulen`() {
-        assertEquals(36, DivineSphereV6.ALL.size)
-        assertEquals(36, DivineSphereV6.COUNT)
-        assertEquals(36, PresetsDivineV6.ALL.size)
+    fun `es gibt genau 40 Goettliche Sphaeren und 40 Goettliche Presets in 6 Saeulen`() {
+        assertEquals(40, DivineSphereV6.ALL.size)
+        assertEquals(40, DivineSphereV6.COUNT)
+        assertEquals(40, PresetsDivineV6.ALL.size)
         for (pillar in 1..6) {
-            assertEquals("Säule $pillar Sphären", 6, DivineSphereV6.ALL.count { it.pillar == pillar })
-            assertEquals("Säule $pillar Presets", 6, PresetsDivineV6.ALL.count { it.pillar == pillar })
+            val expected = if (pillar == 6) 10 else 6
+            assertEquals("Säule $pillar Sphären", expected, DivineSphereV6.ALL.count { it.pillar == pillar })
+            assertEquals("Säule $pillar Presets", expected, PresetsDivineV6.ALL.count { it.pillar == pillar })
         }
     }
 
     @Test
-    fun `1 zu 1 bijektive Paarung von 36 Presets mit 36 Sphaeren`() {
+    fun `1 zu 1 bijektive Paarung von 40 Presets mit 40 Sphaeren`() {
         val pairedSpheres = PresetsDivineV6.ALL.map { it.sphere }
-        assertEquals("Jede Sphäre muss genau einmal gepaart sein", 36, pairedSpheres.toSet().size)
-        for (i in 0 until 36) {
+        assertEquals("Jede Sphäre muss genau einmal gepaart sein", 40, pairedSpheres.toSet().size)
+        for (i in 0 until 40) {
             assertEquals(
                 "Preset #${i + 1} muss 1:1 mit Sphäre #${i + 1} gepaart sein",
                 DivineSphereV6.ALL[i],
@@ -64,9 +65,9 @@ class Vol6ParityTest {
     }
 
     @Test
-    fun `jede der 36 Sphaeren hat eine eindeutige Topologie und zweisprachige Metadaten`() {
+    fun `jede der 40 Sphaeren hat eine eindeutige Topologie und zweisprachige Metadaten`() {
         val topologies = DivineSphereV6.ALL.map { it.topology }
-        assertEquals("Doppelte Topologien in DivineSphereV6", 36, topologies.toSet().size)
+        assertEquals("Doppelte Topologien in DivineSphereV6", 40, topologies.toSet().size)
         for (s in DivineSphereV6.ALL) {
             assertTrue("${s.name}: hz > 0", s.hz > 0f)
             assertTrue("${s.name}: labelDe", s.label(Lang.DE).isNotBlank())
@@ -86,9 +87,9 @@ class Vol6ParityTest {
     }
 
     @Test
-    fun `alle 36 Presets haben gueltige Taglines, Beschreibungen und Phasensummen`() {
+    fun `alle 40 Presets haben gueltige Taglines, Beschreibungen und Phasensummen`() {
         val ids = PresetsDivineV6.ALL.map { it.id }
-        assertEquals("Doppelte Preset-IDs", 36, ids.toSet().size)
+        assertEquals("Doppelte Preset-IDs", 40, ids.toSet().size)
         for (p in PresetsDivineV6.ALL) {
             assertTrue("${p.id}: titleDe leer", p.titleDe.isNotBlank())
             assertTrue("${p.id}: titleEn leer", p.titleEn.isNotBlank())
@@ -106,17 +107,17 @@ class Vol6ParityTest {
                 assertTrue("${p.id}: duration > 0", st.durationMinutes > 0)
             }
         }
-        assertEquals(106, PresetsDivineV6.ALL.sumOf { it.stages.size })
+        assertEquals(119, PresetsDivineV6.ALL.sumOf { it.stages.size })
     }
 
     @Test
-    fun `alle 36 Goettlichen Presets sind in der 189-Programm-Bibliothek verankert`() {
+    fun `alle 40 Goettlichen Presets sind in der 193-Programm-Bibliothek verankert`() {
         val allPrograms = BuiltInBrainwavePrograms.all
-        assertEquals(189, allPrograms.size)
-        assertEquals(157, PackPrograms.ALL.size)
+        assertEquals(193, allPrograms.size)
+        assertEquals(161, PackPrograms.ALL.size)
 
         val divinePrograms = allPrograms.filter { it.category == ProgramCategory.GOETTLICH }
-        assertEquals(36, divinePrograms.size)
+        assertEquals(40, divinePrograms.size)
 
         val byId = allPrograms.associateBy { it.id }
         for (p in PresetsDivineV6.ALL) {
@@ -145,7 +146,7 @@ class Vol6ParityTest {
     }
 
     @Test
-    fun `alle 36 Goettlichen Sphaeren liefern ein sauberes Stereo-Signal ohne Clipping oder NaN`() {
+    fun `alle 40 Goettlichen Sphaeren liefern ein sauberes Stereo-Signal ohne Clipping oder NaN`() {
         val sr = DivineSpheresV6Constants.SAMPLE_RATE
         val chunk = DivineSpheresV6Constants.CHUNK_FRAMES
         val bl = FloatArray(chunk)
