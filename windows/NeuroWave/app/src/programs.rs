@@ -536,6 +536,7 @@ pub fn builtin_programs() -> Vec<BrainwavePreset> {
                 sphere_v6: (p.sphere as u8) + 1,
             }),
     );
+    v.extend(crate::presets_hermetic_v1::hermetic_presets_v1());
 
     v
 }
@@ -664,10 +665,10 @@ mod tests {
     use super::*;
     use std::collections::HashSet;
 
-    /// Die App muss genau 183 Programme ausliefern: 26 + 38 + 23 + 30 + 30 + 36.
+    /// Die App muss genau 189 Programme ausliefern: 26 + 38 + 23 + 30 + 30 + 36 + 6.
     /// Entspricht der Android-Fassung (BuiltInBrainwavePrograms.all).
     #[test]
-    fn genau_183_programme() {
+    fn genau_189_programme() {
         let alle = builtin_programs();
         let ids: HashSet<_> = alle.iter().map(|p| p.id.clone()).collect();
         assert_eq!(
@@ -675,12 +676,12 @@ mod tests {
             alle.len(),
             "doppelte Kennungen in builtin_programs()"
         );
-        assert_eq!(alle.len(), 183, "erwartet 183 Programme, gefunden {}", alle.len());
+        assert_eq!(alle.len(), 189, "erwartet 189 Programme, gefunden {}", alle.len());
     }
 
-    /// 26 klassische Programme + 38 Expansion Packs + 23 Vol. 3 + 30 Vol. 4 + 30 Vol. 5 + 36 Vol. 6.
+    /// 26 klassische Programme + 38 Expansion Packs + 23 Vol. 3 + 30 Vol. 4 + 30 Vol. 5 + 36 Vol. 6 + 6 Hermetische Sechs.
     #[test]
-    fn aufteilung_26_plus_38_plus_23_plus_30_plus_30_plus_36() {
+    fn aufteilung_26_plus_38_plus_23_plus_30_plus_30_plus_36_plus_6() {
         let packs = crate::packs::expansion_packs();
         assert_eq!(packs.len(), 38, "Expansion Packs");
         let v3 = crate::presets_v3_data::neuro_presets_v3();
@@ -691,11 +692,48 @@ mod tests {
         assert_eq!(v5.len(), 30, "Vol. 5");
         let v6 = crate::presets_divine_v6::divine_presets_v6();
         assert_eq!(v6.len(), 36, "Vol. 6");
+        let hermetic = crate::presets_hermetic_v1::hermetic_presets_v1();
+        assert_eq!(hermetic.len(), 6, "Hermetische Sechs");
         assert_eq!(
-            builtin_programs().len() - packs.len() - v3.len() - v4.len() - v5.len() - v6.len(),
+            builtin_programs().len() - packs.len() - v3.len() - v4.len() - v5.len() - v6.len() - hermetic.len(),
             26,
             "klassische Programme"
         );
+    }
+
+    /// Die sechs hermetischen Presets: Kennung, Dauer, Sphäre, Phasenzahl und englische Texte.
+    #[test]
+    fn hermetische_sechs_sind_eingebaut_und_vollstaendig() {
+        let herm: Vec<BrainwavePreset> = builtin_programs()
+            .into_iter()
+            .filter(|p| p.id.starts_with("hermetic_"))
+            .collect();
+        assert_eq!(herm.len(), 6, "hermetische Presets");
+        let erwartet = [
+            ("hermetic_stille_des_akasha", 40u32, 11u8, 4usize),
+            ("hermetic_kosmische_sprache", 35, 3, 3),
+            ("hermetic_tetrapolarer_magnet", 30, 1, 3),
+            ("hermetic_lockerung_der_matrizen", 40, 5, 4),
+            ("hermetic_theta_gamma_gnosis", 45, 31, 4),
+            ("hermetic_smaragden_alchemie", 30, 18, 3),
+        ];
+        for (p, (id, minuten, sphaere, phasen)) in herm.iter().zip(erwartet.iter()) {
+            assert_eq!(p.id, *id);
+            let summe: u32 = p.stages.iter().map(|s| s.minutes).sum();
+            assert_eq!(summe, *minuten, "Dauer bei {}", p.id);
+            assert_eq!(p.sphere_v6, *sphaere, "Sphäre bei {}", p.id);
+            assert_eq!(p.stages.len(), *phasen, "Phasenzahl bei {}", p.id);
+            assert!(
+                !p.name_en.is_empty() && !p.description_en.is_empty(),
+                "englischer Text fehlt bei {}",
+                p.id
+            );
+            assert!(
+                p.stages.iter().all(|s| !s.label_en.is_empty()),
+                "englisches Phasenlabel fehlt bei {}",
+                p.id
+            );
+        }
     }
 
     /// Jedes Programm muss abspielbar sein: Phasen, Name und englischer Name.

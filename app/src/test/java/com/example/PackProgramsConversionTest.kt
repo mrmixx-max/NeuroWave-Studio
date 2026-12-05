@@ -1,5 +1,6 @@
 package com.example
 
+import com.example.model.HermeticPresetsV1
 import com.example.audio.BrainwavePresetsV2
 import com.example.audio.ExecutiveLeadershipPresets
 import com.example.audio.PresetsDivineV6
@@ -17,21 +18,22 @@ import org.junit.Test
 /**
  * Prueft, dass die 157 Expansion Packs & Vol.-3–6-Presets sauber in die
  * Programmbibliothek ueberfuehrt werden — also dass die Telefon-App dieselben
- * **183 Programme** anbietet wie die Windows-Fassung.
+ * **189 Programme** anbietet wie die Windows-Fassung (inkl. der sechs hermetischen Presets).
  */
 class PackProgramsConversionTest {
 
     @Test
-    fun `die Bibliothek enthaelt 183 Programme`() {
-        assertEquals(183, BuiltInBrainwavePrograms.all.size)
+    fun `die Bibliothek enthaelt 189 Programme`() {
+        assertEquals(189, BuiltInBrainwavePrograms.all.size)
     }
 
     @Test
-    fun `26 klassische plus 157 Packs ergeben 183`() {
+    fun `26 klassische, 157 Packs und 6 hermetische ergeben 189`() {
         assertEquals(26, BuiltInBrainwavePrograms.classic.size)
         assertEquals(157, PackPrograms.ALL.size)
+        assertEquals(6, HermeticPresetsV1.all.size)
         assertEquals(
-            BuiltInBrainwavePrograms.classic.size + PackPrograms.ALL.size,
+            BuiltInBrainwavePrograms.classic.size + PackPrograms.ALL.size + HermeticPresetsV1.all.size,
             BuiltInBrainwavePrograms.all.size
         )
     }

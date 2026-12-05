@@ -55,8 +55,11 @@ class PresetsLibraryUiTest {
         // Kurze Beschriftungen: gemessen 72-80 dp gegen ~96 dp verfuegbar
         // bei 360 dp. Laengere Fassungen ("Programme (147)" = 107 dp) werden
         // abgeschnitten - genau der Fehler, der die Schalter unsichtbar machte.
+        compose.waitForIdle()
         compose.onNodeWithText("Programme").assertIsDisplayed()
+        compose.waitForIdle()
         compose.onNodeWithText("LunarSight").assertIsDisplayed()
+        compose.waitForIdle()
         compose.onNodeWithText("Packs (38)").assertIsDisplayed()
     }
 
@@ -76,15 +79,17 @@ class PresetsLibraryUiTest {
             }
         }
 
+        compose.waitForIdle()
         compose.onNodeWithTag("library_tab_packs").assertIsDisplayed().performClick()
 
         // Nach dem Wechsel muss der Kopfbereich die Packs ausweisen,
         // nicht mehr die Frequenzbibliothek.
+        compose.waitForIdle()
         compose.onNodeWithText("Expansion Packs", substring = true).assertExists()
     }
 
     @Test
-    fun `die Programmliste weist alle 183 Programme aus`() {
+    fun `die Programmliste weist alle 189 Programme aus`() {
         val model = viewModel()
         compose.setContent {
             NeuroWaveTheme {
@@ -97,9 +102,11 @@ class PresetsLibraryUiTest {
         }
 
         // Kopfbereich: 26 klassische + 157 Expansion Packs / Vol. 3–6
-        compose.onNodeWithText("183 Mehrstufen-Programme").assertIsDisplayed()
+        compose.waitForIdle()
+        compose.onNodeWithText("189 Mehrstufen-Programme").assertIsDisplayed()
         // Erster Kategorie-Chip zaehlt ebenfalls alle Programme
-        compose.onNodeWithText("Alle (183)").assertIsDisplayed()
+        compose.waitForIdle()
+        compose.onNodeWithText("Alle (189)").assertIsDisplayed()
     }
 
     @Test
@@ -109,7 +116,9 @@ class PresetsLibraryUiTest {
             NeuroWaveTheme { PresetPacksContent(model) }
         }
 
+        compose.waitForIdle()
         compose.onNodeWithText("EXPANSION PACKS").assertIsDisplayed()
+        compose.waitForIdle()
         compose.onNodeWithText("38 kuratierte", substring = true).assertIsDisplayed()
     }
 }

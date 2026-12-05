@@ -9,6 +9,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.example.model.BrainwavePreset
 import com.example.model.DefaultAmbientSound
 import com.example.model.EntrainmentMode
+import com.example.model.HermeticPresetsV1
 import com.example.model.FrequencyStage
 import com.example.model.PackPrograms
 import com.example.model.ProgramCategory
@@ -743,5 +744,5 @@ object BuiltInBrainwavePrograms {
     )
 
     /** 26 klassische Programme + 38 Expansion Packs = 64. */
-    val all: List<BrainwavePreset> = classic + PackPrograms.ALL
+    val all: List<BrainwavePreset> = classic + PackPrograms.ALL + HermeticPresetsV1.all
 }

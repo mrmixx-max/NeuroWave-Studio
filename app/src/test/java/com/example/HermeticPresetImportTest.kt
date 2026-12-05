@@ -6,6 +6,7 @@ import com.example.data.PresetRepository
 import com.example.model.BrainwavePreset
 import com.example.model.DefaultAmbientSound
 import com.example.model.EntrainmentMode
+import com.example.model.HermeticPresetsV1
 import com.example.model.ProgramCategory
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
@@ -102,6 +103,32 @@ class HermeticPresetImportTest {
         val imported = runBlocking { repo().importProgramsFromJson(bundleText()) }.getOrThrow()
         assertEquals(expected.size, imported.size)
         assertTrue(imported.all { it.isCustom })
+    }
+
+    @Test
+    fun eingebauteHermetischenPresetsStimmenMitDemBundleUeberein() {
+        val bundle = repo().parseProgramsFromJson(bundleText()).getOrThrow()
+        val eingebaut = HermeticPresetsV1.all
+        assertEquals(bundle.size, eingebaut.size)
+        bundle.zip(eingebaut).forEach { (b, e) ->
+            assertEquals("Name", b.name, e.name)
+            assertEquals("EN-Name bei ${b.name}", b.nameEn, e.nameEn)
+            assertEquals("Beschreibung bei ${b.name}", b.description, e.description)
+            assertEquals("EN-Beschreibung bei ${b.name}", b.descriptionEn, e.descriptionEn)
+            assertEquals("Kategorie bei ${b.name}", b.category, e.category)
+            assertEquals("Modus bei ${b.name}", b.mode, e.mode)
+            assertEquals("Klangwelt bei ${b.name}", b.defaultAmbientSound, e.defaultAmbientSound)
+            assertEquals("Sphäre bei ${b.name}", b.divineSphereIndex, e.divineSphereIndex)
+            assertEquals("Phasenzahl bei ${b.name}", b.stages.size, e.stages.size)
+            b.stages.zip(e.stages).forEach { (bs, es) ->
+                assertEquals("Phasenname bei ${b.name}", bs.label, es.label)
+                assertEquals("Minuten bei ${b.name}", bs.durationMinutes, es.durationMinutes)
+                assertEquals("Start-Hz bei ${b.name}", bs.startBeatHz, es.startBeatHz, 0.0001f)
+                assertEquals("End-Hz bei ${b.name}", bs.endBeatHz, es.endBeatHz, 0.0001f)
+                assertEquals("Träger bei ${b.name}", bs.carrierHz, es.carrierHz, 0.0001f)
+                assertEquals("Tastgrad bei ${b.name}", bs.isochronicDutyCycle, es.isochronicDutyCycle, 0.0001f)
+            }
+        }
     }
 
     private fun assertProgram(e: Expect, p: BrainwavePreset) {

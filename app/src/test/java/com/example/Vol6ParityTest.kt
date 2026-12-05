@@ -25,7 +25,7 @@ import kotlin.math.sqrt
  * - 6 Säulen à 6 Sphären & 6 Presets, 1:1 bijektive Kopplung
  * - Alle Topologien eindeutig, zweisprachige Texte (DE & EN) vollständig, Taglines <= 60 Zeichen
  * - `ProgramCategory.GOETTLICH` (DE "Göttlich", EN "Divine", Imperial Gold #F5C97B)
- * - Bibliothek wächst sauber von 147 auf 183 Programme (26 klassisch + 157 Packs/Vol. 3–6)
+ * - Bibliothek wächst sauber von 147 auf 189 Programme (26 klassisch + 157 Packs/Vol. 3–6 + 6 hermetisch)
  * - `evaluatePhase` an t=0, t=mid, t=end
  * - Alle 36 Sphären in `DivineSphereEngineV6` liefern reines, wohlklingendes Signal (0 < RMS, Peak <= 1.0, kein NaN/Inf)
  * - -60 dB / Mute ergibt nach Einschwingen exakte 0.0-Stille
@@ -110,9 +110,9 @@ class Vol6ParityTest {
     }
 
     @Test
-    fun `alle 36 Goettlichen Presets sind in der 183-Programm-Bibliothek verankert`() {
+    fun `alle 36 Goettlichen Presets sind in der 189-Programm-Bibliothek verankert`() {
         val allPrograms = BuiltInBrainwavePrograms.all
-        assertEquals(183, allPrograms.size)
+        assertEquals(189, allPrograms.size)
         assertEquals(157, PackPrograms.ALL.size)
 
         val divinePrograms = allPrograms.filter { it.category == ProgramCategory.GOETTLICH }

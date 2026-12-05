@@ -12,6 +12,7 @@ mod model;
 mod packs;
 mod presets;
 mod presets_divine_v6;
+mod presets_hermetic_v1;
 mod presets_v3_data;
 mod presets_v4_data;
 mod presets_v5_data;
