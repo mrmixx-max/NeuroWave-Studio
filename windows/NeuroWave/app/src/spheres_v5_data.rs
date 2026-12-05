@@ -1,6 +1,7 @@
 //! DIE 23 HARMONISCHEN SOLFEGGIO DARK SPACE DRONES (Vol. 5).
 //! AUS EINER QUELLE ERZEUGT (tools/gen_v5.py).
 
+#[allow(non_camel_case_types)]
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum DarkSpaceDroneV5 {
     OBSIDIAN_NEBEL_174,
@@ -28,6 +29,7 @@ pub enum DarkSpaceDroneV5 {
     PHI_KOSMOS_414,
 }
 
+#[allow(dead_code)]
 impl DarkSpaceDroneV5 {
     pub const ALL: [DarkSpaceDroneV5; 23] = [
         DarkSpaceDroneV5::OBSIDIAN_NEBEL_174,

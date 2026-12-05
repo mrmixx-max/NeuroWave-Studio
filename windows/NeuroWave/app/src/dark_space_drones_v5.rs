@@ -22,6 +22,8 @@
 //! - DC-Blocker 18 Hz, samtiger Air-Lowpass 6,5 kHz.
 //! - Warmes tanh-Soft-Clipping erst auf der Gesamtsumme.
 
+#![allow(dead_code)]
+
 use std::f32::consts::PI;
 
 use crate::spheres_v5_data::DarkSpaceDroneV5;
