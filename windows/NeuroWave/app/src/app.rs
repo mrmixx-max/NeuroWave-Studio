@@ -366,7 +366,7 @@ impl NeuroWaveApp {
     }
 
     fn load_program(&mut self, id: &str) {
-        if let Some(p) = self.programs.iter().find(|p| &p.id == id).cloned() {
+        if let Some(p) = self.programs.iter().find(|p| p.id == id).cloned() {
             self.active_program = Some(p.id.clone());
             self.settings.mode = p.mode;
             self.settings.ambient = p.ambient.layers();

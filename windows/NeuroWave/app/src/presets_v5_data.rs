@@ -1,6 +1,8 @@
 //! DIE 30 ALLERGENIALSTEN MASTER-PRESETS (Vol. 5).
 //! AUS EINER QUELLE ERZEUGT (tools/gen_v5.py).
 
+#![allow(clippy::needless_range_loop)]
+
 use crate::model::{EntrainmentMode, FrequencyStage, ProgramCategory, RampCurve};
 use crate::spheres_v5_data::DarkSpaceDroneV5;
 

@@ -298,7 +298,7 @@ impl Synth {
         let w = self.rand_f32();
         self.pink[0] = 0.99886 * self.pink[0] + w * 0.0555179;
         self.pink[1] = 0.99332 * self.pink[1] + w * 0.0750759;
-        self.pink[2] = 0.96900 * self.pink[2] + w * 0.1538520;
+        self.pink[2] = 0.969 * self.pink[2] + w * 0.153852;
         self.pink[3] = 0.86650 * self.pink[3] + w * 0.3104856;
         self.pink[4] = 0.55000 * self.pink[4] + w * 0.5329522;
         self.pink[5] = -0.7616 * self.pink[5] - w * 0.0168980;
@@ -332,8 +332,7 @@ impl Synth {
             CarrierWaveform::Triangle => {
                 // Dreieck aus Phase
                 let p = phase.rem_euclid(TAU) / TAU;
-                let tri = if p < 0.5 { 4.0 * p - 1.0 } else { 3.0 - 4.0 * p };
-                tri
+                if p < 0.5 { 4.0 * p - 1.0 } else { 3.0 - 4.0 * p }
             }
             CarrierWaveform::SingingBowl => {
                 let a = phase.sin();

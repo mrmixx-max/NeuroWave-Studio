@@ -7,16 +7,14 @@
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Debug)]
+#[derive(Default)]
 pub enum Lang {
+    #[default]
     De,
     En,
 }
 
-impl Default for Lang {
-    fn default() -> Self {
-        Lang::De
-    }
-}
+
 
 impl Lang {
     pub const ALL: [Lang; 2] = [Lang::De, Lang::En];

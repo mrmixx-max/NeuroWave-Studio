@@ -4,6 +4,7 @@ use crate::model::{
     AmbientScene, BrainwavePreset, EntrainmentMode, FrequencyStage, ProgramCategory,
 };
 
+#[allow(clippy::too_many_arguments)]
 fn st(label: &str, label_en: &str, min: u32, s: f32, e: f32, c: f32, duty: f32, gamma: bool) -> FrequencyStage {
     let st = FrequencyStage::new(label, min, s, e, c, duty).en(label_en);
     if gamma { st.with_gamma() } else { st }
