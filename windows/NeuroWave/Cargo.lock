@@ -1127,7 +1127,7 @@ dependencies = [
 
 [[package]]
 name = "neurowave-app"
-version = "1.0.12"
+version = "1.0.13"
 dependencies = [
  "cpal",
  "eframe",
@@ -1141,7 +1141,7 @@ dependencies = [
 
 [[package]]
 name = "neurowave-setup"
-version = "1.0.12"
+version = "1.0.13"
 dependencies = [
  "eframe",
  "egui",
