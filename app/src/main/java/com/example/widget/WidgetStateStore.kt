@@ -2,14 +2,14 @@ package com.example.widget
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.example.model.Lang
 
 /**
- * WidgetStateStore — ein leichtes, synchrones SharedPreferences-Gedaechtnis
- * fuer die sechs zuletzt gespielten Sitzungen.
+ * WidgetStateStore — synchrones SharedPreferences-Gedächtnis für das Home-Screen-Widget.
  *
- * Der AppWidgetProvider laeuft auf dem Main-Thread; DataStore ist asynchron.
- * Darum schreibt der ViewModel die zuletzt gespielten IDs zusaetzlich hier
- * hinein, und der Widget-Provider liest sie synchron.
+ * Der AppWidgetProvider läuft auf dem Main-Thread, DataStore ist asynchron. Darum schreibt
+ * der ViewModel die zuletzt gestarteten Sitzungen (ID und Name in beiden Sprachen) sowie die
+ * aktuelle App-Sprache hier hinein; der Provider liest synchron.
  */
 class WidgetStateStore private constructor(appContext: Context) {
 
@@ -18,35 +18,61 @@ class WidgetStateStore private constructor(appContext: Context) {
     private val prefs: SharedPreferences =
         appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
-    /** Fuegt eine Sitzung an die Spitze; behaelt hoechstens [MAX_ENTRIES]. */
-    fun recordSession(id: String, label: String) {
+    /** Eine gespielte Sitzung mit Namen in beiden Sprachen. */
+    data class Entry(val id: String, val nameDe: String, val nameEn: String) {
+        fun nameFor(languageTag: String): String = if (languageTag == LANG_EN) nameEn else nameDe
+    }
+
+    /** Fügt eine Sitzung an die Spitze; behält höchstens [MAX_ENTRIES]. */
+    fun recordSession(id: String, nameDe: String, nameEn: String) {
         val entries = readEntries().toMutableList()
-        entries.removeAll { it.first == id }
-        entries.add(0, id to label)
+        entries.removeAll { it.id == id }
+        entries.add(0, Entry(id, nameDe, nameEn.ifBlank { nameDe }))
         while (entries.size > MAX_ENTRIES) entries.removeAt(entries.size - 1)
         prefs.edit()
-            .putString(KEY_IDS, entries.joinToString(SEP) { it.first })
-            .putString(KEY_LABELS, entries.joinToString(SEP) { it.second })
+            .putString(KEY_IDS, entries.joinToString(SEP) { it.id })
+            .putString(KEY_NAMES_DE, entries.joinToString(SEP) { it.nameDe })
+            .putString(KEY_NAMES_EN, entries.joinToString(SEP) { it.nameEn })
             .apply()
         refreshWidgets(appContextRef)
     }
 
-    fun readEntries(): List<Pair<String, String>> {
-        val ids = prefs.getString(KEY_IDS, "") ?: ""
-        val labels = prefs.getString(KEY_LABELS, "") ?: ""
-        if (ids.isBlank()) return emptyList()
-        val idList = ids.split(SEP)
-        val labelList = labels.split(SEP)
-        return idList.mapIndexed { i, id -> id to (labelList.getOrNull(i) ?: id) }
+    /** Gespeicherte Sitzungen, neueste zuerst. */
+    fun readEntries(): List<Entry> {
+        val ids = prefs.getString(KEY_IDS, null).orEmpty()
+        if (ids.isEmpty()) return emptyList()
+        val namesDe = prefs.getString(KEY_NAMES_DE, null).orEmpty().split(SEP)
+        val namesEn = prefs.getString(KEY_NAMES_EN, null).orEmpty().split(SEP)
+        return ids.split(SEP).mapIndexed { i, id ->
+            val de = namesDe.getOrNull(i)?.takeIf { it.isNotEmpty() } ?: id
+            Entry(id, de, namesEn.getOrNull(i)?.takeIf { it.isNotEmpty() } ?: de)
+        }
+    }
+
+    /** Sprachcode der App: "de" oder "en". */
+    fun languageTag(): String = prefs.getString(KEY_LANG, LANG_DE) ?: LANG_DE
+
+    /** Übernimmt die App-Sprache. Neu gezeichnet wird nur, wenn sich der Wert ändert. */
+    fun setLanguage(lang: Lang) {
+        val tag = lang.code.lowercase()
+        if (languageTag() == tag) return
+        prefs.edit().putString(KEY_LANG, tag).apply()
+        refreshWidgets(appContextRef)
     }
 
     fun clear() = prefs.edit().clear().apply()
 
     companion object {
         private const val PREFS_NAME = "neuro_wave_widget_state"
-        private const val KEY_IDS = "recent_ids"
-        private const val KEY_LABELS = "recent_labels"
-        private const val SEP = "|"
+        // Eigene Schlüssel für das zweisprachige Format; das alte Format von 1.0.11 wird nicht gelesen.
+        private const val KEY_IDS = "recent_ids_v2"
+        private const val KEY_NAMES_DE = "recent_names_de_v2"
+        private const val KEY_NAMES_EN = "recent_names_en_v2"
+        private const val KEY_LANG = "lang"
+        private const val LANG_DE = "de"
+        private const val LANG_EN = "en"
+        /** Unit Separator: kommt in Programmnamen nicht vor. */
+        private const val SEP = "\u001F"
         const val MAX_ENTRIES = 6
 
         /** Intent-Extra, mit dem das Widget eine Sitzung direkt startet. */
@@ -59,7 +85,7 @@ class WidgetStateStore private constructor(appContext: Context) {
                 instance ?: WidgetStateStore(context.applicationContext).also { instance = it }
             }
 
-        /** Alle Widget-Instanzen neu zeichnen, nachdem sich die Liste aenderte. */
+        /** Alle Widget-Instanzen neu zeichnen. */
         fun refreshWidgets(context: Context) {
             val mgr = android.appwidget.AppWidgetManager.getInstance(context)
             val ids = mgr.getAppWidgetIds(

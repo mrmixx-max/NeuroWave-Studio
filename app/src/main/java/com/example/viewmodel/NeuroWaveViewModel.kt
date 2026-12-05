@@ -13,12 +13,10 @@ import com.example.audio.DspParams
 import com.example.audio.EnginePlaybackStatus
 import com.example.data.PreferencesRepository
 import com.example.data.PresetRepository
+import com.example.data.PresetZip
 import com.example.widget.WidgetStateStore
 import java.io.File
 import java.io.FileOutputStream
-import java.io.BufferedOutputStream
-import java.util.zip.ZipEntry
-import java.util.zip.ZipOutputStream
 import com.example.model.AmbientLayers
 import com.example.model.AmbientScenePreset
 import com.example.model.BrainwaveBand
@@ -271,6 +269,7 @@ class NeuroWaveViewModel(application: Application) : AndroidViewModel(applicatio
                             onboardingCompleted = prefs.onboardingCompleted
                         )
                     }
+                    WidgetStateStore.get(getApplication()).setLanguage(Lang.fromCode(prefs.languageName))
                 }
             }
 
@@ -639,32 +638,35 @@ class NeuroWaveViewModel(application: Application) : AndroidViewModel(applicatio
     /** Widget-Deep-Link: startet die Sitzung direkt. */
     fun launchProgramById(id: String) {
         launchedViaDeepLink = true
-        val program = _uiState.value.allPrograms.find { it.id == id }
-        if (program != null) applyBrainwaveProgram(program)
+        // Eigene Programme kommen asynchron aus DataStore: auf die vollständige Liste warten.
+        viewModelScope.launch {
+            val program = presetRepo.allProgramsFlow.first().find { it.id == id } ?: return@launch
+            applyBrainwaveProgram(program)
+        }
     }
 
     /**
-     * Exportiert mehrere gespeicherte Presets als ein ZIP.
-     * Nutzt exportProgramToJson; schreibt in cache und liefert den Pfad.
+     * Batch-Export: alle eigenen Programme als ZIP, eine JSON-Datei je Programm, nach
+     * cacheDir/exports. Läuft auf Dispatchers.IO; liefert die Datei oder einen Fehler,
+     * etwa wenn keine eigenen Programme vorhanden sind.
      */
-    fun exportProgramsAsZip(programs: List<BrainwavePreset>): Result<File> = runCatching {
-        val context = getApplication<Application>()
-        val dir = File(context.cacheDir, "exports").apply { mkdirs() }
-        val zip = File(dir, "neuro-wave-presets.zip")
-        ZipOutputStream(BufferedOutputStream(FileOutputStream(zip))).use { zos ->
-            _uiState.value.allPrograms.forEachIndexed { i, program ->
-                val entry = ZipEntry("preset_$i.json")
-                zos.putNextEntry(entry)
-                zos.write(presetRepo.exportProgramToJson(program).toByteArray())
-                zos.closeEntry()
+    suspend fun exportOwnProgramsAsZip(): Result<File> = withContext(Dispatchers.IO) {
+        runCatching {
+            val own = presetRepo.customProgramsFlow.first()
+            check(own.isNotEmpty()) { "Keine eigenen Programme vorhanden" }
+            val dir = File(getApplication<Application>().cacheDir, "exports").apply { mkdirs() }
+            val zip = File(dir, "neuro-wave-presets.zip")
+            val entries = own.mapIndexed { index, program ->
+                PresetZip.entryNameFor(index, program.name) to presetRepo.exportProgramToJson(program)
             }
+            FileOutputStream(zip).use { PresetZip.write(it, entries) }
+            zip
         }
-        zip
     }
 
     fun applyBrainwaveProgram(program: BrainwavePreset, autoPlay: Boolean = true, navigateToStudio: Boolean = true) {
             val context = getApplication<Application>()
-            WidgetStateStore.get(context).recordSession(program.id, program.name)
+            WidgetStateStore.get(context).recordSession(program.id, program.name, program.nameEn)
             val firstStage = program.stages.firstOrNull()
         val isSleep = program.category == ProgramCategory.SLEEP
         _uiState.update { state ->

@@ -4,6 +4,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.FileProvider
@@ -56,6 +57,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -68,6 +70,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
 import com.example.audio.BrainwavePresetsV2
 import com.example.audio.ExecutiveLeadershipPresets
 import com.example.model.Lang
@@ -103,6 +106,7 @@ fun PresetsLibraryScreen(
 ) {
     val s = Strings.of(uiState.language)
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var exportedProgram by remember { mutableStateOf<Pair<BrainwavePreset, String>?>(null) }
     var showExportOwnDialog by remember { mutableStateOf(false) }
     var pendingSaveProgram by remember { mutableStateOf<BrainwavePreset?>(null) }
@@ -242,23 +246,28 @@ fun PresetsLibraryScreen(
                         )
                         LibraryTransferChip(
                             icon = Icons.Filled.Share,
-                            label = s.zipExportAllAction,
+                            label = if (customCountHeader > 0) "${s.zipExportOwnAction} ($customCountHeader)" else s.zipExportOwnAction,
                             accent = TextSecondary,
                             onClick = {
-                                val file = viewModel.exportProgramsAsZip(uiState.allPrograms).getOrNull() ?: return@LibraryTransferChip
-                                val uri = FileProvider.getUriForFile(
-                                    context,
-                                    "${context.packageName}.fileprovider",
-                                    file
-                                )
-                                val intent = Intent(Intent.ACTION_SEND).apply {
-                                    type = "application/zip"
-                                    putExtra(Intent.EXTRA_STREAM, uri)
-                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                scope.launch {
+                                    viewModel.exportOwnProgramsAsZip()
+                                        .onSuccess { file ->
+                                            val uri = FileProvider.getUriForFile(
+                                                context,
+                                                "${context.packageName}.fileprovider",
+                                                file
+                                            )
+                                            val intent = Intent(Intent.ACTION_SEND).apply {
+                                                type = "application/zip"
+                                                putExtra(Intent.EXTRA_STREAM, uri)
+                                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                            }
+                                            context.startActivity(Intent.createChooser(intent, s.zipExportOwnAction))
+                                        }
+                                        .onFailure {
+                                            Toast.makeText(context, s.jsonNoOwnToExport, Toast.LENGTH_LONG).show()
+                                        }
                                 }
-                                context.startActivity(
-                                    Intent.createChooser(intent, s.zipExportAllAction)
-                                )
                             },
                             tag = "presets_export_zip_button"
                         )

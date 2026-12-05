@@ -85,6 +85,7 @@ impl OnePoleSmoother {
     }
 
     #[inline]
+    #[allow(dead_code)]
     pub fn reset(&mut self, value: f32) {
         self.current = value;
         self.target = value;
@@ -219,6 +220,7 @@ impl DcBlocker {
         y
     }
 
+    #[allow(dead_code)]
     fn reset(&mut self) {
         self.x1 = 0.0;
         self.y1 = 0.0;
@@ -1150,6 +1152,7 @@ impl SphereVoice {
 
 /// Haupt-Engine für alle 36 Göttlichen Klangsphären (48 kHz Stereo, Zero-Alloc).
 pub struct DivineSphereEngineV6 {
+    #[allow(dead_code)]
     sample_rate: usize,
     active_slot: usize,
     voices: [SphereVoice; 2],
@@ -1221,6 +1224,7 @@ impl DivineSphereEngineV6 {
         self.refresh_gain_target();
     }
 
+    #[allow(dead_code)]
     pub fn set_muted(&mut self, muted: bool) {
         self.set_ambient_muted(muted);
     }
@@ -1230,6 +1234,7 @@ impl DivineSphereEngineV6 {
         self.gain_smoother.set_target(lin);
     }
 
+    #[allow(dead_code)]
     pub fn reset(&mut self) {
         let cur = self.current();
         self.voices[0].configure_for(cur);
@@ -1284,6 +1289,7 @@ impl DivineSphereEngineV6 {
         }
     }
 
+    #[allow(dead_code)]
     pub fn sample_rate(&self) -> usize {
         self.sample_rate
     }
@@ -1345,6 +1351,7 @@ impl DivineSphereSampleAdapter {
         self.engine.set_ambient_muted(muted);
     }
 
+    #[allow(dead_code)]
     pub fn reset(&mut self) {
         self.engine.reset();
         self.buf_l.fill(0.0);

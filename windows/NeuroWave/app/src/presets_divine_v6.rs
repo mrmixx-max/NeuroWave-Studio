@@ -14,6 +14,7 @@ pub enum DivineCarrierWaveV6 {
     HarmonicWarm,
 }
 
+#[allow(dead_code)]
 #[derive(Debug, Clone, Copy)]
 pub struct PhaseEvaluationV6 {
     pub phase_index: usize,

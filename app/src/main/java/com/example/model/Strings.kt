@@ -297,7 +297,7 @@ class Strings(
     val jsonSavedFileSuccess: String = extra.jsonSavedFileSuccess
     val jsonFileErrorPrefix: String = extra.jsonFileErrorPrefix
     val jsonShareChooserTitle: String = extra.jsonShareChooserTitle
-    val zipExportAllAction: String = extra.zipExportAllAction
+    val zipExportOwnAction: String = extra.zipExportOwnAction
 
     companion object {
         /** Wählt die passende Fassung. */
@@ -714,7 +714,7 @@ data class GuideAndTransferStrings(
     val jsonSavedFileSuccess: String,
     val jsonFileErrorPrefix: String,
     val jsonShareChooserTitle: String,
-    val zipExportAllAction: String
+    val zipExportOwnAction: String
 ) {
     companion object {
         val DE = GuideAndTransferStrings(
@@ -755,7 +755,7 @@ data class GuideAndTransferStrings(
             jsonSavedFileSuccess = "JSON-Datei erfolgreich gespeichert",
             jsonFileErrorPrefix = "Datei-Fehler",
             jsonShareChooserTitle = "Brainwave-Preset (.json) teilen",
-            zipExportAllAction = "Alle als ZIP"
+            zipExportOwnAction = "Eigene als ZIP"
         )
 
         val EN = GuideAndTransferStrings(
@@ -796,7 +796,7 @@ data class GuideAndTransferStrings(
             jsonSavedFileSuccess = "JSON file saved successfully",
             jsonFileErrorPrefix = "File error",
             jsonShareChooserTitle = "Share brainwave preset (.json)",
-            zipExportAllAction = "All as ZIP"
+            zipExportOwnAction = "Own as ZIP"
         )
     }
 }
