@@ -11,6 +11,12 @@ import com.example.audio.DspParams
 import com.example.audio.EnginePlaybackStatus
 import com.example.data.PreferencesRepository
 import com.example.data.PresetRepository
+import com.example.widget.WidgetStateStore
+import java.io.File
+import java.io.FileOutputStream
+import java.io.BufferedOutputStream
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 import com.example.model.AmbientLayers
 import com.example.model.AmbientScenePreset
 import com.example.model.BrainwaveBand
@@ -539,8 +545,35 @@ class NeuroWaveViewModel(application: Application) : AndroidViewModel(applicatio
      * Loads a complete multi-stage BrainwavePreset directly into the DSP Engine,
      * Oscilloscope, Audio Mixing Console (ambient + crossfader), and Session Timer!
      */
+    /** Widget-Deep-Link: startet die Sitzung direkt. */
+    fun launchProgramById(id: String) {
+        val program = _uiState.value.allPrograms.find { it.id == id }
+        if (program != null) applyBrainwaveProgram(program)
+    }
+
+    /**
+     * Exportiert mehrere gespeicherte Presets als ein ZIP.
+     * Nutzt exportProgramToJson; schreibt in cache und liefert den Pfad.
+     */
+    fun exportProgramsAsZip(programs: List<BrainwavePreset>): Result<File> = runCatching {
+        val context = getApplication<Application>()
+        val dir = File(context.cacheDir, "exports").apply { mkdirs() }
+        val zip = File(dir, "neuro-wave-presets.zip")
+        ZipOutputStream(BufferedOutputStream(FileOutputStream(zip))).use { zos ->
+            _uiState.value.allPrograms.forEachIndexed { i, program ->
+                val entry = ZipEntry("preset_$i.json")
+                zos.putNextEntry(entry)
+                zos.write(presetRepo.exportProgramToJson(program).toByteArray())
+                zos.closeEntry()
+            }
+        }
+        zip
+    }
+
     fun applyBrainwaveProgram(program: BrainwavePreset, autoPlay: Boolean = true, navigateToStudio: Boolean = true) {
-        val firstStage = program.stages.firstOrNull()
+            val context = getApplication<Application>()
+            WidgetStateStore.get(context).recordSession(program.id, program.name)
+            val firstStage = program.stages.firstOrNull()
         val isSleep = program.category == ProgramCategory.SLEEP
         _uiState.update { state ->
             state.copy(

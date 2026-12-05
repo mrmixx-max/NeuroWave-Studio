@@ -15,4 +15,6 @@
     <string name="notification_stop">Stopp</string>
     <string name="oscilloscope_cd">Echtzeit-Oszilloskop der Frequenzüberlagerung</string>
     <string name="ambient_artwork_cd">Atmosphärische Nordlicht-Klanglandschaft</string>
+<string name="widget_empty">Keine Sitzungen</string>
+    <string name="widget_session_default">NeuroWave</string>
 </resources>

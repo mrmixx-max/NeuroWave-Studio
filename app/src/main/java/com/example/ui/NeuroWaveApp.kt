@@ -111,11 +111,17 @@ private val navItems = listOf(
 
 @Composable
 fun NeuroWaveApp(
+    initialProgramId: String? = null,
     viewModel: NeuroWaveViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val playbackStatus by viewModel.playbackStatus.collectAsStateWithLifecycle()
     val oscilloscope by viewModel.oscilloscopeSnapshot.collectAsStateWithLifecycle()
+
+    // Widget-Deep-Link: startet die angetippte Sitzung direkt.
+    LaunchedEffect(initialProgramId) {
+        initialProgramId?.let { viewModel.launchProgramById(it) }
+    }
 
     val activeBeat = if (playbackStatus.isPlaying) playbackStatus.activeBeatHz else uiState.beatHz
     val activeBand = BrainwaveBand.fromBeatHz(activeBeat)

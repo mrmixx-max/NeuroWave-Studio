@@ -34,9 +34,22 @@
         </activity>
 
         <service
-            android:name=".audio.AudioEngineService"
-            android:exported="false"
-            android:foregroundServiceType="mediaPlayback" />
-    </application>
+                       android:name=".audio.AudioEngineService"
+                       android:exported="false"
+                       android:foregroundServiceType="mediaPlayback" />
+
+                   <!-- Widget: 1x1 Schnellzugriff auf die zuletzt gespielten Sitzungen -->
+                   <receiver
+                       android:name=".widget.NeuroWaveWidgetProvider"
+                       android:exported="false"
+                       android:label="NeuroWave Studio">
+                       <intent-filter>
+                           <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                       </intent-filter>
+                       <meta-data
+                           android:name="android.appwidget.provider"
+                           android:resource="@xml/widget_quick_sessions_info" />
+                   </receiver>
+               </application>
 
 </manifest>
