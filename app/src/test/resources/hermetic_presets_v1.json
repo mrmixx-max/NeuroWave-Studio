@@ -1,0 +1,306 @@
+{
+  "format": "neurowave_presets",
+  "version": 1,
+  "programs": [
+    {
+      "id": "hermetic_v1_stille_des_akasha",
+      "name": "Stille des Akasha",
+      "nameEn": "Stillness of Akasha",
+      "category": "DEPTH",
+      "description": "Gedankenleere und magischer Trancezustand, 40 Minuten, binaural. Bitte geschlossene Over-Ear-Kopfhörer ohne Active Noise Cancelling verwenden. Sphäre: Krone der Einsamkeit 136 (136,1 Hz). Ambient-Pegel: -14 dB. Haltung: „Ich bin der Mittelpunkt meines Körpers, ein ruhiger Punkt jenseits von Raum und Zeit.“ Ziel: tägliche Gedankenleere-Praxis und bewusstes Eintreten in das Akasha-Prinzip. Für sehr Geübte kann Phase 3 alternativ auf 0,5 Hz (Epsilon) gesenkt werden.",
+      "descriptionEn": "Thoughtless stillness and a magical trance state, 40 minutes, binaural. Please use closed over-ear headphones without active noise cancelling. Sphere: Crown of Solitude 136 (136.1 Hz). Recommended ambient level: -14 dB. Stance: “I am the centre of my body, a still point beyond space and time.” Goal: a daily practice of mental stillness and the conscious entry into the principle of Akasha. For advanced practitioners, phase 3 can alternatively be lowered to 0.5 Hz (epsilon).",
+      "isCustom": true,
+      "mode": "BINAURAL",
+      "defaultAmbientSound": "MONOCHORD",
+      "defaultCrossfade": 0.0,
+      "divineSphereIndex": 11,
+      "stages": [
+        {
+          "id": "stille_des_akasha_s1",
+          "label": "Reizreduktion & Brücke ins Unterbewusstsein",
+          "durationMinutes": 10,
+          "startBeatHz": 10.0,
+          "endBeatHz": 10.0,
+          "carrierHz": 136.1,
+          "isochronicDutyCycle": 0.5,
+          "gammaPulseOverlay": false
+        },
+        {
+          "id": "stille_des_akasha_s2",
+          "label": "Entkopplung des Alltagsbewusstseins",
+          "durationMinutes": 12,
+          "startBeatHz": 6.5,
+          "endBeatHz": 4.0,
+          "carrierHz": 136.1,
+          "isochronicDutyCycle": 0.5,
+          "gammaPulseOverlay": false
+        },
+        {
+          "id": "stille_des_akasha_s3",
+          "label": "Tiefe Akasha-Stille ohne Einschlafen",
+          "durationMinutes": 12,
+          "startBeatHz": 3.5,
+          "endBeatHz": 3.5,
+          "carrierHz": 136.1,
+          "isochronicDutyCycle": 0.5,
+          "gammaPulseOverlay": false
+        },
+        {
+          "id": "stille_des_akasha_s4",
+          "label": "Sanfte Schumann-Erdung & Rückkehr",
+          "durationMinutes": 6,
+          "startBeatHz": 7.83,
+          "endBeatHz": 10.0,
+          "carrierHz": 136.1,
+          "isochronicDutyCycle": 0.5,
+          "gammaPulseOverlay": false
+        }
+      ]
+    },
+    {
+      "id": "hermetic_v1_kosmische_sprache",
+      "name": "Kosmische Sprache",
+      "nameEn": "Cosmic Language",
+      "category": "MEDITATION",
+      "description": "Quabbalistische Schöpfung und Laut-Meditation, 35 Minuten, kombiniert (binaurale Phasenverschiebung plus isochrone Pulse). Mit Kopfhörern hören. Sphäre: Diamant-Logos 741 (741 Hz). Ambient-Pegel: -14 dB. Haltung: „Der Laut ist keine akustische Schwingung, sondern eine schöpferische Ur-Vibration.“ Ziel: Arbeit mit quabbalistischen Formeln, Mantren und bewusster Realitätsgestaltung.",
+      "descriptionEn": "Qabbalistic creation and sound meditation, 35 minutes, combined (binaural phase shift plus isochronic pulses). Listen with headphones. Sphere: Diamond Logos 741 (741 Hz). Recommended ambient level: -14 dB. Stance: “The sound is not an acoustic vibration, but a creative primordial vibration.” Goal: working with Qabbalistic formulas, mantras and conscious shaping of reality.",
+      "isCustom": true,
+      "mode": "HYBRID",
+      "defaultAmbientSound": "CRYSTAL",
+      "defaultCrossfade": 0.0,
+      "divineSphereIndex": 3,
+      "stages": [
+        {
+          "id": "kosmische_sprache_s1",
+          "label": "Hemisphären-Synchronisation & Eintritt in die Meditation",
+          "durationMinutes": 10,
+          "startBeatHz": 10.0,
+          "endBeatHz": 7.5,
+          "carrierHz": 264.0,
+          "isochronicDutyCycle": 0.5,
+          "gammaPulseOverlay": false
+        },
+        {
+          "id": "kosmische_sprache_s2",
+          "label": "Innere Führung, Intuition & quabbalistische Laut-Imagination",
+          "durationMinutes": 15,
+          "startBeatHz": 5.5,
+          "endBeatHz": 5.5,
+          "carrierHz": 264.0,
+          "isochronicDutyCycle": 0.5,
+          "gammaPulseOverlay": false
+        },
+        {
+          "id": "kosmische_sprache_s3",
+          "label": "Neuronale Kohärenz zwischen Kortex und Thalamus zur Versiegelung der Schöpfungsabsicht",
+          "durationMinutes": 10,
+          "startBeatHz": 40.0,
+          "endBeatHz": 40.0,
+          "carrierHz": 264.0,
+          "isochronicDutyCycle": 0.5,
+          "gammaPulseOverlay": false
+        }
+      ]
+    },
+    {
+      "id": "hermetic_v1_tetrapolarer_magnet",
+      "name": "Tetrapolarer Magnet",
+      "nameEn": "Tetrapolar Magnet",
+      "category": "EQUILIBRIUM",
+      "description": "Elementare Balance und Erdung, 30 Minuten, bilateral 3D (weiches Wandern zwischen links und rechts). Mit Kopfhörern hören. Sphäre: Astral-Schachbrett 432 (432 Hz). Ambient-Pegel: -13 dB. Haltung: „Ordnung beginnt im Gleichgewicht der inneren Kräfte.“ Ziel: tägliche Elementeharmonisierung, Ausgleich nach intensiver Energiearbeit und Erdung bei innerer Unruhe.",
+      "descriptionEn": "Elemental balance and grounding, 30 minutes, bilateral 3D (a soft wandering between left and right). Listen with headphones. Sphere: Astral Chessboard 432 (432 Hz). Recommended ambient level: -13 dB. Stance: “Order begins in the balance of the inner forces.” Goal: daily elemental harmonisation, balance after intense energy work and grounding in inner restlessness.",
+      "isCustom": true,
+      "mode": "BILATERAL",
+      "defaultAmbientSound": "HARMONIC_DRONE",
+      "defaultCrossfade": 0.0,
+      "divineSphereIndex": 1,
+      "stages": [
+        {
+          "id": "tetrapolarer_magnet_s1",
+          "label": "Zentrierung, mentale Stabilität & Struktur (Erde)",
+          "durationMinutes": 10,
+          "startBeatHz": 12.0,
+          "endBeatHz": 12.0,
+          "carrierHz": 216.0,
+          "isochronicDutyCycle": 0.5,
+          "gammaPulseOverlay": false
+        },
+        {
+          "id": "tetrapolarer_magnet_s2",
+          "label": "Tiefe Erdung & Ausgleich polarer Spannungen (Wasser/Feuer)",
+          "durationMinutes": 12,
+          "startBeatHz": 7.83,
+          "endBeatHz": 7.83,
+          "carrierHz": 216.0,
+          "isochronicDutyCycle": 0.5,
+          "gammaPulseOverlay": false
+        },
+        {
+          "id": "tetrapolarer_magnet_s3",
+          "label": "Herz-Kohärenz, Entspannung & Integration von Körper und Geist (Luft)",
+          "durationMinutes": 8,
+          "startBeatHz": 10.5,
+          "endBeatHz": 10.5,
+          "carrierHz": 216.0,
+          "isochronicDutyCycle": 0.5,
+          "gammaPulseOverlay": false
+        }
+      ]
+    },
+    {
+      "id": "hermetic_v1_lockerung_der_matrizen",
+      "name": "Lockerung der Matrizen",
+      "nameEn": "Loosening of the Matrices",
+      "category": "DEPTH",
+      "description": "Mentale und astrale Projektion, 40 Minuten, binaural. Mit Kopfhörern hören. Sphäre: Paradox-Äther 417 (417 Hz). Ambient-Pegel: -14 dB. Haltung: „Der Körper ruht; das Bewusstsein tritt frei durch die Schwelle.“ Ziel: gezielte Übungen zur Bewusstseinsversetzung, Mentalreisen und luzide Schwellenzustände.",
+      "descriptionEn": "Mental and astral projection, 40 minutes, binaural. Listen with headphones. Sphere: Paradox Aether 417 (417 Hz). Recommended ambient level: -14 dB. Stance: “The body rests; consciousness passes freely through the threshold.” Goal: focused exercises for shifting consciousness, mental journeys and lucid threshold states.",
+      "isCustom": true,
+      "mode": "BINAURAL",
+      "defaultAmbientSound": "SPACE_DRONE",
+      "defaultCrossfade": 0.0,
+      "divineSphereIndex": 5,
+      "stages": [
+        {
+          "id": "lockerung_der_matrizen_s1",
+          "label": "Sanftes Loslassen des physischen Körpergefühls & Einstieg in die Projektionsschwelle",
+          "durationMinutes": 10,
+          "startBeatHz": 10.0,
+          "endBeatHz": 7.0,
+          "carrierHz": 208.5,
+          "isochronicDutyCycle": 0.5,
+          "gammaPulseOverlay": false
+        },
+        {
+          "id": "lockerung_der_matrizen_s2",
+          "label": "Zentrum für mentale und astrale Projektion sowie lebendige innere Bilder",
+          "durationMinutes": 15,
+          "startBeatHz": 6.3,
+          "endBeatHz": 6.3,
+          "carrierHz": 208.5,
+          "isochronicDutyCycle": 0.5,
+          "gammaPulseOverlay": false
+        },
+        {
+          "id": "lockerung_der_matrizen_s3",
+          "label": "Tiefe Entkopplung (Enkephalin-Bereich) bei wachem Geist",
+          "durationMinutes": 10,
+          "startBeatHz": 4.0,
+          "endBeatHz": 4.0,
+          "carrierHz": 208.5,
+          "isochronicDutyCycle": 0.5,
+          "gammaPulseOverlay": false
+        },
+        {
+          "id": "lockerung_der_matrizen_s4",
+          "label": "Sanfte Rückkehr & Re-Integration der Matrizen",
+          "durationMinutes": 5,
+          "startBeatHz": 8.5,
+          "endBeatHz": 12.0,
+          "carrierHz": 208.5,
+          "isochronicDutyCycle": 0.5,
+          "gammaPulseOverlay": false
+        }
+      ]
+    },
+    {
+      "id": "hermetic_v1_theta_gamma_gnosis",
+      "name": "Theta-Gamma-Gnosis",
+      "nameEn": "Theta-Gamma Gnosis",
+      "category": "MEDITATION",
+      "description": "Neurognostische Synchronisation, 45 Minuten, kombiniert (binaurale Phasenverschiebung plus isochrone Pulse). Mit Kopfhörern hören. Sphäre: Kronen-Singularität 963 (963 Hz). Ambient-Pegel: -13 dB. Haltung: „Nicht greifen, sondern empfangen – in der Kohärenz öffnet sich das Tor.“ Ziel: tiefe Invokationen, Sigillen-Aufladung und transformative Bewusstseinsarbeit.",
+      "descriptionEn": "Neurognostic synchronisation, 45 minutes, combined (binaural phase shift plus isochronic pulses). Listen with headphones. Sphere: Crown Singularity 963 (963 Hz). Recommended ambient level: -13 dB. Stance: “Do not grasp, but receive – in coherence the gate opens.” Goal: deep invocations, sigil charging and transformative work on consciousness.",
+      "isCustom": true,
+      "mode": "HYBRID",
+      "defaultAmbientSound": "CATHEDRAL_ORGAN",
+      "defaultCrossfade": 0.0,
+      "divineSphereIndex": 31,
+      "stages": [
+        {
+          "id": "theta_gamma_gnosis_s1",
+          "label": "Langsames Absinken vom fokussierten Low-Beta in den tiefen Theta-Zustand",
+          "durationMinutes": 12,
+          "startBeatHz": 14.0,
+          "endBeatHz": 6.0,
+          "carrierHz": 240.75,
+          "isochronicDutyCycle": 0.5,
+          "gammaPulseOverlay": false
+        },
+        {
+          "id": "theta_gamma_gnosis_s2",
+          "label": "Symbolische Fokussierung & innere Aufladung",
+          "durationMinutes": 15,
+          "startBeatHz": 6.0,
+          "endBeatHz": 6.0,
+          "carrierHz": 240.75,
+          "isochronicDutyCycle": 0.5,
+          "gammaPulseOverlay": false
+        },
+        {
+          "id": "theta_gamma_gnosis_s3",
+          "label": "Höhepunkt der Synchronisation (Kohärenz-Schleuse / Gnosis)",
+          "durationMinutes": 10,
+          "startBeatHz": 40.0,
+          "endBeatHz": 40.0,
+          "carrierHz": 240.75,
+          "isochronicDutyCycle": 0.5,
+          "gammaPulseOverlay": false
+        },
+        {
+          "id": "theta_gamma_gnosis_s4",
+          "label": "Erdung & Integration des Erlebten",
+          "durationMinutes": 8,
+          "startBeatHz": 10.0,
+          "endBeatHz": 10.0,
+          "carrierHz": 240.75,
+          "isochronicDutyCycle": 0.5,
+          "gammaPulseOverlay": false
+        }
+      ]
+    },
+    {
+      "id": "hermetic_v1_smaragden_alchemie",
+      "name": "Smaragden-Alchemie",
+      "nameEn": "Emerald Alchemy",
+      "category": "MOOD",
+      "description": "Wohlstands- und Transformations-Resonanz, 30 Minuten, monaural (auch ohne Kopfhörer nutzbar). Sphäre: Aura Solaris 528 (528 Hz). Ambient-Pegel: -13 dB. Haltung: „Fülle ist eine Ausrichtung, kein Kampf.“ Ziel: tägliche Manifestations-, Spiegel- und Fülle-Rituale.",
+      "descriptionEn": "Abundance and transformation resonance, 30 minutes, monaural (usable without headphones). Sphere: Aura Solaris 528 (528 Hz). Recommended ambient level: -13 dB. Stance: “Abundance is an alignment, not a struggle.” Goal: daily manifestation, mirror and abundance rituals.",
+      "isCustom": true,
+      "mode": "MONAURAL",
+      "defaultAmbientSound": "CELESTIAL_PAD",
+      "defaultCrossfade": 0.0,
+      "divineSphereIndex": 18,
+      "stages": [
+        {
+          "id": "smaragden_alchemie_s1",
+          "label": "Stabilisierung im Hier und Jetzt",
+          "durationMinutes": 10,
+          "startBeatHz": 7.83,
+          "endBeatHz": 7.83,
+          "carrierHz": 264.0,
+          "isochronicDutyCycle": 0.5,
+          "gammaPulseOverlay": false
+        },
+        {
+          "id": "smaragden_alchemie_s2",
+          "label": "Maximale Suggestibilität für die Visualisierung des gewünschten Zustands",
+          "durationMinutes": 12,
+          "startBeatHz": 6.5,
+          "endBeatHz": 6.5,
+          "carrierHz": 264.0,
+          "isochronicDutyCycle": 0.5,
+          "gammaPulseOverlay": false
+        },
+        {
+          "id": "smaragden_alchemie_s3",
+          "label": "Entspannter Optimismus & Verankerung",
+          "durationMinutes": 8,
+          "startBeatHz": 10.5,
+          "endBeatHz": 10.5,
+          "carrierHz": 264.0,
+          "isochronicDutyCycle": 0.5,
+          "gammaPulseOverlay": false
+        }
+      ]
+    }
+  ]
+}
