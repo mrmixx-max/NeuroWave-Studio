@@ -91,7 +91,7 @@ class LanguageSwitchTest {
         assertEquals(Lang.DE, Lang.fromCode("klingonisch"))
     }
 
-    // ---------- Inhalte: 64 Programme ----------
+    // ---------- Inhalte: 87 Programme (64 + 23 aus Vol. 3) ----------
 
     @Test
     fun `alle 38 Packs haben einen eigenen englischen Titel`() {

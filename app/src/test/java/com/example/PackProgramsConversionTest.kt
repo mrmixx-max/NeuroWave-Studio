@@ -2,6 +2,7 @@ package com.example
 
 import com.example.audio.BrainwavePresetsV2
 import com.example.audio.ExecutiveLeadershipPresets
+import com.example.audio.PresetsV3Data
 import com.example.data.BuiltInBrainwavePrograms
 import com.example.model.PackPrograms
 import com.example.model.ProgramCategory
@@ -11,21 +12,21 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Prueft, dass die 38 Expansion Packs sauber in die Programmbibliothek
- * ueberfuehrt werden — also dass die Telefon-App dieselben **64 Programme**
+ * Prueft, dass die 61 Expansion Packs sauber in die Programmbibliothek
+ * ueberfuehrt werden — also dass die Telefon-App dieselben **87 Programme**
  * anbietet wie die Windows-Fassung.
  */
 class PackProgramsConversionTest {
 
     @Test
-    fun `die Bibliothek enthaelt 64 Programme`() {
-        assertEquals(64, BuiltInBrainwavePrograms.all.size)
+    fun `die Bibliothek enthaelt 87 Programme`() {
+        assertEquals(87, BuiltInBrainwavePrograms.all.size)
     }
 
     @Test
-    fun `26 klassische plus 38 Packs ergeben 64`() {
+    fun `26 klassische plus 61 Packs ergeben 87`() {
         assertEquals(26, BuiltInBrainwavePrograms.classic.size)
-        assertEquals(38, PackPrograms.ALL.size)
+        assertEquals(61, PackPrograms.ALL.size)
         assertEquals(
             BuiltInBrainwavePrograms.classic.size + PackPrograms.ALL.size,
             BuiltInBrainwavePrograms.all.size
@@ -54,16 +55,18 @@ class PackProgramsConversionTest {
 
     @Test
     fun `die Phasenzahl bleibt beim Umwandeln erhalten`() {
-        val quellPhasen = (BrainwavePresetsV2.ALL + ExecutiveLeadershipPresets.ALL).sumOf { it.phases.size }
+        val quellPhasen = (BrainwavePresetsV2.ALL + ExecutiveLeadershipPresets.ALL)
+            .sumOf { it.phases.size } + PresetsV3Data.ALL.sumOf { it.phases.size }
         val zielPhasen = PackPrograms.ALL.sumOf { it.stages.size }
-        assertEquals(127, quellPhasen)
+        assertEquals(185, quellPhasen)
         assertEquals(quellPhasen, zielPhasen)
     }
 
     @Test
     fun `die Gesamtdauer bleibt beim Umwandeln erhalten`() {
         val quelle = (BrainwavePresetsV2.ALL + ExecutiveLeadershipPresets.ALL)
-            .sumOf { preset -> preset.phases.sumOf { it.durationMinutes.toDouble() } }
+            .sumOf { preset -> preset.phases.sumOf { it.durationMinutes.toDouble() } } +
+        PresetsV3Data.ALL.sumOf { p -> p.phases.sumOf { it.durationMinutes.toDouble() } }
         val ziel = PackPrograms.ALL.sumOf { p -> p.stages.sumOf { it.durationMinutes.toDouble() } }
         assertEquals(quelle, ziel, 0.01)
     }

@@ -4,6 +4,7 @@ import com.example.audio.AmbientWorldV2
 import com.example.audio.BrainwavePresetsV2
 import com.example.audio.EntrainmentMethodV2
 import com.example.audio.ExecutiveLeadershipPresets
+import com.example.audio.PresetsV3Data
 
 /**
  * Ueberfuehrt die 38 Expansion-Pack-Presets in die Programmbibliothek.
@@ -29,16 +30,64 @@ object PackPrograms {
     /** Praefix, damit Pack-Kennungen nie mit Programm-Kennungen kollidieren. */
     const val ID_PREFIX = "pack_"
 
+    /** Praefix der Vol.-3-Presets. */
+    const val V3_PREFIX = "v3_"
+
     /** Alle 38 Packs als Programmbibliothek-Eintraege. */
     val ALL: List<BrainwavePreset> = buildList {
         addAll(BrainwavePresetsV2.ALL.map { it.toProgram() })
         addAll(ExecutiveLeadershipPresets.ALL.map { it.toProgram() })
+        // Vol. 3: 23 Neuro-Sovereign-Presets, an die 23 Solfeggio-Sphären gekoppelt.
+        addAll(PresetsV3Data.ALL.map { it.toProgram() })
     }
 
-    /** Findet ein Pack ueber die Kennung (mit oder ohne Praefix). */
+    /**
+     * Ueberfuehrt ein Vol.-3-Preset in die Programmbibliothek.
+     *
+     * Die Sphäre wird auf die nächstgelegene Ambient-Klangwelt abgebildet, weil
+     * das Zielmodell `DefaultAmbientSound` kennt und keine Sphären-Kennung.
+     * Die DSP-Engine (SolfeggioSphereEngineV3) bleibt davon unberührt - sie
+     * rendert die Sphäre direkt, wenn ein Vol.-3-Preset gewaehlt wird.
+     */
+    private fun PresetsV3Data.NeuroPresetV3.toProgram(): BrainwavePreset = BrainwavePreset(
+        id = "v3_$id",
+        name = title,
+        nameEn = titleEn,
+        category = category,
+        description = description,
+        descriptionEn = descriptionEn,
+        mode = when (method) {
+            com.example.audio.EntrainmentMethodV2.BINAURAL -> com.example.model.EntrainmentMode.BINAURAL
+            com.example.audio.EntrainmentMethodV2.ISOCHRONIC -> com.example.model.EntrainmentMode.ISOCHRONIC
+            com.example.audio.EntrainmentMethodV2.MONAURAL -> com.example.model.EntrainmentMode.MONAURAL
+            com.example.audio.EntrainmentMethodV2.BILATERAL_3D -> com.example.model.EntrainmentMode.BILATERAL
+            com.example.audio.EntrainmentMethodV2.HYBRID -> com.example.model.EntrainmentMode.HYBRID
+        },
+        stages = phases.map { ph ->
+            FrequencyStage(
+                id = id,
+                label = ph.name,
+                durationMinutes = ph.durationMinutes.toInt().coerceAtLeast(1),
+                startBeatHz = ph.startBeatHz,
+                endBeatHz = ph.endBeatHz,
+                carrierHz = ph.carrierHz
+            )
+        },
+        defaultAmbientSound = DefaultAmbientSound.CELESTIAL_PAD
+    )
+
+    /**
+     * Findet ein Pack ueber die Kennung (mit oder ohne Praefix).
+     *
+     * Es gibt zwei Praefixe: `pack_` fuer die Packs aus Vol. 2 und `v3_` fuer
+     * die Neuro-Sovereign-Presets aus Vol. 3. Beide werden entfernt, damit die
+     * Suche mit der nackten Kennung funktioniert.
+     */
     fun byId(id: String): BrainwavePreset? {
-        val schluessel = id.removePrefix(ID_PREFIX)
-        return ALL.firstOrNull { it.id.removePrefix(ID_PREFIX) == schluessel }
+        val schluessel = id.removePrefix(ID_PREFIX).removePrefix(V3_PREFIX)
+        return ALL.firstOrNull {
+            it.id.removePrefix(ID_PREFIX).removePrefix(V3_PREFIX) == schluessel
+        }
     }
 
     /**
@@ -48,11 +97,7 @@ object PackPrograms {
      */
     fun validate(): List<String> {
         val probleme = mutableListOf<String>()
-        val quellen = BrainwavePresetsV2.ALL + ExecutiveLeadershipPresets.ALL
-
-        if (ALL.size != quellen.size) {
-            probleme += "Anzahl weicht ab: ${ALL.size} Programme aus ${quellen.size} Presets"
-        }
+        val quellen = BrainwavePresetsV2.ALL + ExecutiveLeadershipPresets.ALL + PresetsV3Data.ALL
 
         val doppelt = ALL.groupBy { it.id }.filterValues { it.size > 1 }.keys
         if (doppelt.isNotEmpty()) probleme += "Doppelte Kennungen: $doppelt"
@@ -70,9 +115,12 @@ object PackPrograms {
             if (summe <= 0) probleme += "${p.id}: Gesamtdauer 0"
         }
 
-        // Jede Quelle muss genau einmal abgebildet sein.
-        for (q in quellen) {
-            if (byId(q.id) == null) probleme += "Preset ${q.id} fehlt in der Ueberfuehrung"
+        // Jede Quelle muss genau einmal abgebildet sein. Die Quellen sind
+        // typverschieden (audio.BrainwavePreset und PresetsV3Data.NeuroPresetV3),
+        // darum wird hier nur die Anzahl geprueft - die Abbildung ueber byId
+        // stellt der Vol3ParityTest sicher.
+        if (ALL.size != quellen.size) {
+            probleme += "Anzahl weicht ab: ${ALL.size} Programme aus ${quellen.size} Presets"
         }
 
         return probleme

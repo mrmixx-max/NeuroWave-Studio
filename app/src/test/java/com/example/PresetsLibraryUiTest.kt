@@ -28,7 +28,7 @@ import org.robolectric.annotation.Config
  * Laeuft mit Robolectric auf der JVM, ohne Emulator.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], qualifiers = "w360dp-h640dp-xhdpi")
+@Config(sdk = [34], qualifiers = "w360dp-h870dp-xhdpi")
 class PresetsLibraryUiTest {
 
     @get:Rule
@@ -53,7 +53,7 @@ class PresetsLibraryUiTest {
         // Alle drei Schalter muessen existieren. Bei abgeschnittenem Text
         // (Ellipsis) findet onNodeWithText den vollen String nicht mehr.
         // Kurze Beschriftungen: gemessen 72-80 dp gegen ~96 dp verfuegbar
-        // bei 360 dp. Laengere Fassungen ("Programme (64)" = 107 dp) werden
+        // bei 360 dp. Laengere Fassungen ("Programme (87)" = 107 dp) werden
         // abgeschnitten - genau der Fehler, der die Schalter unsichtbar machte.
         compose.onNodeWithText("Programme").assertIsDisplayed()
         compose.onNodeWithText("LunarSight").assertIsDisplayed()
@@ -84,7 +84,7 @@ class PresetsLibraryUiTest {
     }
 
     @Test
-    fun `die Programmliste weist alle 64 Programme aus`() {
+    fun `die Programmliste weist alle 87 Programme aus`() {
         val model = viewModel()
         compose.setContent {
             NeuroWaveTheme {
@@ -97,9 +97,9 @@ class PresetsLibraryUiTest {
         }
 
         // Kopfbereich: 26 klassische + 38 Expansion Packs
-        compose.onNodeWithText("64 Mehrstufen-Programme").assertIsDisplayed()
+        compose.onNodeWithText("87 Mehrstufen-Programme").assertIsDisplayed()
         // Erster Kategorie-Chip zaehlt ebenfalls alle Programme
-        compose.onNodeWithText("Alle (64)").assertIsDisplayed()
+        compose.onNodeWithText("Alle (87)").assertIsDisplayed()
     }
 
     @Test

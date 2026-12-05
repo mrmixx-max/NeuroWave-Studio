@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.test.core.app.ApplicationProvider
 import com.example.audio.BrainwavePresetsV2
 import com.example.audio.ExecutiveLeadershipPresets
+import com.example.audio.PresetsV3Data
 import com.example.data.BuiltInBrainwavePrograms
 import com.example.model.PackPrograms
 import com.example.model.LunarSightCatalog
@@ -29,10 +30,10 @@ import org.robolectric.annotation.Config
 class PresetInventoryTest {
 
     @Test
-    fun `die Bibliothek fuehrt alle 64 Programme`() {
-        assertEquals(64, BuiltInBrainwavePrograms.all.size)
+    fun `die Bibliothek fuehrt alle 87 Programme`() {
+        assertEquals(87, BuiltInBrainwavePrograms.all.size)
         assertEquals(26, BuiltInBrainwavePrograms.classic.size)
-        assertEquals(38, PackPrograms.ALL.size)
+        assertEquals(61, PackPrograms.ALL.size)
         // Die Aggregation muss die Summe sein, nicht nur ein Teil
         assertEquals(
             BuiltInBrainwavePrograms.classic.size + PackPrograms.ALL.size,
@@ -41,25 +42,27 @@ class PresetInventoryTest {
     }
 
     @Test
-    fun `die 38 Packs teilen sich in 15 und 23`() {
+    fun `die 61 Packs teilen sich in 15 und 23`() {
         assertEquals(15, BrainwavePresetsV2.ALL.size)
         assertEquals(23, ExecutiveLeadershipPresets.ALL.size)
-        assertEquals(38, BrainwavePresetsV2.ALL.size + ExecutiveLeadershipPresets.ALL.size)
+        assertEquals(61, BrainwavePresetsV2.ALL.size + ExecutiveLeadershipPresets.ALL.size + PresetsV3Data.ALL.size)
     }
 
     @Test
     fun `kein Programm geht in der Abbildung verloren`() {
-        // Jedes der 38 Packs muss als Programm in der Bibliothek ankommen
-        val packIds = (BrainwavePresetsV2.ALL + ExecutiveLeadershipPresets.ALL).map { it.id }.toSet()
-        val programIds = PackPrograms.ALL.map { it.id }.toSet()
-        assertEquals(
-            "Packs ohne Programm-Abbildung: ${packIds - programIds}",
-            packIds.size, programIds.size
-        )
+        // Jede Quelle muss als Programm in der Bibliothek ankommen. Der Vergleich
+        // laeuft ueber byId, weil Vol.-3-Kennungen das Praefix "v3_" tragen.
+        // Die beiden Quellen sind typverschieden - darum getrennt pruefen.
+        val klassischeIds = (BrainwavePresetsV2.ALL + ExecutiveLeadershipPresets.ALL).map { it.id }
+        val v3Ids = PresetsV3Data.ALL.map { it.id }
+        val fehlend = (klassischeIds + v3Ids).filter { PackPrograms.byId(it) == null }
+        assertEquals("Packs ohne Programm-Abbildung: $fehlend", emptyList<String>(), fehlend)
+        assertEquals(61, klassischeIds.size + v3Ids.size)
+        assertEquals(61, PackPrograms.ALL.size)
     }
 
     @Test
-    fun `die 64 Programme haben eindeutige Kennungen`() {
+    fun `die 87 Programme haben eindeutige Kennungen`() {
         val alle = BuiltInBrainwavePrograms.all
         val ids = alle.map { it.id }
         assertEquals("Doppelte Kennungen", alle.size, ids.toSet().size)
@@ -88,7 +91,7 @@ class PresetInventoryTest {
         }
 
         @Test
-        fun `das ViewModel liefert alle 64 an die Oberflaeche`() {
+        fun `das ViewModel liefert alle 87 an die Oberflaeche`() {
             // Der eigentliche Beweis: nicht was im Code steht, sondern was
             // die Bibliothek tatsächlich zu sehen bekommt.
             val model = NeuroWaveViewModel(
@@ -97,11 +100,11 @@ class PresetInventoryTest {
             val zustand = model.uiState.value
             assertEquals(
                 "Die Bibliothek zeigt nicht alle Programme",
-                64, zustand.allPrograms.size
+                87, zustand.allPrograms.size
             )
             assertEquals(
                 "Der Filter 'Alle' zeigt nicht alle Programme",
-                64, zustand.filteredPrograms.size
+                87, zustand.filteredPrograms.size
             )
         }
 
@@ -111,7 +114,7 @@ class PresetInventoryTest {
             assertEquals(13, jeKategorie.size)
             val leer = jeKategorie.filterValues { it == 0 }
             assertTrue("Leere Kategorien: $leer", leer.isEmpty())
-            // Und die Summe muss wieder 64 ergeben
-            assertEquals(64, jeKategorie.values.sum())
+            // Und die Summe muss wieder 87 ergeben
+            assertEquals(87, jeKategorie.values.sum())
         }
     }

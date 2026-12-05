@@ -180,7 +180,7 @@ class StringsCompletenessTest {
             // Gemessen mit plus_jakarta_sans bei 14 sp:
             //   "Programme"   80 dp   "LunarSight" 70 dp   "Packs (38)" 68 dp
             // Verfuegbar bei 360 dp Breite: rund 96 dp je Umschalter.
-            // "Programme (64)" waere 107 dp und "LunarSight (35)" 98 dp -
+            // "Programme (87)" waere 107 dp und "LunarSight (35)" 98 dp -
             // beide werden abgeschnitten. Genau das hat die Schalter schon
             // einmal unsichtbar gemacht, daher hier die harte Grenze.
             val grenze = 12
