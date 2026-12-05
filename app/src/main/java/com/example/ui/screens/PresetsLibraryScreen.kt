@@ -3,6 +3,8 @@ package com.example.ui.screens
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
+import androidx.core.content.FileProvider
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -160,9 +162,47 @@ fun PresetsLibraryScreen(
                             color = Color.White
                         )
                     }
-                }
+                                    }
 
-                // Segmented Sub-Tab Bar
+                                    // Batch-Export: mehrere gespeicherte Presets als ZIP
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(top = 8.dp)
+                                            .clickable {
+                                                val file = viewModel.exportProgramsAsZip(uiState.allPrograms).getOrNull() ?: return@clickable
+                                                                            val uri = FileProvider.getUriForFile(
+                                                    context,
+                                                    "${context.packageName}.fileprovider",
+                                                    file
+                                                )
+                                                val intent = Intent(Intent.ACTION_SEND).apply {
+                                                    type = "application/zip"
+                                                    putExtra(Intent.EXTRA_STREAM, uri)
+                                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                                }
+                                                context.startActivity(
+                                                    Intent.createChooser(intent, "Presets exportieren")
+                                                )
+                                            }
+                                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Filled.Share,
+                                            contentDescription = "Alle als ZIP exportieren",
+                                            tint = AccentPrimary,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                        Text(
+                                            text = "Alle als ZIP exportieren",
+                                            style = MaterialTheme.typography.labelLarge,
+                                            color = AccentPrimary
+                                        )
+                                    }
+
+                                    // Segmented Sub-Tab Bar
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
