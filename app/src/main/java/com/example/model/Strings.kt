@@ -336,10 +336,10 @@ class Strings(
             favoriteAdd = "Als Favorit merken", favoriteRemove = "Aus Favoriten entfernen",
 
             packsKicker = "EXPANSION PACKS",
-            packsHint = "Tippe eine Karte an, um Phasen, Frequenzverlauf und Übernahme in den Studio-Modus zu sehen.",
+            packsHint = "Tippe eine Karte an: Phasen und Frequenzverlauf erscheinen, „Im Studio starten“ übernimmt alle Phasen und beginnt sofort.",
             packDuration = "Dauer", packMethod = "Methode", packCarrier = "Träger",
             packWave = "Welle", packAmbient = "Ambient", packLevel = "Pegel",
-            packPhases = "PHASEN", packClose = "Schließen", packApply = "Im Studio anwenden",
+            packPhases = "PHASEN", packClose = "Schließen", packApply = "Im Studio starten",
 
             studioHeadphones = "Kopfhörer", studioNoHeadphones = "Ohne Kopfhörer",
             studioEndless = "Endlos", studioTimerLabel = "Timer",
@@ -495,10 +495,10 @@ class Strings(
             favoriteAdd = "Add to favourites", favoriteRemove = "Remove from favourites",
 
             packsKicker = "EXPANSION PACKS",
-            packsHint = "Tap a card to see its phases, frequency curve and how to transfer it to the Studio.",
+            packsHint = "Tap a card to see its phases and frequency curve — \u201cStart in Studio\u201d transfers every phase and begins at once.",
             packDuration = "Duration", packMethod = "Method", packCarrier = "Carrier",
             packWave = "Wave", packAmbient = "Ambient", packLevel = "Level",
-            packPhases = "PHASES", packClose = "Close", packApply = "Apply in Studio",
+            packPhases = "PHASES", packClose = "Close", packApply = "Start in Studio",
 
             studioHeadphones = "Headphones", studioNoHeadphones = "Without headphones",
             studioEndless = "Endless", studioTimerLabel = "Timer",

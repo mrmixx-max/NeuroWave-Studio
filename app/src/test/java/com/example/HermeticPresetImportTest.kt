@@ -8,6 +8,7 @@ import com.example.model.DefaultAmbientSound
 import com.example.model.EntrainmentMode
 import com.example.model.HermeticPresetsV1
 import com.example.model.ProgramCategory
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -100,9 +101,19 @@ class HermeticPresetImportTest {
 
     @Test
     fun importSpeichertAlleSechsAlsEigeneProgramme() {
-        val imported = runBlocking { repo().importProgramsFromJson(bundleText()) }.getOrThrow()
+        val repo = repo()
+        val imported = runBlocking { repo.importProgramsFromJson(bundleText()) }.getOrThrow()
         assertEquals(expected.size, imported.size)
         assertTrue(imported.all { it.isCustom })
+
+        // Aufraeumen ist hier Pflicht, nicht Hoeflichkeit: die importierten
+        // Programme liegen in den Einstellungen des Testgeraets und bleiben dort
+        // fuer alle folgenden Testklassen derselben JVM liegen. Die Bibliothek
+        // zeigte danach 195 statt 189 Programme, und die Layout-Pruefungen auf
+        // 360 dp schlugen fehl, sobald der Zaehler in den Kopfzeilen auftauchte.
+        runBlocking { imported.forEach { repo.deleteCustomProgram(it.id) } }
+        val rest = runBlocking { repo.customProgramsFlow.first() }
+        assertEquals("Import-Test hat eigene Programme hinterlassen", 0, rest.size)
     }
 
     @Test

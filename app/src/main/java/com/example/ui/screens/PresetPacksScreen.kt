@@ -60,6 +60,7 @@ import com.example.audio.taglineFor
 import com.example.audio.titleFor
 import com.example.model.BrainwaveBand
 import com.example.model.Lang
+import com.example.model.PackPrograms
 import com.example.model.CarrierWaveform
 import com.example.model.EntrainmentMode
 import com.example.ui.theme.ObsidianBorder
@@ -628,17 +629,40 @@ private fun Pill(text: String, color: Color, background: Color) {
 // ===========================================================================
 
 /**
- * Uebernimmt ein Pack-Preset in den Studio-Modus: Methode, Traegerfrequenz,
- * Wellenform, Start-Schwebung und Ambient-Pegel. Danach wechselt die App
- * in den Studio-Tab, wo die Wiedergabe gestartet werden kann.
+ * Uebernimmt ein Pack-Preset in den Studio-Modus und startet die Wiedergabe.
+ *
+ * Der Weg fuehrt ueber [PackPrograms.byId] und
+ * [NeuroWaveViewModel.applyBrainwaveProgram]: nur so kommen alle Phasen, ihre
+ * Dauern und der Programmtimer in die Engine.
+ *
+ * Ein Umsetzen der Einzelwerte (Methode, Traeger, Startschwebung) setzt allein
+ * die erste Phase — die Mehrphasen-Rampe ginge verloren. Und weil in jenem Weg
+ * niemand den Start ausloest, blieb die Wiedergabe nach dem Tippen stehen: die
+ * Karte uebernahm Werte, aber es war nichts zu hoeren.
+ *
+ * Der Pegel wird vorher gesetzt: [NeuroWaveViewModel.applyBrainwaveProgram]
+ * behaelt ambientVolume bei, uebernimmt aber Klangwelt, Sphaere und Crossfader
+ * aus dem Programm.
  */
 private fun applyPresetToStudio(viewModel: NeuroWaveViewModel, preset: V2Preset) {
+    viewModel.setAmbientVolume(10f.pow(preset.defaultAmbientDb / 20f).coerceIn(0f, 1f))
+
+    val program = PackPrograms.byId(preset.id)
+    if (program != null) {
+        // autoPlay = true: der Knopf traegt ein Abspielsymbol und heisst
+        // "Im Studio starten" — also muss er auch starten.
+        viewModel.applyBrainwaveProgram(program, autoPlay = true, navigateToStudio = true)
+        return
+    }
+
+    // Rueckfall fuer ein Pack ohne Bibliothekseintrag: Einzelwerte setzen und
+    // wenigstens den Start ausloesen, damit der Knopf nie wirkungslos bleibt.
     viewModel.setEntrainmentMode(mapMethod(preset.method))
     viewModel.setCarrierWaveform(mapWaveform(preset.carrierWave))
     viewModel.setCarrierHz(preset.phases.first().carrierHz)
     viewModel.setBeatHz(preset.phases.first().startBeatHz)
-    viewModel.setAmbientVolume(10f.pow(preset.defaultAmbientDb / 20f).coerceIn(0f, 1f))
     viewModel.selectTab(AppTab.STUDIO)
+    viewModel.startPlaybackIfStopped()
 }
 
 private fun mapMethod(method: EntrainmentMethodV2): EntrainmentMode = when (method) {

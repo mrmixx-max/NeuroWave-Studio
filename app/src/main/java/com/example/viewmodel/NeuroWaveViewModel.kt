@@ -377,6 +377,19 @@ class NeuroWaveViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
+    /**
+     * Setzt die Wiedergabe in Gang, wenn sie steht. Fuer Wege, die einen bereits
+     * gesetzten Zustand nur hoerbar machen sollen (Rueckfallpfad der Expansion
+     * Packs, falls ein Pack keinen Bibliothekseintrag hat). Laeuft die Wiedergabe
+     * schon, bleibt sie unberuehrt.
+     */
+    fun startPlaybackIfStopped() {
+        if (playbackStatus.value.isPlaying) return
+        val ctx = getApplication<Application>().applicationContext
+        pushToEngine()
+        AudioEngineService.startPlayback(ctx)
+    }
+
     fun stopAndResetSession() {
         val ctx = getApplication<Application>().applicationContext
         AudioEngineService.stopPlayback(ctx)
