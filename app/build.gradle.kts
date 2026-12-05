@@ -33,6 +33,8 @@ android {
       keyPassword = System.getenv("KEY_PASSWORD")
     }
     create("debugConfig") {
+      // Projekt-Keystore (nicht getrackt). Fehlt er, greift in buildTypes.debug der
+      // AGP-Standard "debug" (~/.android/debug.keystore).
       storeFile = file("${rootDir}/debug.keystore")
       storePassword = "android"
       keyAlias = "androiddebugkey"
@@ -54,7 +56,13 @@ android {
     debug {
       // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in
       // AI Studio.
-      signingConfig = signingConfigs.getByName("debugConfig")
+      // Fallback: ohne Projekt-Keystore (z. B. frischer Klon) nimmt der debug-Build den
+      // AGP-Standard "debug"; AGP legt ~/.android/debug.keystore bei Bedarf selbst an.
+      signingConfig = if (file("${rootDir}/debug.keystore").exists()) {
+        signingConfigs.getByName("debugConfig")
+      } else {
+        signingConfigs.getByName("debug")
+      }
     }
   }
   compileOptions {
