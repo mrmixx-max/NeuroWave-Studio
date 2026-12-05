@@ -5,6 +5,8 @@ import androidx.test.core.app.ApplicationProvider
 import com.example.audio.BrainwavePresetsV2
 import com.example.audio.ExecutiveLeadershipPresets
 import com.example.audio.PresetsV3Data
+import com.example.audio.PresetsV4Data
+import com.example.audio.PresetsV5Data
 import com.example.data.BuiltInBrainwavePrograms
 import com.example.model.PackPrograms
 import com.example.model.LunarSightCatalog
@@ -30,10 +32,10 @@ import org.robolectric.annotation.Config
 class PresetInventoryTest {
 
     @Test
-    fun `die Bibliothek fuehrt alle 87 Programme`() {
-        assertEquals(87, BuiltInBrainwavePrograms.all.size)
+    fun `die Bibliothek fuehrt alle 147 Programme`() {
+        assertEquals(147, BuiltInBrainwavePrograms.all.size)
         assertEquals(26, BuiltInBrainwavePrograms.classic.size)
-        assertEquals(61, PackPrograms.ALL.size)
+        assertEquals(121, PackPrograms.ALL.size)
         // Die Aggregation muss die Summe sein, nicht nur ein Teil
         assertEquals(
             BuiltInBrainwavePrograms.classic.size + PackPrograms.ALL.size,
@@ -42,10 +44,12 @@ class PresetInventoryTest {
     }
 
     @Test
-    fun `die 61 Packs teilen sich in 15 und 23`() {
+    fun `die 121 Packs teilen sich in 15 und 23`() {
         assertEquals(15, BrainwavePresetsV2.ALL.size)
         assertEquals(23, ExecutiveLeadershipPresets.ALL.size)
-        assertEquals(61, BrainwavePresetsV2.ALL.size + ExecutiveLeadershipPresets.ALL.size + PresetsV3Data.ALL.size)
+        assertEquals(121, BrainwavePresetsV2.ALL.size + ExecutiveLeadershipPresets.ALL.size +
+            PresetsV3Data.ALL.size + PresetsV4Data.ALL.size +
+            PresetsV5Data.ALL.size)
     }
 
     @Test
@@ -54,15 +58,16 @@ class PresetInventoryTest {
         // laeuft ueber byId, weil Vol.-3-Kennungen das Praefix "v3_" tragen.
         // Die beiden Quellen sind typverschieden - darum getrennt pruefen.
         val klassischeIds = (BrainwavePresetsV2.ALL + ExecutiveLeadershipPresets.ALL).map { it.id }
-        val v3Ids = PresetsV3Data.ALL.map { it.id }
+        val v3Ids = PresetsV3Data.ALL.map { it.id } + PresetsV4Data.ALL.map { it.id } +
+            PresetsV5Data.ALL.map { it.id }
         val fehlend = (klassischeIds + v3Ids).filter { PackPrograms.byId(it) == null }
         assertEquals("Packs ohne Programm-Abbildung: $fehlend", emptyList<String>(), fehlend)
-        assertEquals(61, klassischeIds.size + v3Ids.size)
-        assertEquals(61, PackPrograms.ALL.size)
+        assertEquals(121, klassischeIds.size + v3Ids.size)
+        assertEquals(121, PackPrograms.ALL.size)
     }
 
     @Test
-    fun `die 87 Programme haben eindeutige Kennungen`() {
+    fun `die 147 Programme haben eindeutige Kennungen`() {
         val alle = BuiltInBrainwavePrograms.all
         val ids = alle.map { it.id }
         assertEquals("Doppelte Kennungen", alle.size, ids.toSet().size)
@@ -85,13 +90,13 @@ class PresetInventoryTest {
     }
 
     @Test
-        fun `die 13 Kategorien sind alle belegt`() {
+        fun `die 14 Kategorien sind alle belegt`() {
             val kategorien = BuiltInBrainwavePrograms.all.map { it.category }.toSet()
-            assertEquals("Nicht alle Kategorien haben Programme", 13, kategorien.size)
+            assertEquals("Nicht alle Kategorien haben Programme", 14, kategorien.size)
         }
 
         @Test
-        fun `das ViewModel liefert alle 87 an die Oberflaeche`() {
+        fun `das ViewModel liefert alle 147 an die Oberflaeche`() {
             // Der eigentliche Beweis: nicht was im Code steht, sondern was
             // die Bibliothek tatsächlich zu sehen bekommt.
             val model = NeuroWaveViewModel(
@@ -100,21 +105,21 @@ class PresetInventoryTest {
             val zustand = model.uiState.value
             assertEquals(
                 "Die Bibliothek zeigt nicht alle Programme",
-                87, zustand.allPrograms.size
+                147, zustand.allPrograms.size
             )
             assertEquals(
                 "Der Filter 'Alle' zeigt nicht alle Programme",
-                87, zustand.filteredPrograms.size
+                147, zustand.filteredPrograms.size
             )
         }
 
         @Test
-        fun `jede der 13 Kategorien hat mindestens ein Programm`() {
+        fun `jede der 14 Kategorien hat mindestens ein Programm`() {
             val jeKategorie = BuiltInBrainwavePrograms.all.groupingBy { it.category }.eachCount()
-            assertEquals(13, jeKategorie.size)
+            assertEquals(14, jeKategorie.size)
             val leer = jeKategorie.filterValues { it == 0 }
             assertTrue("Leere Kategorien: $leer", leer.isEmpty())
-            // Und die Summe muss wieder 87 ergeben
-            assertEquals(87, jeKategorie.values.sum())
+            // Und die Summe muss wieder 147 ergeben
+            assertEquals(147, jeKategorie.values.sum())
         }
     }

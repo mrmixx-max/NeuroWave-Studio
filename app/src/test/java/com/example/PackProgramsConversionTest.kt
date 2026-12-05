@@ -3,6 +3,8 @@ package com.example
 import com.example.audio.BrainwavePresetsV2
 import com.example.audio.ExecutiveLeadershipPresets
 import com.example.audio.PresetsV3Data
+import com.example.audio.PresetsV4Data
+import com.example.audio.PresetsV5Data
 import com.example.data.BuiltInBrainwavePrograms
 import com.example.model.PackPrograms
 import com.example.model.ProgramCategory
@@ -12,21 +14,21 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Prueft, dass die 61 Expansion Packs sauber in die Programmbibliothek
- * ueberfuehrt werden — also dass die Telefon-App dieselben **87 Programme**
+ * Prueft, dass die 121 Expansion Packs sauber in die Programmbibliothek
+ * ueberfuehrt werden — also dass die Telefon-App dieselben **147 Programme**
  * anbietet wie die Windows-Fassung.
  */
 class PackProgramsConversionTest {
 
     @Test
-    fun `die Bibliothek enthaelt 87 Programme`() {
-        assertEquals(87, BuiltInBrainwavePrograms.all.size)
+    fun `die Bibliothek enthaelt 147 Programme`() {
+        assertEquals(147, BuiltInBrainwavePrograms.all.size)
     }
 
     @Test
-    fun `26 klassische plus 61 Packs ergeben 87`() {
+    fun `26 klassische plus 121 Packs ergeben 147`() {
         assertEquals(26, BuiltInBrainwavePrograms.classic.size)
-        assertEquals(61, PackPrograms.ALL.size)
+        assertEquals(121, PackPrograms.ALL.size)
         assertEquals(
             BuiltInBrainwavePrograms.classic.size + PackPrograms.ALL.size,
             BuiltInBrainwavePrograms.all.size
@@ -56,9 +58,11 @@ class PackProgramsConversionTest {
     @Test
     fun `die Phasenzahl bleibt beim Umwandeln erhalten`() {
         val quellPhasen = (BrainwavePresetsV2.ALL + ExecutiveLeadershipPresets.ALL)
-            .sumOf { it.phases.size } + PresetsV3Data.ALL.sumOf { it.phases.size }
+            .sumOf { it.phases.size } + PresetsV3Data.ALL.sumOf { it.phases.size } +
+            PresetsV4Data.ALL.sumOf { it.phases.size } +
+            PresetsV5Data.ALL.sumOf { it.phases.size }
         val zielPhasen = PackPrograms.ALL.sumOf { it.stages.size }
-        assertEquals(185, quellPhasen)
+        assertEquals(348, quellPhasen)
         assertEquals(quellPhasen, zielPhasen)
     }
 
@@ -66,7 +70,9 @@ class PackProgramsConversionTest {
     fun `die Gesamtdauer bleibt beim Umwandeln erhalten`() {
         val quelle = (BrainwavePresetsV2.ALL + ExecutiveLeadershipPresets.ALL)
             .sumOf { preset -> preset.phases.sumOf { it.durationMinutes.toDouble() } } +
-        PresetsV3Data.ALL.sumOf { p -> p.phases.sumOf { it.durationMinutes.toDouble() } }
+        PresetsV3Data.ALL.sumOf { p -> p.phases.sumOf { it.durationMinutes.toDouble() } } +
+            PresetsV4Data.ALL.sumOf { p -> p.phases.sumOf { it.durationMinutes.toDouble() } } +
+            PresetsV5Data.ALL.sumOf { p -> p.phases.sumOf { it.durationMinutes.toDouble() } }
         val ziel = PackPrograms.ALL.sumOf { p -> p.stages.sumOf { it.durationMinutes.toDouble() } }
         assertEquals(quelle, ziel, 0.01)
     }
@@ -95,7 +101,7 @@ class PackProgramsConversionTest {
     }
 
     @Test
-    fun `alle 13 Kategorien sind belegt oder bewusst leer`() {
+    fun `alle 14 Kategorien sind belegt oder bewusst leer`() {
         // Die 6 Grundkategorien muessen durch die klassischen Programme belegt sein.
         val belegt = BuiltInBrainwavePrograms.all.map { it.category }.toSet()
         for (kategorie in listOf(
@@ -113,7 +119,7 @@ class PackProgramsConversionTest {
         )) {
             assertTrue("Pack-Kategorie ohne Programme: $kategorie", kategorie in belegt)
         }
-        assertEquals(13, ProgramCategory.entries.size)
+        assertEquals(14, ProgramCategory.entries.size)
     }
 
     @Test

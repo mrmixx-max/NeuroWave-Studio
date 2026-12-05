@@ -203,7 +203,9 @@ enum class ProgramCategory(
     CREATIVITY("Kreativität & Ideenfluss", "Kreativität", Color(0xFF00BFA5),
         "Creativity & Idea Flow", "Creativity"),
     EQUILIBRIUM("Ausgleich & Balance", "Ausgleich", BandAlphaColor,
-        "Equilibrium & Balance", "Balance");
+        "Equilibrium & Balance", "Balance"),
+    FLOW("Flow & mühelose Spitzenleistung", "Flow", Color(0xFF2ED47A),
+        "Flow & Effortless Peak", "Flow");
 
     /** Anzeigename in der gewählten Sprache. */
     fun label(lang: Lang): String =

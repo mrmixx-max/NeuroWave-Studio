@@ -5,6 +5,8 @@ import com.example.audio.BrainwavePresetsV2
 import com.example.audio.EntrainmentMethodV2
 import com.example.audio.ExecutiveLeadershipPresets
 import com.example.audio.PresetsV3Data
+import com.example.audio.PresetsV4Data
+import com.example.audio.PresetsV5Data
 
 /**
  * Ueberfuehrt die 38 Expansion-Pack-Presets in die Programmbibliothek.
@@ -33,12 +35,22 @@ object PackPrograms {
     /** Praefix der Vol.-3-Presets. */
     const val V3_PREFIX = "v3_"
 
+    /** Praefix der Vol.-4-Master-Presets. */
+    const val V4_PREFIX = "v4_"
+
+    /** Praefix der Vol.-5-Dark-Space-Presets. */
+    const val V5_PREFIX = "v5_"
+
     /** Alle 38 Packs als Programmbibliothek-Eintraege. */
     val ALL: List<BrainwavePreset> = buildList {
         addAll(BrainwavePresetsV2.ALL.map { it.toProgram() })
         addAll(ExecutiveLeadershipPresets.ALL.map { it.toProgram() })
         // Vol. 3: 23 Neuro-Sovereign-Presets, an die 23 Solfeggio-Sphären gekoppelt.
         addAll(PresetsV3Data.ALL.map { it.toProgram() })
+        // Vol. 4: 30 Master-Presets (Genialitaet, Flow, Hypno, Energie, Chakren).
+        addAll(PresetsV4Data.ALL.map { it.toProgram() })
+        // Vol. 5: 30 Dark-Space-Master-Presets.
+        addAll(PresetsV5Data.ALL.map { it.toProgram() })
     }
 
     /**
@@ -83,10 +95,74 @@ object PackPrograms {
      * die Neuro-Sovereign-Presets aus Vol. 3. Beide werden entfernt, damit die
      * Suche mit der nackten Kennung funktioniert.
      */
+    /**
+     * Ueberfuehrt ein Vol.-4-Master-Preset in die Programmbibliothek.
+     * Die Sphäre wird auf die naechstgelegene Ambient-Klangwelt abgebildet;
+     * die DSP-Engine (SolfeggioHarmonicEngineV4) rendert sie direkt.
+     */
+    private fun PresetsV4Data.MasterPresetV4.toProgram(): BrainwavePreset = BrainwavePreset(
+        id = "v4_$id",
+        name = title,
+        nameEn = titleEn,
+        category = category,
+        description = description,
+        descriptionEn = descriptionEn,
+        mode = when (method) {
+            com.example.audio.EntrainmentMethodV2.BINAURAL -> com.example.model.EntrainmentMode.BINAURAL
+            com.example.audio.EntrainmentMethodV2.ISOCHRONIC -> com.example.model.EntrainmentMode.ISOCHRONIC
+            com.example.audio.EntrainmentMethodV2.MONAURAL -> com.example.model.EntrainmentMode.MONAURAL
+            com.example.audio.EntrainmentMethodV2.BILATERAL_3D -> com.example.model.EntrainmentMode.BILATERAL
+            com.example.audio.EntrainmentMethodV2.HYBRID -> com.example.model.EntrainmentMode.HYBRID
+        },
+        stages = phases.map { ph ->
+            FrequencyStage(
+                id = id,
+                label = ph.name,
+                durationMinutes = ph.durationMinutes.toInt().coerceAtLeast(1),
+                startBeatHz = ph.startBeatHz,
+                endBeatHz = ph.endBeatHz,
+                carrierHz = ph.carrierHz
+            )
+        },
+        defaultAmbientSound = DefaultAmbientSound.CELESTIAL_PAD
+    )
+
+    /**
+     * Ueberfuehrt ein Vol.-5-Dark-Space-Preset in die Programmbibliothek.
+     * Die Drohne wird auf die naechstgelegene Ambient-Klangwelt abgebildet;
+     * die Engine (DarkSpaceDroneEngineV5) rendert sie direkt.
+     */
+    private fun PresetsV5Data.MasterPresetV5.toProgram(): BrainwavePreset = BrainwavePreset(
+        id = "v5_$id",
+        name = title,
+        nameEn = titleEn,
+        category = category,
+        description = description,
+        descriptionEn = descriptionEn,
+        mode = when (method) {
+            com.example.audio.EntrainmentMethodV2.BINAURAL -> com.example.model.EntrainmentMode.BINAURAL
+            com.example.audio.EntrainmentMethodV2.ISOCHRONIC -> com.example.model.EntrainmentMode.ISOCHRONIC
+            com.example.audio.EntrainmentMethodV2.MONAURAL -> com.example.model.EntrainmentMode.MONAURAL
+            com.example.audio.EntrainmentMethodV2.BILATERAL_3D -> com.example.model.EntrainmentMode.BILATERAL
+            com.example.audio.EntrainmentMethodV2.HYBRID -> com.example.model.EntrainmentMode.HYBRID
+        },
+        stages = phases.map { ph ->
+            FrequencyStage(
+                id = id,
+                label = ph.name,
+                durationMinutes = ph.durationMinutes.toInt().coerceAtLeast(1),
+                startBeatHz = ph.startBeatHz,
+                endBeatHz = ph.endBeatHz,
+                carrierHz = ph.carrierHz
+            )
+        },
+        defaultAmbientSound = DefaultAmbientSound.CELESTIAL_PAD
+    )
+
     fun byId(id: String): BrainwavePreset? {
-        val schluessel = id.removePrefix(ID_PREFIX).removePrefix(V3_PREFIX)
+        val schluessel = id.removePrefix(ID_PREFIX).removePrefix(V3_PREFIX).removePrefix(V4_PREFIX).removePrefix(V5_PREFIX)
         return ALL.firstOrNull {
-            it.id.removePrefix(ID_PREFIX).removePrefix(V3_PREFIX) == schluessel
+            it.id.removePrefix(ID_PREFIX).removePrefix(V3_PREFIX).removePrefix(V4_PREFIX).removePrefix(V5_PREFIX) == schluessel
         }
     }
 
@@ -97,7 +173,9 @@ object PackPrograms {
      */
     fun validate(): List<String> {
         val probleme = mutableListOf<String>()
-        val quellen = BrainwavePresetsV2.ALL + ExecutiveLeadershipPresets.ALL + PresetsV3Data.ALL
+        val quellen = BrainwavePresetsV2.ALL + ExecutiveLeadershipPresets.ALL +
+            PresetsV3Data.ALL + PresetsV4Data.ALL +
+            PresetsV5Data.ALL
 
         val doppelt = ALL.groupBy { it.id }.filterValues { it.size > 1 }.keys
         if (doppelt.isNotEmpty()) probleme += "Doppelte Kennungen: $doppelt"

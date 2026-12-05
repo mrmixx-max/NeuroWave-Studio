@@ -1,6 +1,8 @@
 package com.example
 
 import com.example.audio.PresetsV3Data
+import com.example.audio.PresetsV4Data
+import com.example.audio.PresetsV5Data
 import com.example.data.BuiltInBrainwavePrograms
 import com.example.audio.SolfeggioSphereEngineV3
 import com.example.audio.SolfeggioSphereV3
@@ -64,11 +66,11 @@ class Vol3ParityTest {
         for (p in PresetsV3Data.ALL) {
             assertTrue("${p.id} fehlt in der Bibliothek", "v3_${p.id}" in ids)
         }
-        // PackPrograms.ALL fasst nur die Packs (15 + 23 + 23 = 61).
+        // PackPrograms.ALL fasst nur die Packs (15 + 23 + 23 = 121).
         // Die Bibliothek BuiltInBrainwavePrograms.all ergaenzt die 26 klassischen
-        // Programme dazu -> 87.
-        assertEquals(61, PackPrograms.ALL.size)
-        assertEquals(87, BuiltInBrainwavePrograms.all.size)
+        // Programme dazu -> 147.
+        assertEquals(121, PackPrograms.ALL.size)
+        assertEquals(147, BuiltInBrainwavePrograms.all.size)
     }
 
     // -----------------------------------------------------------------------
