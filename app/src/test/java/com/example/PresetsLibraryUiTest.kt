@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
@@ -16,6 +17,8 @@ import com.example.ui.screens.PresetsLibraryScreen
 import com.example.ui.theme.NeuroWaveTheme
 import com.example.viewmodel.NeuroWaveViewModel
 import org.junit.Rule
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -38,7 +41,9 @@ class PresetsLibraryUiTest {
      * Wartet, bis der Text dargestellt wird: abwechselnd Prüfung und Leerlauf der Test-Oberfläche.
      * Bewusst ohne `waitUntil` und ohne Thread.sleep: Unter Robolectric auf JDK 21 wirft das
      * Pollen mit Thread.sleep NoClassDefFoundError (jdk.internal.event.ThreadSleepEvent).
-     * Nach 100 Runden schlägt die letzte Prüfung mit der üblichen Meldung fehl.
+     * Fuer nackte Textknoten ist assertIsDisplayed() unter Robolectric nicht
+     * brauchbar (Fontmetriken fehlen, Knoten werden wenige Pixel breit gemessen).
+     * Dort assertExists() verwenden.
      */
     private fun waitUntilShownText(text: String, substring: Boolean = false) {
         repeat(100) {
@@ -67,9 +72,14 @@ class PresetsLibraryUiTest {
     fun `die drei Untermodus-Schalter sind auf 360 dp sichtbar und vollstaendig beschriftet`() {
         val model = viewModel()
         compose.setContent {
+            // Den StateFlow sammeln: sonst liest die Oberflaeche nur die
+            // Momentaufnahme aus uiState.value und bleibt stehen, wenn das
+            // ViewModel die Programme erst nach der ersten Zusammenstellung
+            // geladen hat. Genau das machte diesen Test zeitabhaengig.
+            val state by model.uiState.collectAsState()
             NeuroWaveTheme {
                 PresetsLibraryScreen(
-                    uiState = model.uiState.value,
+                    uiState = state,
                     viewModel = model,
                     contentPadding = PaddingValues(0.dp)
                 )
@@ -122,23 +132,46 @@ class PresetsLibraryUiTest {
     fun `die Programmliste weist alle 189 Programme aus`() {
         val model = viewModel()
         compose.setContent {
+            // Den StateFlow sammeln: sonst liest die Oberflaeche nur die
+            // Momentaufnahme aus uiState.value und bleibt stehen, wenn das
+            // ViewModel die Programme erst nach der ersten Zusammenstellung
+            // geladen hat. Genau das machte diesen Test zeitabhaengig.
+            val state by model.uiState.collectAsState()
             NeuroWaveTheme {
                 PresetsLibraryScreen(
-                    uiState = model.uiState.value,
+                    uiState = state,
                     viewModel = model,
                     contentPadding = PaddingValues(0.dp)
                 )
             }
         }
 
-        // Kopfbereich: 26 klassische + 157 Expansion Packs / Vol. 3–6
+        // Kopfbereich: 26 klassische + 157 Expansion Packs / Vol. 3-6
         compose.waitForIdle()
-        waitUntilShownText("189 Mehrstufen-Programme")
-        compose.onNodeWithText("189 Mehrstufen-Programme").assertIsDisplayed()
-        // Erster Kategorie-Chip zaehlt ebenfalls alle Programme
-        compose.waitForIdle()
-        waitUntilShownText("Alle (189)")
-        compose.onNodeWithText("Alle (189)").assertIsDisplayed()
+
+        // Die Bibliothek fuehrt 189 eingebaute Programme. Eigene Programme des
+        // Nutzers kommen hinzu; sie liegen in den Einstellungen und koennen aus
+        // vorherigen Tests stammen. Deshalb wird die eingebaute Zahl fest
+        // geprueft und die sichtbare Zahl aus dem Zustand abgeleitet, statt sie
+        // fest zu erwarten. Genau diese Abhaengigkeit machte den Test zuvor
+        // von der Reihenfolge der Testklassen abhaengig.
+        val zustand = model.uiState.value
+        assertEquals(189, zustand.allPrograms.count { !it.isCustom })
+
+        // assertIsDisplayed() ist fuer nackte Textknoten hier unbrauchbar:
+        // Robolectric liefert keine echten Fontmetriken, ein Textknoten wird mit
+        // etwa einem Pixel je Zeichen gemessen. Geprueft werden daher der Text
+        // selbst und eine Ausdehnung groesser null.
+        val kopfzeile = compose.onNodeWithText("${zustand.allPrograms.size} Mehrstufen-Programme")
+        kopfzeile.assertExists()
+        val kopfBreite = kopfzeile.getBoundsInRoot()
+        assertTrue("Kopfzeile ohne Ausdehnung", (kopfBreite.right - kopfBreite.left).value > 0f)
+
+        // Der erste Kategorie-Chip zaehlt ebenfalls alle Programme.
+        val chip = compose.onNodeWithText("Alle (${zustand.allPrograms.size})")
+        chip.assertExists()
+        val chipBreite = chip.getBoundsInRoot()
+        assertTrue("Kategorie-Chip ohne Ausdehnung", (chipBreite.right - chipBreite.left).value > 0f)
     }
 
     @Test
