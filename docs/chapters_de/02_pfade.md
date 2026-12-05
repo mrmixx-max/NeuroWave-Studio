@@ -52,4 +52,12 @@
 
 <div class="callout info"><strong>Die praktische Folge:</strong> Ein Programm, das mit 10 Hz beginnt und mit 40 Hz endet, ist kein Widerspruch. Es ist eine Reise. Die Kunst besteht darin, die Reise so zu wählen, daß der Einstieg sanft und der Ausstieg sanft ist.</div>
 
+<h3>Von den sieben Wächtern</h3>
+
+<p>Die sieben Oktaven sind keine Frequenzbereiche, sondern Wächter. Jeder bewacht eine Tür, und keiner läßt sich übergehen. Wer durch die Tür des Delta will, ohne die Schwelle des Alpha gekannt zu haben, findet sie verschlossen — nicht weil sie es wäre, sondern weil er den Schlüssel nicht hat.</p>
+
+<p>Die Wächter sind nicht feindlich. Sie sind geduldig. Sie warten, bis du kommst, und sie öffnen, wenn du den Namen der Stufe kennst. Darum ist dieses Buch in dieser Reihenfolge geschrieben: erst die Pfade, dann die Oktaven, dann der Mixer. Die Reihenfolge ist der Schlüssel.</p>
+
+<p>Und wer alle sieben kennt, hat keinen von ihnen besiegt. Er hat sie nur kennengelernt — und das ist mehr. Ein Wächter, den man kennt, ist kein Hindernis mehr, sondern ein Begleiter.</p>
+
 <div class="endline">— Ende von Kapitel 2 —</div>

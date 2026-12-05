@@ -33,4 +33,12 @@
 
 <p>Whoever only wants to start a program reads Chapters 5 and 6. Whoever wants to understand why it works reads from the beginning. Both are legitimate. This book is not a ritual to be followed but a tool one may use.</p>
 
+<h3>Of the silence before the first tone</h3>
+
+<p>Before the first tone was, there was silence. Not the silence of absence but the silence of fullness — that state in which everything is still possible because nothing has yet been decided. The old texts call it <em>the shore</em>: the place where the wave has not yet broken.</p>
+
+<p>Every program in this app begins at that shore. It begins not with a tone but with a possibility. The first sample is not the beginning of the sound but the beginning of your readiness. Therefore the first minute of a session is the most important: it decides whether you hear or whether you merely wait.</p>
+
+<p>Whoever holds that minute — still, without grasping, without judging — has already won the rest of the session. The sphere comes of itself if one does not call it. That is no metaphor but an observation: the unconscious answers attention, not will.</p>
+
 <div class="endline">— End of Chapter 1 —</div>

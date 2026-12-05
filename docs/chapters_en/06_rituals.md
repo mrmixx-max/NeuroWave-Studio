@@ -51,4 +51,12 @@
 
 <p><strong>Third:</strong> Intent before technique. A program you start without intent is a noise. A program with intent is a tool. The difference lies not in the signal but in you.</p>
 
+<h3>Of the consecration of the four winds</h3>
+
+<p>Before you begin a ritual, turn to the four winds. Not as magic but as order. The east stands for the beginning — the program you choose. The south for warmth — the sphere you lay beneath it. The west for release — the silence to which you return. The north for constancy — the repetition that carries you.</p>
+
+<p>Four winds, four steps, and the ritual is complete. Whoever omits one has not lost — but they have skipped a part. The old texts say: <em>The path is not the goal, but it is the only place where one can walk.</em> Therefore the order matters more than the intensity.</p>
+
+<p>And if you have forgotten everything in this book, keep this one sentence: <strong>Begin quietly, begin briefly, and listen to your body.</strong> It contains the four winds, the seven guardians and the three stages of hearing. Everything else is technique.</p>
+
 <div class="endline">— End of Chapter 6 —</div>

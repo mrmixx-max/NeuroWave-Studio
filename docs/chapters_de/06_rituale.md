@@ -51,4 +51,12 @@
 
 <p><strong>Drittens:</strong> Die Absicht vor der Technik. Ein Programm, das du ohne Absicht startest, ist ein Geräusch. Ein Programm mit Absicht ist ein Werkzeug. Der Unterschied liegt nicht im Signal, sondern in dir.</p>
 
+<h3>Von der Weihe der vier Winde</h3>
+
+<p>Bevor du ein Ritual beginnst, wende dich den vier Winden zu. Nicht als Zauber, sondern als Ordnung. Der Osten steht für den Anfang — das Programm, das du wählst. Der Süden für die Wärme — die Sphäre, die du darunter legst. Der Westen für das Loslassen — die Stille, in die du zurückkehrst. Der Norden für die Beständigkeit — die Wiederholung, die dich trägt.</p>
+
+<p>Vier Winde, vier Schritte, und du hast das Ritual vollständig. Wer einen ausläßt, hat nicht verloren — aber er hat einen Teil übergangen. Die alten Texte sagen: <em>Der Weg ist nicht das Ziel, aber er ist der einzige Ort, an dem man gehen kann.</em> Darum ist die Ordnung wichtiger als die Intensität.</p>
+
+<p>Und wenn du alles vergessen hast, was in diesem Buch steht, behalte diesen einen Satz: <strong>Beginne leise, beginne kurz, und höre auf deinen Körper.</strong> Er enthält die vier Winde, die sieben Wächter und die drei Stufen des Hörens. Alles andere ist Technik.</p>
+
 <div class="endline">— Ende von Kapitel 6 —</div>

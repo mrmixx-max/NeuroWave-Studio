@@ -52,4 +52,12 @@
 
 <div class="callout info"><strong>The practical consequence:</strong> A program that begins at 10 Hz and ends at 40 Hz is no contradiction. It is a journey. The art lies in choosing the journey so that the entry is gentle and the exit is gentle.</div>
 
+<h3>Of the seven guardians</h3>
+
+<p>The seven octaves are not frequency ranges but guardians. Each keeps a door, and none can be bypassed. Whoever wants to pass through the door of delta without having known the threshold of alpha finds it locked — not because it is, but because they lack the key.</p>
+
+<p>The guardians are not hostile. They are patient. They wait until you come, and they open when you know the name of the stage. That is why this book is written in this order: first the paths, then the octaves, then the mixer. The order is the key.</p>
+
+<p>And whoever knows all seven has defeated none of them. They have only become acquainted — and that is more. A guardian one knows is no longer an obstacle but a companion.</p>
+
 <div class="endline">— End of Chapter 2 —</div>

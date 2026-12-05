@@ -33,4 +33,12 @@
 
 <p>Wer nur ein Programm starten will, liest Kapitel 5 und 6. Wer verstehen will, warum es wirkt, liest von vorn. Beides ist legitim. Dieses Buch ist kein Ritual, das man befolgen muß, sondern ein Werkzeug, das man benutzen darf.</p>
 
+<h3>Von der Stille vor dem ersten Ton</h3>
+
+<p>Bevor der erste Ton war, war die Stille. Nicht die Stille der Abwesenheit, sondern die Stille der Fülle — jener Zustand, in dem noch alles möglich ist, weil noch nichts entschieden wurde. Die alten Texte nennen ihn <em>das Ufer</em>: den Ort, an dem die Welle noch nicht gebrochen ist.</p>
+
+<p>Jedes Programm dieser App beginnt an diesem Ufer. Es beginnt nicht mit einem Ton, sondern mit einer Möglichkeit. Der erste Sample ist nicht der Anfang des Klanges, sondern der Anfang deiner Bereitschaft. Darum ist die erste Minute einer Sitzung die wichtigste: sie entscheidet, ob du hörst oder ob du nur wartest.</p>
+
+<p>Wer diese Minute hält — still, ohne zu greifen, ohne zu bewerten —, hat den Rest der Sitzung bereits gewonnen. Die Sphäre kommt von selbst, wenn man sie nicht ruft. Das ist keine Metapher, sondern eine Beobachtung: Das Unbewußte antwortet auf Aufmerksamkeit, nicht auf Willen.</p>
+
 <div class="endline">— Ende von Kapitel 1 —</div>
