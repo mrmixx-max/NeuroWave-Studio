@@ -4,6 +4,8 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.FileProvider
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -18,6 +20,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -30,15 +33,21 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.FileOpen
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.SaveAlt
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -94,7 +103,47 @@ fun PresetsLibraryScreen(
 ) {
     val s = Strings.of(uiState.language)
     val context = LocalContext.current
-    var exportedProgramJson by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var exportedProgram by remember { mutableStateOf<Pair<BrainwavePreset, String>?>(null) }
+    var showExportOwnDialog by remember { mutableStateOf(false) }
+    var pendingSaveProgram by remember { mutableStateOf<BrainwavePreset?>(null) }
+    var pendingSaveCustomBundle by remember { mutableStateOf(false) }
+
+    val importJsonFileLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            viewModel.importProgramsFromUri(uri, loadSingleIntoEditor = false)
+        }
+    }
+
+    val saveJsonFileLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri != null) {
+            val target = pendingSaveProgram
+            if (pendingSaveCustomBundle) {
+                viewModel.exportCustomProgramsToUri(uri)
+            } else if (target != null) {
+                viewModel.exportProgramToUri(target, uri)
+            }
+        }
+        pendingSaveProgram = null
+        pendingSaveCustomBundle = false
+    }
+
+    fun shareJsonFile(file: java.io.File) {
+        val uri = FileProvider.getUriForFile(
+            context,
+            "${context.packageName}.fileprovider",
+            file
+        )
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "application/json"
+            putExtra(Intent.EXTRA_STREAM, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        context.startActivity(Intent.createChooser(intent, s.jsonShareChooserTitle))
+    }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -164,43 +213,56 @@ fun PresetsLibraryScreen(
                     }
                                     }
 
-                                    // Batch-Export: mehrere gespeicherte Presets als ZIP
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(top = 8.dp)
-                                            .clickable {
-                                                val file = viewModel.exportProgramsAsZip(uiState.allPrograms).getOrNull() ?: return@clickable
-                                                                            val uri = FileProvider.getUriForFile(
-                                                    context,
-                                                    "${context.packageName}.fileprovider",
-                                                    file
-                                                )
-                                                val intent = Intent(Intent.ACTION_SEND).apply {
-                                                    type = "application/zip"
-                                                    putExtra(Intent.EXTRA_STREAM, uri)
-                                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                                }
-                                                context.startActivity(
-                                                    Intent.createChooser(intent, "Presets exportieren")
-                                                )
-                                            }
-                                            .padding(horizontal = 10.dp, vertical = 8.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Filled.Share,
-                                            contentDescription = "Alle als ZIP exportieren",
-                                            tint = AccentPrimary,
-                                            modifier = Modifier.size(16.dp)
-                                        )
-                                        Text(
-                                            text = "Alle als ZIP exportieren",
-                                            style = MaterialTheme.typography.labelLarge,
-                                            color = AccentPrimary
-                                        )
-                                    }
+                    // Datei-Transfer-Leiste: JSON importieren, Eigene als JSON & ZIP Batch-Export
+                    val customCountHeader = uiState.allPrograms.count { it.isCustom }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        LibraryTransferChip(
+                            icon = Icons.Filled.FileOpen,
+                            label = s.jsonImportFileAction,
+                            accent = AccentPrimary,
+                            onClick = {
+                                importJsonFileLauncher.launch(
+                                    arrayOf("application/json", "text/plain", "*/*")
+                                )
+                            },
+                            tag = "presets_import_json_button"
+                        )
+                        LibraryTransferChip(
+                            icon = Icons.Filled.SaveAlt,
+                            label = if (customCountHeader > 0) "${s.jsonExportOwnAction} ($customCountHeader)" else s.jsonExportOwnAction,
+                            accent = AccentSecondary,
+                            onClick = { showExportOwnDialog = true },
+                            tag = "presets_export_custom_json_button"
+                        )
+                        LibraryTransferChip(
+                            icon = Icons.Filled.Share,
+                            label = s.zipExportAllAction,
+                            accent = TextSecondary,
+                            onClick = {
+                                val file = viewModel.exportProgramsAsZip(uiState.allPrograms).getOrNull() ?: return@LibraryTransferChip
+                                val uri = FileProvider.getUriForFile(
+                                    context,
+                                    "${context.packageName}.fileprovider",
+                                    file
+                                )
+                                val intent = Intent(Intent.ACTION_SEND).apply {
+                                    type = "application/zip"
+                                    putExtra(Intent.EXTRA_STREAM, uri)
+                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                }
+                                context.startActivity(
+                                    Intent.createChooser(intent, s.zipExportAllAction)
+                                )
+                            },
+                            tag = "presets_export_zip_button"
+                        )
+                    }
 
                                     // Segmented Sub-Tab Bar
                 Row(
@@ -329,9 +391,7 @@ fun PresetsLibraryScreen(
                         onDuplicate = { viewModel.duplicateProgramIntoEditor(program) },
                         onExport = {
                             val json = viewModel.exportProgramJson(program)
-                            val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                            cm.setPrimaryClip(ClipData.newPlainText(program.name, json))
-                            exportedProgramJson = program.name to json
+                            exportedProgram = program to json
                         },
                         onDelete = if (program.isCustom) {
                             { viewModel.deleteCustomProgram(program.id) }
@@ -429,19 +489,60 @@ fun PresetsLibraryScreen(
         }
     }
 
-    // Export JSON Preview Dialog
-    exportedProgramJson?.let { (title, json) ->
+    // Per-Program JSON Export Dialog (Save .json via File Manager, Share .json via FileProvider, or Copy)
+    exportedProgram?.let { (program, json) ->
         AlertDialog(
-            onDismissRequest = { exportedProgramJson = null },
+            onDismissRequest = { exportedProgram = null },
             containerColor = ObsidianCardElevated,
-            title = { Text("JSON kopiert: $title", color = TextPrimary) },
+            title = {
+                Text(
+                    text = "${s.jsonExportDialogTitle}: ${program.name(uiState.language)}",
+                    color = TextPrimary,
+                    style = MaterialTheme.typography.titleMedium
+                )
+            },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        text = "Das Programm-JSON wurde in die Zwischenablage kopiert und kann im Editor über „Import“ wieder geladen oder geteilt werden.",
+                        text = s.jsonExportDialogHint,
                         style = MaterialTheme.typography.bodySmall,
                         color = TextSecondary
                     )
+                    Button(
+                        onClick = {
+                            pendingSaveCustomBundle = false
+                            pendingSaveProgram = program
+                            exportedProgram = null
+                            saveJsonFileLauncher.launch(viewModel.suggestedJsonFileName(program))
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = AccentPrimary,
+                            contentColor = ObsidianBase
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .testTag("preset_save_json_file_button")
+                    ) {
+                        Icon(Icons.Filled.Download, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(s.jsonSaveFileAction, fontWeight = FontWeight.Bold)
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            val file = viewModel.createShareableJsonFile(program).getOrNull()
+                            exportedProgram = null
+                            if (file != null) shareJsonFile(file)
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .testTag("preset_share_json_file_button")
+                    ) {
+                        Icon(Icons.Filled.Share, contentDescription = null, tint = AccentSecondary, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(s.jsonShareFileAction, color = TextPrimary)
+                    }
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -450,7 +551,7 @@ fun PresetsLibraryScreen(
                             .padding(10.dp)
                     ) {
                         Text(
-                            text = json.take(420) + if (json.length > 420) "\n…" else "",
+                            text = json.take(320) + if (json.length > 320) "\n…" else "",
                             fontFamily = JetBrainsMonoFontFamily,
                             fontSize = 10.sp,
                             color = AccentPrimary
@@ -459,10 +560,124 @@ fun PresetsLibraryScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { exportedProgramJson = null }) {
-                    Text("Fertig", color = AccentPrimary)
+                TextButton(
+                    onClick = {
+                        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                        cm.setPrimaryClip(ClipData.newPlainText(program.name, json))
+                        exportedProgram = null
+                    },
+                    modifier = Modifier.testTag("preset_copy_json_button")
+                ) {
+                    Text(s.jsonCopyClipboardAction, color = AccentPrimary)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { exportedProgram = null }) {
+                    Text(s.done, color = TextSecondary)
                 }
             }
+        )
+    }
+
+    // Export All Custom Presets as JSON File Dialog
+    if (showExportOwnDialog) {
+        val customPresets = uiState.allPrograms.filter { it.isCustom }
+        AlertDialog(
+            onDismissRequest = { showExportOwnDialog = false },
+            containerColor = ObsidianCardElevated,
+            title = { Text(s.jsonExportOwnTitle, color = TextPrimary) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (customPresets.isEmpty()) {
+                        Text(
+                            text = s.jsonNoOwnToExport,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = TextSecondary
+                        )
+                    } else {
+                        Text(
+                            text = "${s.jsonExportOwnMessage} (${customPresets.size})",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = TextSecondary
+                        )
+                        Button(
+                            onClick = {
+                                pendingSaveProgram = null
+                                pendingSaveCustomBundle = true
+                                showExportOwnDialog = false
+                                saveJsonFileLauncher.launch(viewModel.suggestedJsonFileName(null))
+                            },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = AccentPrimary,
+                                contentColor = ObsidianBase
+                            ),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .testTag("custom_save_json_file_button")
+                        ) {
+                            Icon(Icons.Filled.Download, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(s.jsonSaveFileAction, fontWeight = FontWeight.Bold)
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                val file = viewModel.createShareableCustomPresetsJsonFile().getOrNull()
+                                showExportOwnDialog = false
+                                if (file != null) shareJsonFile(file)
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .testTag("custom_share_json_file_button")
+                        ) {
+                            Icon(Icons.Filled.Share, contentDescription = null, tint = AccentSecondary, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(s.jsonShareFileAction, color = TextPrimary)
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showExportOwnDialog = false }) {
+                    Text(s.done, color = AccentPrimary)
+                }
+            }
+        )
+    }
+}
+
+@Composable
+private fun LibraryTransferChip(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    accent: Color,
+    onClick: () -> Unit,
+    tag: String
+) {
+    Row(
+        modifier = Modifier
+            .heightIn(min = 40.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(ObsidianCard)
+            .border(1.dp, accent.copy(alpha = 0.45f), RoundedCornerShape(12.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .testTag(tag),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = label,
+            tint = accent,
+            modifier = Modifier.size(16.dp)
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = TextPrimary,
+            maxLines = 1
         )
     }
 }

@@ -3,6 +3,9 @@ package com.example.ui.screens
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -16,6 +19,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -29,14 +33,17 @@ import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.FileOpen
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.core.content.FileProvider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -109,6 +116,38 @@ fun ProgramEditorScreen(
     var showImportDialog by remember { mutableStateOf(false) }
     var importJsonInput by remember { mutableStateOf("") }
     var showExportDialog by remember { mutableStateOf<String?>(null) }
+
+    val importDraftFileLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            viewModel.importProgramsFromUri(uri, loadSingleIntoEditor = true)
+            showImportDialog = false
+        }
+    }
+
+    val saveDraftFileLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri != null) {
+            viewModel.exportCurrentDraftToUri(uri)
+        }
+    }
+
+    fun shareDraftJsonFile() {
+        val file = viewModel.createShareableCurrentDraftJsonFile().getOrNull() ?: return
+        val uri = FileProvider.getUriForFile(
+            context,
+            "${context.packageName}.fileprovider",
+            file
+        )
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "application/json"
+            putExtra(Intent.EXTRA_STREAM, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        context.startActivity(Intent.createChooser(intent, s.jsonShareChooserTitle))
+    }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -682,15 +721,43 @@ fun ProgramEditorScreen(
             containerColor = ObsidianCardElevated,
             title = { Text(s.editorImportTitle, color = TextPrimary) },
             text = {
-                OutlinedTextField(
-                    value = importJsonInput,
-                    onValueChange = { importJsonInput = it },
-                    placeholder = { Text(s.editorPasteJson, color = TextMuted) },
-                    minLines = 4,
-                    maxLines = 8,
-                    colors = editorFieldColors(AccentPrimary),
-                    modifier = Modifier.fillMaxWidth()
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Button(
+                        onClick = {
+                            importDraftFileLauncher.launch(
+                                arrayOf("application/json", "text/plain", "*/*")
+                            )
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = AccentPrimary,
+                            contentColor = ObsidianBase
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .testTag("editor_import_file_button")
+                    ) {
+                        Icon(Icons.Filled.FileOpen, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(s.jsonImportChooseFile, fontWeight = FontWeight.Bold)
+                    }
+                    Text(
+                        text = s.jsonImportOrPaste,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = TextSecondary
+                    )
+                    OutlinedTextField(
+                        value = importJsonInput,
+                        onValueChange = { importJsonInput = it },
+                        placeholder = { Text(s.editorPasteJson, color = TextMuted) },
+                        minLines = 4,
+                        maxLines = 8,
+                        colors = editorFieldColors(AccentPrimary),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("editor_import_json_input")
+                    )
+                }
             },
             confirmButton = {
                 TextButton(
@@ -698,7 +765,8 @@ fun ProgramEditorScreen(
                         viewModel.importProgramFromJson(importJsonInput)
                         importJsonInput = ""
                         showImportDialog = false
-                    }
+                    },
+                    modifier = Modifier.testTag("editor_import_confirm_button")
                 ) {
                     Text(s.editorImportAction, color = AccentPrimary)
                 }
@@ -711,30 +779,71 @@ fun ProgramEditorScreen(
         )
     }
 
-    // Export JSON Dialog
+    // Export JSON Dialog (Save .json via File Manager, Share .json via FileProvider, + Clipboard Preview)
     showExportDialog?.let { json ->
         AlertDialog(
             onDismissRequest = { showExportDialog = null },
             containerColor = ObsidianCardElevated,
-            title = { Text(s.editorJsonCopied, color = TextPrimary) },
+            title = { Text(s.jsonExportDialogTitle, color = TextPrimary) },
             text = {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(ObsidianBase)
-                        .padding(10.dp)
-                ) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        text = json.take(450) + if (json.length > 450) "\n…" else "",
-                        fontFamily = JetBrainsMonoFontFamily,
-                        fontSize = 10.sp,
-                        color = AccentPrimary
+                        text = s.jsonExportDialogHint,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextSecondary
                     )
+                    Button(
+                        onClick = {
+                            showExportDialog = null
+                            saveDraftFileLauncher.launch(viewModel.suggestedDraftJsonFileName())
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = AccentPrimary,
+                            contentColor = ObsidianBase
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .testTag("editor_save_json_file_button")
+                    ) {
+                        Icon(Icons.Filled.Download, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(s.jsonSaveFileAction, fontWeight = FontWeight.Bold)
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            showExportDialog = null
+                            shareDraftJsonFile()
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .testTag("editor_share_json_file_button")
+                    ) {
+                        Icon(Icons.Filled.Share, contentDescription = null, tint = AccentSecondary, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(s.jsonShareFileAction, color = TextPrimary)
+                    }
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(ObsidianBase)
+                            .padding(10.dp)
+                    ) {
+                        Text(
+                            text = json.take(320) + if (json.length > 320) "\n…" else "",
+                            fontFamily = JetBrainsMonoFontFamily,
+                            fontSize = 10.sp,
+                            color = AccentPrimary
+                        )
+                    }
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showExportDialog = null }) {
+                TextButton(
+                    onClick = { showExportDialog = null }
+                ) {
                     Text(s.editorClose, color = AccentPrimary)
                 }
             }

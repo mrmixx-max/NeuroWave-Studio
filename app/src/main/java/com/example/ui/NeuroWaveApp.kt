@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.LibraryMusic
@@ -38,6 +39,7 @@ import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -76,6 +78,7 @@ import com.example.audio.EnginePlaybackStatus
 import com.example.model.BrainwaveBand
 import com.example.model.Lang
 import com.example.model.Strings
+import com.example.ui.components.OnboardingGuideOverlay
 import com.example.ui.screens.MixerAmbientScreen
 import com.example.ui.screens.PresetsLibraryScreen
 import com.example.ui.screens.ProgramEditorScreen
@@ -168,8 +171,8 @@ fun NeuroWaveApp(
         }
     }
 
-    // Back gesture from secondary tabs returns smoothly to Studio
-    BackHandler(enabled = uiState.selectedTab != AppTab.STUDIO) {
+    // Back gesture from secondary tabs returns smoothly to Studio (when onboarding overlay is not active)
+    BackHandler(enabled = !uiState.showOnboardingGuide && uiState.selectedTab != AppTab.STUDIO) {
         viewModel.selectTab(AppTab.STUDIO)
     }
 
@@ -214,7 +217,8 @@ fun NeuroWaveApp(
                         topBar = {
                             NeuroWaveTopBar(
                                 language = uiState.language,
-                                onToggleLanguage = viewModel::toggleLanguage
+                                onToggleLanguage = viewModel::toggleLanguage,
+                                onOpenGuide = viewModel::openOnboardingGuide
                             )
                         },
                         modifier = Modifier.weight(1f)
@@ -241,7 +245,8 @@ fun NeuroWaveApp(
                     topBar = {
                         NeuroWaveTopBar(
                             language = uiState.language,
-                            onToggleLanguage = viewModel::toggleLanguage
+                            onToggleLanguage = viewModel::toggleLanguage,
+                            onOpenGuide = viewModel::openOnboardingGuide
                         )
                     },
                     bottomBar = {
@@ -299,6 +304,12 @@ fun NeuroWaveApp(
                     )
                 }
             }
+
+            // Interaktiver Onboarding-Guide für Oszilloskop & Audio-Mixer als Overlay
+            OnboardingGuideOverlay(
+                uiState = uiState,
+                viewModel = viewModel
+            )
         }
     }
 }
@@ -429,8 +440,10 @@ private fun LiveMiniPlayerBar(
 internal fun NeuroWaveTopBar(
     language: Lang,
     onToggleLanguage: () -> Unit,
+    onOpenGuide: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    val s = Strings.of(language)
     TopAppBar(
         title = {
             Column {
@@ -441,13 +454,26 @@ internal fun NeuroWaveTopBar(
                     letterSpacing = 1.5.sp
                 )
                 Text(
-                    text = Strings.of(language).appSubtitle,
+                    text = s.appSubtitle,
                     style = MaterialTheme.typography.labelSmall,
                     color = TextMuted
                 )
             }
         },
         actions = {
+            IconButton(
+                onClick = onOpenGuide,
+                modifier = Modifier
+                    .size(48.dp)
+                    .testTag("onboarding_help_button")
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.HelpOutline,
+                    contentDescription = s.guideOpenDescription,
+                    tint = TextSecondary,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
             LanguageSwitch(language = language, onToggle = onToggleLanguage)
         },
         colors = TopAppBarDefaults.topAppBarColors(

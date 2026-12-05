@@ -1,6 +1,7 @@
 package com.example.viewmodel
 
 import android.app.Application
+import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.audio.AudioEngine
@@ -36,6 +37,8 @@ import com.example.model.OscilloscopeSnapshot
 import com.example.model.PresetCategory
 import com.example.model.ProgramCategory
 import com.example.model.SessionTimerConfig
+import com.example.model.Strings
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,6 +47,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 enum class AppTab {
     STUDIO, MIXER, PRESETS, EDITOR, TIMER
@@ -101,6 +105,10 @@ data class NeuroWaveUiState(
     val customSinglePresets: List<FrequencyPreset> = emptyList(),
     // Program Studio Editor
     val editorDraft: ProgramEditorDraft = ProgramEditorDraft(),
+    // Interactive Onboarding Guide Overlay
+    val showOnboardingGuide: Boolean = false,
+    val onboardingStep: Int = 0,
+    val onboardingCompleted: Boolean = true,
     val snackbarMessage: String? = null
 ) {
     val activeBand: BrainwaveBand get() = BrainwaveBand.fromBeatHz(beatHz)
@@ -148,8 +156,13 @@ data class NeuroWaveUiState(
 
 class NeuroWaveViewModel(application: Application) : AndroidViewModel(application) {
 
+    companion object {
+        const val ONBOARDING_STEP_COUNT = 5
+    }
+
     private val prefsRepo = PreferencesRepository(application.applicationContext)
     private val presetRepo = PresetRepository(application.applicationContext)
+    private var launchedViaDeepLink = false
 
     private val _uiState = MutableStateFlow(
         NeuroWaveUiState(allPrograms = presetRepo.builtInPrograms)
@@ -225,6 +238,7 @@ class NeuroWaveViewModel(application: Application) : AndroidViewModel(applicatio
             val mode = runCatching { EntrainmentMode.valueOf(initial.modeName) }
                 .getOrDefault(EntrainmentMode.BINAURAL)
             _uiState.update { state ->
+                val shouldAutoShowGuide = !initial.onboardingCompleted && !launchedViaDeepLink
                 state.copy(
                     beatHz = initial.beatHz.coerceIn(0.1f, 100f),
                     carrierHz = initial.carrierHz.coerceIn(40f, 963f),
@@ -239,7 +253,10 @@ class NeuroWaveViewModel(application: Application) : AndroidViewModel(applicatio
                     ),
                     favoriteIds = initial.favoriteIds,
                     customSinglePresets = initial.customPresets,
-                    language = Lang.fromCode(initial.languageName)
+                    language = Lang.fromCode(initial.languageName),
+                    onboardingCompleted = initial.onboardingCompleted,
+                    showOnboardingGuide = if (shouldAutoShowGuide) true else state.showOnboardingGuide,
+                    onboardingStep = if (shouldAutoShowGuide) 0 else state.onboardingStep
                 )
             }
             pushToEngine()
@@ -250,7 +267,8 @@ class NeuroWaveViewModel(application: Application) : AndroidViewModel(applicatio
                         it.copy(
                             favoriteIds = prefs.favoriteIds,
                             customSinglePresets = prefs.customPresets,
-                            language = Lang.fromCode(prefs.languageName)
+                            language = Lang.fromCode(prefs.languageName),
+                            onboardingCompleted = prefs.onboardingCompleted
                         )
                     }
                 }
@@ -261,6 +279,62 @@ class NeuroWaveViewModel(application: Application) : AndroidViewModel(applicatio
                     _uiState.update { it.copy(allPrograms = programs) }
                 }
             }
+        }
+    }
+
+    // --- Interaktiver Onboarding-Guide (Oszilloskop & Audio-Mixer) ---
+
+    private fun tabForOnboardingStep(step: Int): AppTab = when (step) {
+        0, 1 -> AppTab.STUDIO
+        else -> AppTab.MIXER
+    }
+
+    fun openOnboardingGuide(startStep: Int = 0) {
+        val clamped = startStep.coerceIn(0, ONBOARDING_STEP_COUNT - 1)
+        _uiState.update {
+            it.copy(
+                showOnboardingGuide = true,
+                onboardingStep = clamped,
+                selectedTab = tabForOnboardingStep(clamped)
+            )
+        }
+    }
+
+    fun setOnboardingStep(step: Int) {
+        val clamped = step.coerceIn(0, ONBOARDING_STEP_COUNT - 1)
+        _uiState.update {
+            it.copy(
+                onboardingStep = clamped,
+                selectedTab = tabForOnboardingStep(clamped)
+            )
+        }
+    }
+
+    fun nextOnboardingStep() {
+        val current = _uiState.value.onboardingStep
+        if (current >= ONBOARDING_STEP_COUNT - 1) {
+            dismissOnboardingGuide(markCompleted = true)
+        } else {
+            setOnboardingStep(current + 1)
+        }
+    }
+
+    fun previousOnboardingStep() {
+        val current = _uiState.value.onboardingStep
+        if (current > 0) {
+            setOnboardingStep(current - 1)
+        }
+    }
+
+    fun dismissOnboardingGuide(markCompleted: Boolean = true) {
+        _uiState.update {
+            it.copy(
+                showOnboardingGuide = false,
+                onboardingCompleted = if (markCompleted) true else it.onboardingCompleted
+            )
+        }
+        if (markCompleted) {
+            viewModelScope.launch { prefsRepo.setOnboardingCompleted(true) }
         }
     }
 
@@ -564,6 +638,7 @@ class NeuroWaveViewModel(application: Application) : AndroidViewModel(applicatio
      */
     /** Widget-Deep-Link: startet die Sitzung direkt. */
     fun launchProgramById(id: String) {
+        launchedViaDeepLink = true
         val program = _uiState.value.allPrograms.find { it.id == id }
         if (program != null) applyBrainwaveProgram(program)
     }
@@ -681,6 +756,22 @@ class NeuroWaveViewModel(application: Application) : AndroidViewModel(applicatio
 
     fun exportProgramJson(program: BrainwavePreset): String = presetRepo.exportProgramToJson(program)
 
+    fun exportCustomProgramsJson(): String? {
+        val custom = _uiState.value.allPrograms.filter { it.isCustom }
+        if (custom.isEmpty()) return null
+        return presetRepo.exportProgramsToJson(custom)
+    }
+
+    fun suggestedJsonFileName(program: BrainwavePreset? = null): String {
+        val raw = program?.name ?: "neurowave_eigene_presets"
+        return presetRepo.sanitizeJsonFileName(raw)
+    }
+
+    fun suggestedDraftJsonFileName(): String {
+        val raw = _uiState.value.editorDraft.name.trim().ifEmpty { "neurowave_programm" }
+        return presetRepo.sanitizeJsonFileName(raw)
+    }
+
     fun exportCurrentDraftJson(): String {
         val d = _uiState.value.editorDraft
         val preset = BrainwavePreset(
@@ -697,15 +788,128 @@ class NeuroWaveViewModel(application: Application) : AndroidViewModel(applicatio
         return presetRepo.exportProgramToJson(preset)
     }
 
-    fun importProgramFromJson(jsonText: String) {
+    /** Schreibt ein einzelnes Preset als UTF-8-.json-Datei über den System-Dateimanager (SAF). */
+    fun exportProgramToUri(program: BrainwavePreset, uri: Uri) {
+        writeJsonToUri(uri, exportProgramJson(program))
+    }
+
+    /** Schreibt den aktuellen Editor-Entwurf als .json-Datei über den System-Dateimanager (SAF). */
+    fun exportCurrentDraftToUri(uri: Uri) {
+        writeJsonToUri(uri, exportCurrentDraftJson())
+    }
+
+    /** Schreibt alle selbst erstellten Presets als .json-Bundle über den System-Dateimanager (SAF). */
+    fun exportCustomProgramsToUri(uri: Uri) {
+        val s = Strings.of(_uiState.value.language)
+        val json = exportCustomProgramsJson()
+        if (json == null) {
+            _uiState.update { it.copy(snackbarMessage = s.jsonNoOwnToExport) }
+            return
+        }
+        writeJsonToUri(uri, json)
+    }
+
+    private fun writeJsonToUri(uri: Uri, jsonContent: String) {
+        val s = Strings.of(_uiState.value.language)
         viewModelScope.launch {
-            val res = presetRepo.importProgramFromJson(jsonText)
-            res.onSuccess { imported ->
-                loadProgramIntoEditor(imported)
-                _uiState.update { it.copy(snackbarMessage = "Programm „${imported.name}“ erfolgreich importiert") }
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    val resolver = getApplication<Application>().contentResolver
+                    val out = resolver.openOutputStream(uri)
+                        ?: error("Ausgabedatei konnte nicht geöffnet werden")
+                    out.use { stream ->
+                        stream.write(jsonContent.toByteArray(Charsets.UTF_8))
+                        stream.flush()
+                    }
+                }
+            }
+            result.onSuccess {
+                _uiState.update { it.copy(snackbarMessage = s.jsonSavedFileSuccess) }
             }.onFailure { err ->
                 _uiState.update {
-                    it.copy(snackbarMessage = "Import fehlgeschlagen: ${err.message ?: "Ungültiges JSON"}")
+                    it.copy(snackbarMessage = "${s.jsonFileErrorPrefix}: ${err.message ?: err.javaClass.simpleName}")
+                }
+            }
+        }
+    }
+
+    /** Erzeugt eine temporäre .json-Datei im FileProvider-Cache zum direkten Teilen. */
+    fun createShareableJsonFile(program: BrainwavePreset): Result<File> {
+        return presetRepo.writeJsonToExportsCache(
+            fileName = suggestedJsonFileName(program),
+            jsonContent = exportProgramJson(program)
+        )
+    }
+
+    /** Erzeugt eine temporäre .json-Datei für den aktuellen Editor-Entwurf zum Teilen. */
+    fun createShareableCurrentDraftJsonFile(): Result<File> {
+        return presetRepo.writeJsonToExportsCache(
+            fileName = suggestedDraftJsonFileName(),
+            jsonContent = exportCurrentDraftJson()
+        )
+    }
+
+    /** Erzeugt eine temporäre .json-Bundle-Datei aller eigenen Presets zum Teilen. */
+    fun createShareableCustomPresetsJsonFile(): Result<File> {
+        val json = exportCustomProgramsJson()
+            ?: return Result.failure(IllegalStateException(Strings.of(_uiState.value.language).jsonNoOwnToExport))
+        return presetRepo.writeJsonToExportsCache(
+            fileName = "neurowave_eigene_presets.json",
+            jsonContent = json
+        )
+    }
+
+    /** Liest eine .json-Datei über den Android-Dateimanager (SAF) und importiert alle enthaltenen Presets. */
+    fun importProgramsFromUri(uri: Uri, loadSingleIntoEditor: Boolean = false) {
+        val s = Strings.of(_uiState.value.language)
+        viewModelScope.launch {
+            val textResult = withContext(Dispatchers.IO) {
+                runCatching {
+                    val resolver = getApplication<Application>().contentResolver
+                    val input = resolver.openInputStream(uri)
+                        ?: error("Datei konnte nicht gelesen werden")
+                    input.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                }
+            }
+            textResult.onFailure { err ->
+                _uiState.update {
+                    it.copy(snackbarMessage = "${s.jsonFileErrorPrefix}: ${err.message ?: err.javaClass.simpleName}")
+                }
+                return@launch
+            }
+            val jsonText = textResult.getOrThrow()
+            val importResult = presetRepo.importProgramsFromJson(jsonText)
+            importResult.onSuccess { imported ->
+                if (loadSingleIntoEditor && imported.size == 1) {
+                    loadProgramIntoEditor(imported.first())
+                }
+                _uiState.update {
+                    it.copy(
+                        snackbarMessage = s.jsonImportedSummary(imported.size, imported.first().name)
+                    )
+                }
+            }.onFailure { err ->
+                _uiState.update {
+                    it.copy(snackbarMessage = "${s.jsonFileErrorPrefix}: ${err.message ?: "Ungültiges JSON"}")
+                }
+            }
+        }
+    }
+
+    fun importProgramFromJson(jsonText: String) {
+        val s = Strings.of(_uiState.value.language)
+        viewModelScope.launch {
+            val res = presetRepo.importProgramsFromJson(jsonText)
+            res.onSuccess { imported ->
+                if (imported.size == 1) {
+                    loadProgramIntoEditor(imported.first())
+                }
+                _uiState.update {
+                    it.copy(snackbarMessage = s.jsonImportedSummary(imported.size, imported.first().name))
+                }
+            }.onFailure { err ->
+                _uiState.update {
+                    it.copy(snackbarMessage = "${s.jsonFileErrorPrefix}: ${err.message ?: "Ungültiges JSON"}")
                 }
             }
         }

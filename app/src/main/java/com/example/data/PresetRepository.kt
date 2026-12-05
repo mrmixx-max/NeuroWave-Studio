@@ -16,15 +16,17 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import org.json.JSONArray
 import org.json.JSONObject
+import org.json.JSONTokener
+import java.io.File
 
 private val Context.presetDataStore: DataStore<Preferences> by preferencesDataStore(
     name = "neurowave_brainwave_programs"
 )
 
 /**
- * Repository for built-in 25+ multi-stage BrainwavePresets + locally persisted
+ * Repository for built-in multi-stage BrainwavePresets + locally persisted
  * custom/edited user programs via Jetpack DataStore & JSON serialization,
- * including duplicate, export JSON, and import JSON functionality.
+ * including duplicate, single/batch JSON export, and file-based JSON import.
  */
 class PresetRepository(private val context: Context) {
 
@@ -44,14 +46,21 @@ class PresetRepository(private val context: Context) {
     }
 
     suspend fun saveCustomProgram(preset: BrainwavePreset) {
-        val cleanPreset = preset.copy(isCustom = true)
+        saveCustomPrograms(listOf(preset))
+    }
+
+    suspend fun saveCustomPrograms(presets: List<BrainwavePreset>) {
+        if (presets.isEmpty()) return
         context.presetDataStore.edit { prefs ->
             val current = decodeProgramListJson(prefs[Keys.CUSTOM_PROGRAMS_JSON].orEmpty()).toMutableList()
-            val existingIdx = current.indexOfFirst { it.id == cleanPreset.id }
-            if (existingIdx >= 0) {
-                current[existingIdx] = cleanPreset
-            } else {
-                current.add(0, cleanPreset)
+            presets.forEach { raw ->
+                val cleanPreset = raw.copy(isCustom = true)
+                val existingIdx = current.indexOfFirst { it.id == cleanPreset.id }
+                if (existingIdx >= 0) {
+                    current[existingIdx] = cleanPreset
+                } else {
+                    current.add(0, cleanPreset)
+                }
             }
             prefs[Keys.CUSTOM_PROGRAMS_JSON] = encodeProgramListJson(current)
         }
@@ -82,17 +91,117 @@ class PresetRepository(private val context: Context) {
         return presetToJsonObject(preset).toString(2)
     }
 
-    suspend fun importProgramFromJson(jsonText: String): Result<BrainwavePreset> {
-        return runCatching {
-            val obj = JSONObject(jsonText.trim())
-            val parsed = jsonObjectToPreset(obj)?.copy(
-                id = "import_${System.currentTimeMillis()}",
-                isCustom = true
-            ) ?: error("Ungültiges Programm-JSON")
-            require(parsed.stages.isNotEmpty()) { "Programm muss mindestens eine Phase enthalten." }
-            saveCustomProgram(parsed)
-            parsed
+    /**
+     * Exportiert ein oder mehrere Programme als formatiertes JSON.
+     * Ein einzelnes Programm wird direkt als JSON-Objekt exportiert; mehrere
+     * Programme als versioniertes NeuroWave-Bundle (`{"format":"neurowave_presets", ...}`).
+     */
+    fun exportProgramsToJson(presets: List<BrainwavePreset>): String {
+        require(presets.isNotEmpty()) { "Keine Programme zum Exportieren vorhanden." }
+        if (presets.size == 1) {
+            return exportProgramToJson(presets.first())
         }
+        val programsArr = JSONArray()
+        presets.forEach { programsArr.put(presetToJsonObject(it)) }
+        return JSONObject().apply {
+            put("format", "neurowave_presets")
+            put("version", 1)
+            put("exportedAt", System.currentTimeMillis())
+            put("programs", programsArr)
+        }.toString(2)
+    }
+
+    /**
+     * Parst ein einzelnes Preset-JSON, ein JSON-Array oder ein NeuroWave-Bundle
+     * (`{"programs":[...]}`) ohne zu speichern — ideal für Validierung und Tests.
+     */
+    fun parseProgramsFromJson(jsonText: String): Result<List<BrainwavePreset>> = runCatching {
+        val cleaned = jsonText.removePrefix("\uFEFF").trim()
+        require(cleaned.isNotEmpty()) { "Leere JSON-Datei." }
+        val baseTime = System.currentTimeMillis()
+        val parsedList = when (val root = JSONTokener(cleaned).nextValue()) {
+            is JSONObject -> {
+                val bundleArray = root.optJSONArray("programs")
+                if (bundleArray != null) {
+                    buildList {
+                        for (i in 0 until bundleArray.length()) {
+                            val item = bundleArray.optJSONObject(i) ?: continue
+                            jsonObjectToPreset(item)?.let { preset ->
+                                add(
+                                    preset.copy(
+                                        id = "import_${baseTime}_$i",
+                                        isCustom = true
+                                    )
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    val single = jsonObjectToPreset(root)?.copy(
+                        id = "import_${baseTime}_0",
+                        isCustom = true
+                    ) ?: error("Ungültiges Programm-JSON")
+                    listOf(single)
+                }
+            }
+            is JSONArray -> {
+                buildList {
+                    for (i in 0 until root.length()) {
+                        val item = root.optJSONObject(i) ?: continue
+                        jsonObjectToPreset(item)?.let { preset ->
+                            add(
+                                preset.copy(
+                                    id = "import_${baseTime}_$i",
+                                    isCustom = true
+                                )
+                            )
+                        }
+                    }
+                }
+            }
+            else -> error("Ungültiges JSON-Format")
+        }
+        require(parsedList.isNotEmpty()) { "Keine gültigen Programme im JSON gefunden." }
+        parsedList.forEach { preset ->
+            require(preset.stages.isNotEmpty()) { "Programm muss mindestens eine Phase enthalten." }
+        }
+        parsedList
+    }
+
+    /** Importiert ein oder mehrere Programme aus JSON und speichert sie lokal als eigene Presets. */
+    suspend fun importProgramsFromJson(jsonText: String): Result<List<BrainwavePreset>> {
+        return parseProgramsFromJson(jsonText).mapCatching { imported ->
+            saveCustomPrograms(imported)
+            imported
+        }
+    }
+
+    suspend fun importProgramFromJson(jsonText: String): Result<BrainwavePreset> {
+        return importProgramsFromJson(jsonText).map { it.first() }
+    }
+
+    /** Schreibt eine `.json`-Datei in `cacheDir/exports` zum Teilen über den FileProvider. */
+    fun writeJsonToExportsCache(fileName: String, jsonContent: String): Result<File> = runCatching {
+        val dir = File(context.cacheDir, "exports").apply { mkdirs() }
+        val safeName = sanitizeJsonFileName(fileName)
+        val outFile = File(dir, safeName)
+        outFile.writeText(jsonContent, Charsets.UTF_8)
+        outFile
+    }
+
+    fun sanitizeJsonFileName(raw: String): String {
+        val stem = raw
+            .removeSuffix(".json")
+            .lowercase()
+            .replace(Regex("[^a-z0-9äöüß_-]+"), "_")
+            .replace("ä", "ae")
+            .replace("ö", "oe")
+            .replace("ü", "ue")
+            .replace("ß", "ss")
+            .trim('_')
+            .take(48)
+            .ifEmpty { "neurowave_preset" }
+        return "$stem.json"
     }
 
     private fun encodeProgramListJson(list: List<BrainwavePreset>): String {
@@ -134,10 +243,13 @@ class PresetRepository(private val context: Context) {
             put("name", p.name)
             put("category", p.category.name)
             put("description", p.description)
+            if (p.nameEn.isNotBlank()) put("nameEn", p.nameEn)
+            if (p.descriptionEn.isNotBlank()) put("descriptionEn", p.descriptionEn)
             put("isCustom", p.isCustom)
             put("mode", p.mode.name)
             put("defaultAmbientSound", p.defaultAmbientSound.name)
             put("defaultCrossfade", p.defaultCrossfade.toDouble())
+            if (p.divineSphereIndex > 0) put("divineSphereIndex", p.divineSphereIndex)
             put("stages", stagesArr)
         }
     }
@@ -148,15 +260,18 @@ class PresetRepository(private val context: Context) {
         val category = runCatching { ProgramCategory.valueOf(obj.optString("category")) }
             .getOrDefault(ProgramCategory.MEDITATION)
         val description = obj.optString("description", "")
+        val nameEn = obj.optString("nameEn", "")
+        val descriptionEn = obj.optString("descriptionEn", "")
         val mode = runCatching { EntrainmentMode.valueOf(obj.optString("mode")) }
             .getOrDefault(EntrainmentMode.BINAURAL)
         val ambient = runCatching { DefaultAmbientSound.valueOf(obj.optString("defaultAmbientSound")) }
             .getOrDefault(DefaultAmbientSound.CELESTIAL_PAD)
         val crossfade = obj.optDouble("defaultCrossfade", 0.0).toFloat().coerceIn(-1f, 1f)
+        val divineSphereIndex = obj.optInt("divineSphereIndex", 0).coerceIn(0, 36)
         val stagesArr = obj.optJSONArray("stages") ?: return null
         val stages = buildList {
             for (i in 0 until stagesArr.length()) {
-                val s = stagesArr.getJSONObject(i)
+                val s = stagesArr.optJSONObject(i) ?: continue
                 add(
                     FrequencyStage(
                         id = s.optString("id", "st_$i"),
@@ -177,11 +292,14 @@ class PresetRepository(private val context: Context) {
             name = name,
             category = category,
             description = description,
+            nameEn = nameEn,
+            descriptionEn = descriptionEn,
             isCustom = obj.optBoolean("isCustom", true),
             mode = mode,
             stages = stages,
             defaultAmbientSound = ambient,
-            defaultCrossfade = crossfade
+            defaultCrossfade = crossfade,
+            divineSphereIndex = divineSphereIndex
         )
     }
 }

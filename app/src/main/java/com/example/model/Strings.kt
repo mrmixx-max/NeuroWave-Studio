@@ -14,7 +14,7 @@ package com.example.model
  *
  * Verwendung: `val s = Strings.of(uiState.language)`
  */
-data class Strings(
+class Strings(
     /** True fuer Englisch — steuert die Satzvorlagen weiter unten. */
     val isEnglish: Boolean,
 
@@ -253,8 +253,52 @@ data class Strings(
     val unitMinutesShort: String,
     val unitMinutesLong: String,
     val unitHz: String,
-    val statusPhase: String
+    val statusPhase: String,
+
+    private val extra: GuideAndTransferStrings
 ) {
+    // Interaktiver Onboarding-Guide (als echte String-Felder für StringsCompletenessTest)
+    val guideOpenDescription: String = extra.guideOpenDescription
+    val guideBadge: String = extra.guideBadge
+    val guideSkip: String = extra.guideSkip
+    val guideBack: String = extra.guideBack
+    val guideNext: String = extra.guideNext
+    val guideFinish: String = extra.guideFinish
+    val guideTryInteractive: String = extra.guideTryInteractive
+    val guideWelcomeTitle: String = extra.guideWelcomeTitle
+    val guideWelcomeBody: String = extra.guideWelcomeBody
+    val guideWelcomeHighlight: String = extra.guideWelcomeHighlight
+    val guideScopeTitle: String = extra.guideScopeTitle
+    val guideScopeBody: String = extra.guideScopeBody
+    val guideScopeHint: String = extra.guideScopeHint
+    val guideMixerTitle: String = extra.guideMixerTitle
+    val guideMixerBody: String = extra.guideMixerBody
+    val guideMixerHint: String = extra.guideMixerHint
+    val guideCrossfaderTitle: String = extra.guideCrossfaderTitle
+    val guideCrossfaderBody: String = extra.guideCrossfaderBody
+    val guideCrossfaderHint: String = extra.guideCrossfaderHint
+    val guideReadyTitle: String = extra.guideReadyTitle
+    val guideReadyBody: String = extra.guideReadyBody
+    val guideReadyHighlight: String = extra.guideReadyHighlight
+
+    // JSON Datei-Export & -Import (Dateimanager)
+    val jsonImportFileAction: String = extra.jsonImportFileAction
+    val jsonExportOwnAction: String = extra.jsonExportOwnAction
+    val jsonSaveFileAction: String = extra.jsonSaveFileAction
+    val jsonShareFileAction: String = extra.jsonShareFileAction
+    val jsonCopyClipboardAction: String = extra.jsonCopyClipboardAction
+    val jsonExportOwnTitle: String = extra.jsonExportOwnTitle
+    val jsonExportOwnMessage: String = extra.jsonExportOwnMessage
+    val jsonNoOwnToExport: String = extra.jsonNoOwnToExport
+    val jsonExportDialogTitle: String = extra.jsonExportDialogTitle
+    val jsonExportDialogHint: String = extra.jsonExportDialogHint
+    val jsonImportChooseFile: String = extra.jsonImportChooseFile
+    val jsonImportOrPaste: String = extra.jsonImportOrPaste
+    val jsonSavedFileSuccess: String = extra.jsonSavedFileSuccess
+    val jsonFileErrorPrefix: String = extra.jsonFileErrorPrefix
+    val jsonShareChooserTitle: String = extra.jsonShareChooserTitle
+    val zipExportAllAction: String = extra.zipExportAllAction
+
     companion object {
         /** Wählt die passende Fassung. */
         fun of(lang: Lang): Strings = if (lang.isEnglish) EN else DE
@@ -414,7 +458,8 @@ data class Strings(
 
             silence = "STILLE", ambientLabel = "AMBIENT",
             unitMinutesShort = "Min", unitMinutesLong = "Minuten",
-            unitHz = "Hz", statusPhase = "Phase"
+            unitHz = "Hz", statusPhase = "Phase",
+            extra = GuideAndTransferStrings.DE
         )
 
         val EN = Strings(
@@ -572,7 +617,8 @@ data class Strings(
 
             silence = "SILENT", ambientLabel = "AMBIENT",
             unitMinutesShort = "min", unitMinutesLong = "minutes",
-            unitHz = "Hz", statusPhase = "Phase"
+            unitHz = "Hz", statusPhase = "Phase",
+            extra = GuideAndTransferStrings.EN
         )
     }
 
@@ -607,4 +653,150 @@ data class Strings(
             "$minutes min · $stages stages"
         else
             "$minutes Min · $stages Phasen"
+
+    /** Schrittanzeige im Onboarding-Guide, z. B. „Schritt 2 von 5". */
+    fun guideStepCounter(stepOneBased: Int, total: Int): String =
+        if (isEnglish)
+            "Step $stepOneBased of $total"
+        else
+            "Schritt $stepOneBased von $total"
+
+    /** Bestätigung beim Import aus einer JSON-Datei. */
+    fun jsonImportedSummary(count: Int, firstName: String): String =
+        if (isEnglish) {
+            if (count == 1) "Program \"$firstName\" imported"
+            else "$count programs imported from JSON"
+        } else {
+            if (count == 1) "Programm „$firstName“ importiert"
+            else "$count Programme aus JSON importiert"
+        }
+}
+
+/**
+ * Ausgelagerte Textgruppe für Onboarding-Guide & JSON-Datei-Transfer,
+ * damit der Primärkonstruktor von [Strings] sicher unter dem JVM-Limit von 255 Parametern bleibt.
+ */
+data class GuideAndTransferStrings(
+    val guideOpenDescription: String,
+    val guideBadge: String,
+    val guideSkip: String,
+    val guideBack: String,
+    val guideNext: String,
+    val guideFinish: String,
+    val guideTryInteractive: String,
+    val guideWelcomeTitle: String,
+    val guideWelcomeBody: String,
+    val guideWelcomeHighlight: String,
+    val guideScopeTitle: String,
+    val guideScopeBody: String,
+    val guideScopeHint: String,
+    val guideMixerTitle: String,
+    val guideMixerBody: String,
+    val guideMixerHint: String,
+    val guideCrossfaderTitle: String,
+    val guideCrossfaderBody: String,
+    val guideCrossfaderHint: String,
+    val guideReadyTitle: String,
+    val guideReadyBody: String,
+    val guideReadyHighlight: String,
+    val jsonImportFileAction: String,
+    val jsonExportOwnAction: String,
+    val jsonSaveFileAction: String,
+    val jsonShareFileAction: String,
+    val jsonCopyClipboardAction: String,
+    val jsonExportOwnTitle: String,
+    val jsonExportOwnMessage: String,
+    val jsonNoOwnToExport: String,
+    val jsonExportDialogTitle: String,
+    val jsonExportDialogHint: String,
+    val jsonImportChooseFile: String,
+    val jsonImportOrPaste: String,
+    val jsonSavedFileSuccess: String,
+    val jsonFileErrorPrefix: String,
+    val jsonShareChooserTitle: String,
+    val zipExportAllAction: String
+) {
+    companion object {
+        val DE = GuideAndTransferStrings(
+            guideOpenDescription = "Interaktiven Guide öffnen",
+            guideBadge = "INTERAKTIVER GUIDE",
+            guideSkip = "Überspringen",
+            guideBack = "Zurück",
+            guideNext = "Weiter",
+            guideFinish = "Loslegen",
+            guideTryInteractive = "LIVE AUSPROBIEREN",
+            guideWelcomeTitle = "Willkommen im NeuroWave Studio",
+            guideWelcomeBody = "Hier erzeugst du präzise Gehirnwellen-Frequenzen in Echtzeit — kombiniert mit räumlichen Klangwelten und einem Live-Oszilloskop. Diese kurze Tour zeigt dir Oszilloskop und Audio-Mixer direkt an der echten Oberfläche.",
+            guideWelcomeHighlight = "Kopfhörer empfohlen für Binaural-Beats · Alle Regler sind jederzeit live bedienbar.",
+            guideScopeTitle = "Das Live-Oszilloskop verstehen",
+            guideScopeBody = "Oben im Studio siehst du die echte Stereo-Wellenform in Echtzeit. Wechsle zwischen 5 Ansichten (Überlagerung, Dual L/R, Lissajous, Spektrum, 1s-Hüllkurve), zoome in die Zeitbasis oder friere das Signal mit Hold ein.",
+            guideScopeHint = "Tippe unten auf einen Modus oder Hold — das Oszilloskop oben reagiert sofort!",
+            guideMixerTitle = "Audio-Mixer: Spur A & Spur B",
+            guideMixerBody = "Im Mixer-Tab steuerst du beide Klang-Ebenen getrennt: Spur A regelt deine Gehirnwellen-Frequenzen, Spur B deine Naturgeräusche, Musik-Pads und Göttlichen Sphären. Mit den Stumm-Tasten hörst du jede Spur isoliert.",
+            guideMixerHint = "Teste hier direkt das Stummschalten von Spur A oder Spur B — Master & L/R-Balance findest du direkt darunter.",
+            guideCrossfaderTitle = "Harmonischer Equal-Power-Crossfader",
+            guideCrossfaderBody = "Der Crossfader blendet stufenlos zwischen reiner Gehirnwellen-Spur (-100 %) und reiner Ambient-Spur (+100 %) über — dank Equal-Power-Kurve ohne Lautstärkeloch in der 50/50-Mitte.",
+            guideCrossfaderHint = "Ziehe den Regler direkt hier, um die Balance zwischen Frequenz und Klangwelt live zu spüren.",
+            guideReadyTitle = "Klangsphären & eigene Presets teilen",
+            guideReadyBody = "Kombiniere Naturklänge, 36 Göttliche Klangsphären (Vol. 6) und 183 fertige Programme — oder erstelle eigene Mehrphasen-Sessions im Editor und teile sie als .json-Datei über den Dateimanager.",
+            guideReadyHighlight = "Du kannst diesen Guide jederzeit über das Fragezeichen (?) oben rechts erneut öffnen.",
+            jsonImportFileAction = "JSON importieren",
+            jsonExportOwnAction = "Eigene als JSON",
+            jsonSaveFileAction = "Als .json speichern",
+            jsonShareFileAction = ".json-Datei teilen",
+            jsonCopyClipboardAction = "Text kopieren",
+            jsonExportOwnTitle = "Eigene Presets exportieren",
+            jsonExportOwnMessage = "Speichere alle selbst erstellten Programme als .json-Datei im Dateimanager oder teile sie direkt mit anderen.",
+            jsonNoOwnToExport = "Noch keine eigenen Programme vorhanden. Erstelle zuerst ein Programm im Editor.",
+            jsonExportDialogTitle = "Programm als JSON exportieren",
+            jsonExportDialogHint = "Speichere das Programm als .json-Datei über den Dateimanager, teile es direkt oder kopiere das JSON.",
+            jsonImportChooseFile = "JSON-Datei aus Dateimanager wählen",
+            jsonImportOrPaste = "Oder JSON-Text direkt einfügen:",
+            jsonSavedFileSuccess = "JSON-Datei erfolgreich gespeichert",
+            jsonFileErrorPrefix = "Datei-Fehler",
+            jsonShareChooserTitle = "Brainwave-Preset (.json) teilen",
+            zipExportAllAction = "Alle als ZIP"
+        )
+
+        val EN = GuideAndTransferStrings(
+            guideOpenDescription = "Open interactive guide",
+            guideBadge = "INTERACTIVE GUIDE",
+            guideSkip = "Skip",
+            guideBack = "Back",
+            guideNext = "Next",
+            guideFinish = "Get started",
+            guideTryInteractive = "TRY IT LIVE",
+            guideWelcomeTitle = "Welcome to NeuroWave Studio",
+            guideWelcomeBody = "Synthesize precise brainwave frequencies in real time — blended with spatial soundscapes and a live oscilloscope. This short tour walks you through the oscilloscope and audio mixer right on the live interface.",
+            guideWelcomeHighlight = "Headphones recommended for binaural beats · Every control works live at any time.",
+            guideScopeTitle = "Reading the Live Oscilloscope",
+            guideScopeBody = "At the top of the Studio tab you see the real stereo waveform in real time. Switch between 5 views (Superposition, Dual L/R, Lissajous, Spectrum, 1s Envelope), zoom the timebase, or freeze the trace with Hold.",
+            guideScopeHint = "Tap a mode or Hold below — the oscilloscope above reacts immediately!",
+            guideMixerTitle = "Audio Mixer: Channel A & Channel B",
+            guideMixerBody = "In the Mixer tab you control both layers independently: Channel A drives your brainwave frequencies, while Channel B controls nature sounds, composed music, and Divine Spheres. Use mute buttons to audition either track solo.",
+            guideMixerHint = "Try muting Channel A or Channel B right here — Master volume and L/R balance sit directly below.",
+            guideCrossfaderTitle = "Harmonic Equal-Power Crossfader",
+            guideCrossfaderBody = "The crossfader blends smoothly between pure brainwave tone (-100%) and pure ambient soundscape (+100%) — using an equal-power curve so the 50/50 center never drops in volume.",
+            guideCrossfaderHint = "Drag the slider right here to feel the balance between frequency and soundscape live.",
+            guideReadyTitle = "Sound Spheres & Preset Sharing",
+            guideReadyBody = "Combine nature layers, 36 Divine Spheres (Vol. 6), and 183 built-in programs — or craft your own multi-stage sessions in the Editor and share them as .json files through your file manager.",
+            guideReadyHighlight = "You can reopen this guide anytime via the question mark (?) button in the top bar.",
+            jsonImportFileAction = "Import JSON",
+            jsonExportOwnAction = "Own as JSON",
+            jsonSaveFileAction = "Save as .json",
+            jsonShareFileAction = "Share .json file",
+            jsonCopyClipboardAction = "Copy text",
+            jsonExportOwnTitle = "Export custom presets",
+            jsonExportOwnMessage = "Save all your custom programs as a .json file in the file manager or share them directly with others.",
+            jsonNoOwnToExport = "No custom programs yet. Create a program in the Editor first.",
+            jsonExportDialogTitle = "Export program as JSON",
+            jsonExportDialogHint = "Save the program as a .json file via the file manager, share it directly, or copy the JSON.",
+            jsonImportChooseFile = "Choose .json file from file manager",
+            jsonImportOrPaste = "Or paste JSON text directly:",
+            jsonSavedFileSuccess = "JSON file saved successfully",
+            jsonFileErrorPrefix = "File error",
+            jsonShareChooserTitle = "Share brainwave preset (.json)",
+            zipExportAllAction = "All as ZIP"
+        )
+    }
 }

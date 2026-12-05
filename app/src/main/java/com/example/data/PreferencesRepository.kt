@@ -3,6 +3,7 @@ package com.example.data
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
@@ -31,7 +32,8 @@ data class StoredPreferences(
     val timerMinutes: Int = 30,
     val favoriteIds: Set<String> = setOf("ls_7_83", "ls_10_0", "ls_40_0", "ls_2_5"),
     val customPresets: List<FrequencyPreset> = emptyList(),
-    val languageName: String = Lang.DE.name
+    val languageName: String = Lang.DE.name,
+    val onboardingCompleted: Boolean = false
 )
 
 class PreferencesRepository(private val context: Context) {
@@ -47,6 +49,7 @@ class PreferencesRepository(private val context: Context) {
         val FAVORITES = stringSetPreferencesKey("favorite_preset_ids")
         val CUSTOM_PRESETS = stringSetPreferencesKey("custom_presets_encoded")
         val LANGUAGE = stringPreferencesKey("language")
+        val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
     }
 
     val preferencesFlow: Flow<StoredPreferences> = context.neuroWaveDataStore.data.map { prefs ->
@@ -62,8 +65,16 @@ class PreferencesRepository(private val context: Context) {
             timerMinutes = prefs[Keys.TIMER_MIN] ?: 30,
             favoriteIds = prefs[Keys.FAVORITES] ?: setOf("ls_7_83", "ls_10_0", "ls_40_0", "ls_2_5"),
             customPresets = parsedCustom,
-            languageName = prefs[Keys.LANGUAGE] ?: Lang.DE.name
+            languageName = prefs[Keys.LANGUAGE] ?: Lang.DE.name,
+            onboardingCompleted = prefs[Keys.ONBOARDING_COMPLETED] ?: false
         )
+    }
+
+    /** Speichert, ob der interaktive Onboarding-Guide abgeschlossen wurde. */
+    suspend fun setOnboardingCompleted(completed: Boolean) {
+        context.neuroWaveDataStore.edit { prefs ->
+            prefs[Keys.ONBOARDING_COMPLETED] = completed
+        }
     }
 
     /** Speichert die gewählte Sprache dauerhaft. */
