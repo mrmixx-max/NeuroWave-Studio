@@ -61,4 +61,4 @@
   <p>189 programs, 23 spheres from Vol. 5, 36 Divine Spheres, 35 single frequencies, five modes and six frequency bands. The rest is not technique but attention. Simply begin: open the app, choose a program, start.</p>
 </div>
 
-<div class="endline">— End of the manual · NeuroWave Studio v1.0.13 · 7 chapters —</div>
+<div class="endline">— End of Chapter 7 · NeuroWave Studio v1.0.13 —</div>

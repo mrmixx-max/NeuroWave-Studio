@@ -61,4 +61,4 @@
   <p>189 Programme, 23 Klangsphären aus Vol. 5, 36 Göttliche Klangsphären, 35 Einzelfrequenzen, fünf Modi und sechs Frequenzbänder. Der Rest ist keine Technik, sondern Aufmerksamkeit. Beginne einfach: App öffnen, ein Programm wählen, starten.</p>
 </div>
 
-<div class="endline">— Ende des Handbuchs · NeuroWave Studio v1.0.13 · 7 Kapitel —</div>
+<div class="endline">— Ende von Kapitel 7 · NeuroWave Studio v1.0.13 —</div>
