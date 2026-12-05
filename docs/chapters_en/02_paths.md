@@ -1,63 +1,77 @@
 <span class="kicker">Chapter 2</span>
 <h2>The Five Paths of Resonance</h2>
 
-<p class="lead">Five paths lead into the mind, and each has its own physics. Whoever knows them no longer chooses at random but with intent. This chapter describes each path as it really sounds — and as it is technically made.</p>
+<p class="lead">Five switches open five doors. Behind each lies a frequency, a physics and an intent. Whoever does not know the door walks through it like a guest; whoever knows it chooses. This chapter leads you through each door, with the figures the app actually computes.</p>
+
+<p>On Android the switches read <em>Binaural</em>, <em>Isochron</em>, <em>Monaural</em>, <em>Bilateral</em> and <em>Combo</em>; on Windows they read <em>Binaural</em>, <em>Isochronic</em>, <em>Monaural</em>, <em>Bilateral</em> and <em>Hybrid</em>.</p>
 
 <h3>The first path: Binaural</h3>
 
-<p>Two tones, left and right, detuned by a few hertz. The left channel carries 200 hertz, the right 207.83. What you hear is a single tone — but your brainstem computes the difference and generates from it a beat of 7.83 hertz that you do not hear but <em>are</em>.</p>
+<p>Two tones, one for each ear, with the carrier exactly in the middle. The left ear receives it half a beat lower, the right ear half a beat higher. The difference is the beat, and the signal contains none: it arises only in the hearing system, as a tone that exists between the ears alone.</p>
 
-<p>This path is the most subtle and the deepest. It needs headphones, because the separation of channels must be physical. It works slowly, often only after minutes, and for that reason it works thoroughly. Whoever chooses Binaural has time.</p>
+<p>The Stillness of Akasha shows the arithmetic. Its carrier is 136.1 hertz, and its first phase runs ten minutes at 10 hertz. The left ear hears 131.1 hertz, the right 141.1 hertz. Each ear needs its own tone, so this path requires headphones.</p>
+
+<p>The app marks it: Android shows <em>Headphones</em>, Windows shows <em>Stereo headphones recommended</em>. The Stillness of Akasha lasts forty minutes. The practice aims at daily mental stillness.</p>
 
 <h3>The second path: Isochronic</h3>
 
-<p>A single tone whose volume pulses at even intervals. No offset, no beat — only a rhythm as regular as a metronome. The mind need not compute anything; it follows the rhythm directly.</p>
+<p>A single tone whose volume swells and fades in time with the set frequency. Both channels receive the same signal. At 10 hertz, ten soft pulses strike every second, and the pulse is the only modulation.</p>
 
-<p>This path is the strongest and the most direct. It works without headphones, which makes it the path of choice for all who work in an office, in a kitchen or on the move. It is also the only one that is immediately perceptible for some people — a slight pull behind the forehead that disappears after minutes.</p>
+<p>This path needs no headphones, and the app says so: <em>Without headphones</em> on Android, <em>Works without headphones too</em> on Windows. Once Isochronic or the combined mode is selected, the pulse controls appear. On Android they read <em>Isochronic pulse softness</em> and <em>Isochronic duty cycle</em>; on Windows <em>Duty cycle (pulse width)</em>. In both editions the duty cycle stays between 0.2 and 0.8.</p>
 
 <h3>The third path: Monaural</h3>
 
-<p>Both tones are acoustically superimposed, on both channels. The beat arises in the air, not in the head. No computation, no offset — a clear, physical wave.</p>
+<p>Both tones are mixed onto both channels, identically for both ears. The Android edition places them symmetrically around the carrier frequency; the Windows edition sets the second tone one beat above the carrier. In both cases the difference is the beat, and the beat lives in the signal itself.</p>
 
-<p>This path is the most honest. What it does, it does audibly. It needs no headphones and is therefore the most robust path for all who do not want to wear earphones constantly. Its character is earthy, bodily, calming.</p>
+<p>This path needs no headphones, and the app says so. The Emerald Alchemy uses it: thirty minutes, carrier 264 hertz, ten minutes at 7.83 hertz, twelve minutes at 6.5 hertz, eight minutes at 10.5 hertz.</p>
 
-<h3>The fourth path: Bilateral 3D</h3>
+<h3>The fourth path: Bilateral</h3>
 
-<p>A gentle spatial movement between left and right, in time with the brainwave frequency. The sound wanders, slowly and softly, and with it the attention.</p>
+<p>A single tone on the carrier travels between left and right, following the set frequency. At 9.5 hertz the sound swings nine and a half times a second between the ears. Here no beat arises; the movement itself is the modulation. The app names the mode <em>Bilateral 3D pan</em> on Windows and <em>Bilateral 3D-Pan</em> on Android.</p>
 
-<p>This path is the most aesthetic. It produces no beat in the narrower sense but a balance — and that is precisely what it is for. Whoever has fallen out of the centre finds their way back through it, because it occupies both hemispheres equally.</p>
+<p>The Android edition distributes the level along an equal-power curve and mixes in the fifth of the carrier, one and a half times its frequency, at twelve percent. The Windows edition keeps each channel between 25 and 100 percent and has no such fifth. This path requires headphones.</p>
 
 <h3>The fifth path: Hybrid</h3>
 
-<p>The combination of binaural phase shift and isochronic pulses. Two paths at once, interwoven.</p>
+<p>Two paths at once, interwoven. The channels carry the binaural phase shift, and both are pulsed in time with the set frequency: on Android between 35 and 100 percent amplitude, on Windows between 45 and 100 percent.</p>
 
-<p>This path is the most intense and the least everyday. It is for the moments when a single path is not enough — for breakthroughs, for deep trance, for work on oneself. One does not walk it daily, but one walks it when it counts.</p>
+<p>This path requires headphones, and the pulse controls appear with it. The Cosmic Language shows its course: thirty-five minutes, carrier 264 hertz, ten minutes from 10 to 7.5 hertz, fifteen minutes at 5.5 hertz, ten minutes at 40 hertz.</p>
 
-<h3>The seven octaves of consciousness</h3>
+<div class="callout info"><strong>The practical consequence:</strong> The Cosmic Language begins at 10 hertz and ends at 40 hertz. That is no contradiction but a journey in three stages. The art lies in choosing it so that the entry is gentle and the exit is gentle too.</div>
 
-<p>Each path leads into a landscape determined by its frequency. There are seven such landscapes, and they are not inventions of the modern age but observations made again and again in a hundred years of brain research.</p>
+<h3>The bands of the app</h3>
+
+<p>The set frequency determines the band, without exception. The app knows six bands; the table gives range, quick start and intent. SMR appears as a preset term, not as a band.</p>
 
 <table>
-<tr><th>Octave</th><th>Range</th><th>Character</th></tr>
-<tr><td><b>Epsilon</b></td><td class="mono">0.1 – 0.5 Hz</td><td>Deep silence, ecstatic meditation, the awakening before sleep</td></tr>
-<tr><td><b>Delta</b></td><td class="mono">0.5 – 4 Hz</td><td>Deep sleep, physical regeneration, the release of the day</td></tr>
-<tr><td><b>Theta</b></td><td class="mono">4 – 8 Hz</td><td>Meditation, intuition, creativity, the dream state</td></tr>
-<tr><td><b>Alpha</b></td><td class="mono">8 – 13 Hz</td><td>Wakeful relaxation, flow, readiness to learn, stress relief</td></tr>
-<tr><td><b>SMR</b></td><td class="mono">12 – 15 Hz</td><td>Calm alertness, sensorimotor rhythm, stability</td></tr>
-<tr><td><b>Beta</b></td><td class="mono">13 – 30 Hz</td><td>Analytical focus, alertness, concentration, energy</td></tr>
-<tr><td><b>Gamma</b></td><td class="mono">30 – 100 Hz</td><td>Peak performance, neural coherence, synthesis</td></tr>
+<tr><th>Band</th><th>Range</th><th>Quick start (beat / carrier)</th><th>Intent of the practice</th></tr>
+<tr><td><b>Epsilon</b></td><td class="mono">0.1 – 0.5 Hz</td><td>0.3 Hz / 136.1 Hz</td><td>Deep stillness and expansive awareness</td></tr>
+<tr><td><b>Delta</b></td><td class="mono">0.5 – 4.0 Hz</td><td>2.5 Hz / 174 Hz</td><td>Profound relaxation</td></tr>
+<tr><td><b>Theta</b></td><td class="mono">4.0 – 8.0 Hz</td><td>6.3 Hz / 210 Hz</td><td>Deep meditation, intuition, creativity, dream states</td></tr>
+<tr><td><b>Alpha</b></td><td class="mono">8.0 – 13.0 Hz</td><td>10 Hz / 256 Hz</td><td>Relaxed alertness, flow, readiness to learn</td></tr>
+<tr><td><b>SMR</b></td><td class="mono">12 – 15 Hz</td><td>no quick start</td><td>A gentle build into the sensorimotor rhythm</td></tr>
+<tr><td><b>Beta</b></td><td class="mono">13.0 – 30.0 Hz</td><td>18 Hz / 320 Hz</td><td>Analytical focus, alertness, concentration, energy</td></tr>
+<tr><td><b>Gamma</b></td><td class="mono">30.0 – 100 Hz</td><td>40 Hz / 432 Hz</td><td>Cognitive synthesis</td></tr>
 </table>
 
-<p>The transitions are fluid. 12 hertz belongs to SMR and to Alpha at once; 13 hertz to Alpha and Beta. This fuzziness is not imprecision but the nature of the thing — the brain does not work in drawers.</p>
+<p>A quick start sets beat and carrier to these values when you tap a band, and it clears the running program. On Android this happens in the section BRAINWAVE RANGE; on Windows, through the band button.</p>
 
-<div class="callout info"><strong>The practical consequence:</strong> A program that begins at 10 Hz and ends at 40 Hz is no contradiction. It is a journey. The art lies in choosing the journey so that the entry is gentle and the exit is gentle.</div>
+<p>The boundaries are hard, not fluid. Below 0.5 hertz the code counts a beat as Epsilon; up to below 4 hertz as Delta, up to below 8 as Theta, up to below 13 as Alpha, up to below 30 as Beta, and everything above as Gamma. Twelve hertz therefore belongs to Alpha, thirteen to Beta; there is no overlap.</p>
 
-<h3>Of the seven guardians</h3>
+<p>SMR is not a band in the code. A Windows program description gives the sensorimotor rhythm as 12 to 15 hertz, and the presets hold an SMR anchor steady at 13 hertz and run an SMR focus at 14 hertz. The app classifies each such anchor by its value: at 12 hertz it is Alpha, at 13 hertz already Beta.</p>
 
-<p>The seven octaves are not frequency ranges but guardians. Each keeps a door, and none can be bypassed. Whoever wants to pass through the door of delta without having known the threshold of alpha finds it locked — not because it is, but because they lack the key.</p>
+<p>Gamma begins at 30 hertz; its quick start sits at 40 hertz. Individual program stages lay a gentle 40-hertz overlay over the sound; it belongs to those stages.</p>
 
-<p>The guardians are not hostile. They are patient. They wait until you come, and they open when you know the name of the stage. That is why this book is written in this order: first the paths, then the octaves, then the mixer. The order is the key.</p>
+<div class="callout info"><strong>Safety notice:</strong> Do not use if you have epilepsy or any other seizure disorder, an implanted pacemaker or defibrillator, if you are pregnant, or if you have an acute psychiatric condition. Never listen to delta, theta or epsilon programs in road traffic or while operating machinery. Keep the volume low: 60 % is plenty. On Windows this notice stays visible as a fixed bar at the bottom of the window.</div>
 
-<p>And whoever knows all seven has defeated none of them. They have only become acquainted — and that is more. A guardian one knows is no longer an obstacle but a companion.</p>
+<h3>On the thresholds</h3>
+
+<p>The bands are not octaves. In music an octave is a frequency ratio of two to one. Delta spans exactly three octaves, Theta exactly one, Gamma a little under two. They are unequal in width, and the app treats them as boundaries, not as evenness.</p>
+
+<p>A threshold is a boundary that can be counted. At 4.0 hertz the band changes from Delta to Theta, at 13.0 hertz from Alpha to Beta. Whoever knows the number knows, before the first tone sounds, which band they enter. Every choice begins there.</p>
+
+<p>Chapter 3 leads into the mix of brainwave channel and ambient bus.</p>
+
+<p>Whoever knows all six bands has defeated none of them. They know the boundaries, and that is enough to choose with intent. A threshold one knows is no longer an obstacle, but a measure.</p>
 
 <div class="endline">— End of Chapter 2 —</div>

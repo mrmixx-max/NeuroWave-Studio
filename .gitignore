@@ -29,3 +29,7 @@ dist/*.apk
 dist/*.aab
 dist/*.exe
 dist/*.zip
+
+# Python-Cache (vom Handbuch-Generator erzeugt)
+__pycache__/
+*.pyc

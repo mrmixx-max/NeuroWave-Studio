@@ -1,78 +1,124 @@
 <span class="kicker">Chapter 5</span>
-<h2>The Codex of the 30 Master Presets</h2>
+<h2>The Codex of the 189 Programs</h2>
 
-<p class="lead">Thirty paths, each a complete profile: target state, phase progression, attitude. This chapter is not a directory but a codex — a collection of proposals one may follow or discard.</p>
+<p class="lead">One hundred and eighty-nine programs wait in the library, and each one is a sequence of time and frequency: a carrier, a sphere, a mode, a course of phases. This chapter does not read the codex as a catalogue but as a blueprint. Whoever knows the construction chooses by the numbers rather than by the sound of a name, and knows before the first tone what will be heard.</p>
 
-<h3>Category I — Sovereignty, Leadership, Confidence &amp; Wisdom</h3>
+<h3>The anatomy of a program</h3>
 
-<p><b>1. Sovereignty &amp; Unshakeability · 25 Min · Monaural.</b> 12 Min SMR shield 14→12 Hz, 8 Min stoic calm 9.5 Hz, 5 Min presence 13 Hz. Carrier 180 Hz, sphere Obsidian Nebula, −13 dB. <em>Attitude:</em> You are not what shakes you. <em>Goal:</em> A state in which criticism bounces off without hardening you.</p>
+<p>A program is built from a few fixed members, each bearing a name you will find again on the screen, and each acting on the whole. The <b>mode</b> decides how the tone reaches the ear. The app offers five: Binaural, Isochronic, Monaural, Bilateral and Hybrid. On the mode switch of the Android app, the hybrid mode is labelled “Combo”. In the library cards it appears under its German short name “Kombiniert”, because the app defines no English form for that label. Binaural, Bilateral and Hybrid require headphones; Isochronic and Monaural do without them.</p>
 
-<p><b>2. Sovereign Leadership / All-Rounder · 20 Min · Isochronic.</b> 7 Min alpha overview 15→10.5 Hz, 8 Min clear authority 14.5 Hz, 5 Min resolve 18 Hz. Carrier 210 Hz, sphere Erebus Velvet, −14 dB. <em>Attitude:</em> Leadership is not volume but clarity. <em>Goal:</em> Before any meeting that requires a decision.</p>
+<p>The <b>carrier frequency</b> is the tone on which the beat rests, given in hertz; in the Stillness of Akasha it is 136.1 Hz. The <b>sphere</b> is the sound layer a program names, with its number and its hertz. The <b>sound world</b> is the ambient bed a program proposes, such as the Tibetan monochord or the cathedral organ. The <b>phases</b> form the course itself, one member after another.</p>
 
-<p><b>3. Confidence &amp; Self-Trust · 20 Min · Bilateral 3D.</b> 8 Min inner safety 10 Hz, 8 Min powerful presence 15 Hz, 4 Min radiance 18 Hz. Carrier 220 Hz, sphere Event Horizon, −14 dB. <em>Attitude:</em> Self-confidence is not a feeling but a decision. <em>Goal:</em> Before an appearance, a conversation, a day that demands courage.</p>
+<p>The <b>ambient level</b> is a recommendation, not a command. The programs named in this chapter recommend values between −10 and −15 dB. You set it on the fader of the “Ambient &amp; nature channel” in the Mixer tab. The scale runs from −60 dB, true silence at a gain of 0.0, to +6 dB, twice the amplitude.</p>
 
-<p><b>4. Resilience &amp; Pressure Immunity · 25 Min · Hybrid.</b> 14 Min SMR stability 12.5 Hz, 6 Min Schumann grounding 7.83 Hz, 5 Min drive 13.5 Hz. Carrier 198 Hz, sphere Schumann Night, −13 dB. <em>Attitude:</em> Pressure is information, not judgement. <em>Goal:</em> When it gets tight and you must stay calm.</p>
+<p>Six sound worlds are available:</p>
 
-<p><b>5. Patience / Stoic Patience · 25 Min · Binaural.</b> 18 Min deep serenity 8.8 Hz, 7 Min calm alertness 10.5 Hz. Carrier 174 Hz, sphere Om Primordial, −12 dB. <em>Attitude:</em> Waiting is a form of action. <em>Goal:</em> For everything that needs time and cannot be accelerated.</p>
+<ul>
+<li>Tibetan monochord</li>
+<li>Crystal shimmer</li>
+<li>Generative deep drone</li>
+<li>Deep space drone</li>
+<li>Cathedral organ</li>
+<li>Celestial pad</li>
+</ul>
 
-<p><b>6. Wisdom &amp; Strategic Foresight · 35 Min · Binaural.</b> 18 Min deep perspective 7.2 Hz, 7 Min synthesis clarity 40 Hz, 10 Min calm. Carrier 216 Hz, sphere Andromeda Concert Pitch, −13 dB. <em>Attitude:</em> Whoever sees far sees slowly. <em>Goal:</em> Before decisions that reach beyond the day.</p>
+<p>Loading a program takes on its whole shape. The app sets the timer to the sum of all phases, the fade-in to five seconds and the fade-out to ten. For programs in the Sleep category, it switches the closing singing bowl off.</p>
 
-<h3>Category II — Science, Research, Productivity &amp; Flow</h3>
+<h3>The members of a phase</h3>
 
-<p><b>7. Scientific Rigour &amp; Empirical Precision · 40 Min · Isochronic.</b> 25 Min low beta logic 15.5 Hz, 10 Min pattern verification 40 Hz, 5 Min calm. Carrier 240 Hz, sphere Neptune Clarity, −15 dB. <em>Attitude:</em> Doubt is not a deficiency but a method. <em>Goal:</em> For work that needs evidence rather than opinion.</p>
+<p>A stage is more than a span of time. It carries a name, a duration in minutes, a start beat and an end beat in hertz, a carrier frequency and a duty cycle. In the Editor you set the name under “Stage name”, the duration under “Duration”, the two frequencies under “Start frequency” and “Target frequency (ramp)”, and the duty cycle under “Isochronic duty cycle”.</p>
 
-<p><b>8. Research Drive &amp; Spirit of Discovery · 35 Min · Hybrid.</b> 12 Min curiosity theta 7.5 Hz, 15 Min research focus 18 Hz, 8 Min breakthrough 40 Hz. Carrier 220 Hz, sphere Hyperspace Drift, −14 dB. <em>Attitude:</em> The question matters more than the answer. <em>Goal:</em> For the open thing no one has seen yet.</p>
+<p>The duty cycle decides, in isochronic programs, what share of each pulse cycle stays active. By default it stands at 0.50, the half. In the Studio the readout is named “Duty cycle”, while the Editor names the same value “Isochronic duty cycle”.</p>
 
-<p><b>9. Productivity &amp; Deep Execution · 45 Min · Isochronic.</b> 35 Min beta tunnel 16.5 Hz, 10 Min SMR wind-down 14 Hz. Carrier 240 Hz, sphere Vacuum Silence, −15 dB. <em>Attitude:</em> Deep work is not a fight but a gear. <em>Goal:</em> For the one block that counts.</p>
+<p>The colour of the carrier is chosen in the Studio under TONE / WAVEFORM. The app knows four waveforms, and it labels them in German: Reiner Sinus (pure sine, crystalline and free of overtones), Warm-Sinus (warm sine, with gentle analogue overtone warmth), Weiches Dreieck (soft triangle, with soft odd harmonics) and Klangschale (singing bowl, with Tibetan partials).</p>
 
-<p><b>10. Flow of All Kinds / Universal Flow · 45 Min · Bilateral 3D.</b> 35 Min alpha-theta edge 8.8 Hz, 10 Min return 12.5 Hz. Carrier 256 Hz, sphere Golden Cosmos, −13 dB. <em>Attitude:</em> Flow is not a state one makes but one one allows. <em>Goal:</em> For performance that does not strain.</p>
+<h3>Phases and frequency ramps</h3>
 
-<p><b>11. Minimalism &amp; Mental Clarity · 25 Min · Binaural.</b> 15 Min stimulus reduction 10 Hz, 10 Min pure silence 7.83 Hz. Carrier 216 Hz, sphere Velvet Void, −14 dB. <em>Attitude:</em> Less is not renunciation but choice. <em>Goal:</em> When there is too much.</p>
+<p>A phase consists of three numbers: its duration in minutes, its start frequency and its end frequency in hertz. Where both frequencies are equal, the phase holds one value. Where they differ, the beat travels evenly from one to the other across exactly the length of the phase. The ramp is therefore a straight line in time. Six minutes into a phase that runs “12 min from 6.5 to 4.0 Hz”, the sound stands at 5.25 Hz; after twelve minutes it has reached 4.0 Hz.</p>
 
-<p><b>12. Clarity &amp; Inner Order · 25 Min · Isochronic.</b> 18 Min SMR structure 14 Hz, 7 Min execution clarity 16 Hz. Carrier 200 Hz, sphere Comet Tail, −15 dB. <em>Attitude:</em> Order begins in the head, not on the shelf. <em>Goal:</em> For the tidying that begins in thinking.</p>
+<p>There is no crossfade between phases. Should one phase end at 10 Hz and the next begin at 6.5 Hz, the beat jumps at that border. The Stillness of Akasha is built exactly so: its first phase ends at 10 Hz, its second begins at 6.5 Hz. Whoever wants a continuous course in a program of their own sets the end value of one phase equal to the start value of the next.</p>
 
-<h3>Category III — Prosperity, Progress, Mood &amp; Love</h3>
+<p>Some data in the later volumes carry curved shapes that ease in softly or accelerate slowly. The library's playback does not use them; there the ramp is straight. In isochronic programs the duty cycle stands at 0.50 by default. The session ramp, labelled “Frequency journey (session ramp)” on the Timer tab, glides across the whole timer length from a start to a target value, but only without a program loaded; loading a program switches it off.</p>
 
-<p><b>13. Prosperity &amp; Abundance Resonance · 30 Min · Hybrid.</b> 15 Min abundance opening 7.83 Hz, 10 Min execution focus 14 Hz, 5 Min chance radar 40 Hz. Carrier 264 Hz, sphere Dark Solaris, −13 dB. <em>Attitude:</em> Abundance is a gaze, not an amount. <em>Goal:</em> For an undertaking that is to grow.</p>
+<h3>The bands of the beat</h3>
 
-<p><b>14. Progress &amp; Growth Mindset · 30 Min · Hybrid.</b> 10 Min SMR 14 Hz, 12 Min momentum 18 Hz, 8 Min upgrade peak 40 Hz. Carrier 208.5 Hz, sphere Stardust FM, −14 dB. <em>Attitude:</em> Growth is not a proof but a direction. <em>Goal:</em> For the leap that is not there yet.</p>
+<p>Every beat belongs to a brainwave band, and the app knows six of them: Epsilon from 0.1 to 0.5 Hz, Delta from 0.5 to 4.0 Hz, Theta from 4.0 to 8.0 Hz, Alpha from 8.0 to 13.0 Hz, Beta from 13.0 to 30.0 Hz, and Gamma from 30.0 to 100 Hz. The band of a stage follows the mean of its start and end frequency; the band of a program follows its longest stage. In the Studio the active band appears under BRAINWAVE RANGE. SMR appears in the app as a term of the presets, not as a band of its own.</p>
 
-<p><b>15. Super Mood &amp; Dopamine Lift · 20 Min · Binaural.</b> 10 Min euphoric alpha 10.5 Hz, 10 Min fresh energy 15 Hz. Carrier 264 Hz, sphere Night Nebula Add9, −13 dB. <em>Attitude:</em> Joy is not a reward but a fuel. <em>Goal:</em> For days that need a turn.</p>
+<h3>The categories</h3>
 
-<p><b>16. Bliss / Bliss Coherence · 30 Min · Binaural.</b> 12 Min 7.83 Hz, 12 Min deep bliss wave 6 Hz, 6 Min return. Carrier 264 Hz, sphere Cosmic Choir, −13 dB. <em>Attitude:</em> Bliss is not a state one reaches but one in which nothing is missing. <em>Goal:</em> For the moments in which the searching stops.</p>
+<p>Fifteen categories order the library by the intention of a practice. The English label comes first; the German name follows in brackets.</p>
 
-<p><b>17. Joy of Life &amp; Pure Vitality · 25 Min · Bilateral 3D.</b> 10 Min joy of life 12 Hz, 10 Min drive 16 Hz, 5 Min calm. Carrier 216 Hz, sphere Pulsar Cradle, −14 dB. <em>Attitude:</em> Vitality is not a reserve but a movement. <em>Goal:</em> For the day still ahead of you.</p>
+<ul>
+<li>Executive (Geschäftsleute &amp; Executive Focus)</li>
+<li>Cognition (Intelligenz, Lernen &amp; Kognition)</li>
+<li>Energy (Anregend, Energie &amp; Tatkraft)</li>
+<li>Meditation (Meditation &amp; Bewusstsein)</li>
+<li>Sleep (Schlaf &amp; Tiefenregeneration)</li>
+<li>Mood (Stimmung &amp; Balance)</li>
+<li>Leadership (Führung &amp; Verantwortung)</li>
+<li>Sovereign (Souveränität &amp; Wirkmacht)</li>
+<li>Focus (Fokus &amp; Tiefe Arbeit)</li>
+<li>Learning (Lernen &amp; Aufnahme)</li>
+<li>Depth (Tiefe &amp; Innenschau)</li>
+<li>Creativity (Kreativität &amp; Ideenfluss)</li>
+<li>Equilibrium (Ausgleich &amp; Balance)</li>
+<li>Flow (Flow &amp; mühelose Spitzenleistung)</li>
+<li>Divine (Göttlich)</li>
+</ul>
 
-<p><b>18. Love &amp; Heart Magnetism · 30 Min · Binaural.</b> 15 Min heart opening 10 Hz, 15 Min deep connection 7.83 Hz. Carrier 319.5 Hz, sphere Venus Orbit, −13 dB. <em>Attitude:</em> Closeness is not possession but a frequency. <em>Goal:</em> For encounters that count.</p>
+<div class="callout info"><strong>The order of the categories:</strong> It is no ranking. “Divine” carries the accent colour Imperial Gold (#F5C97B) and stands no higher than “Equilibrium”. Fifteen angles on one instrument: choose the one that is meant today.</div>
 
-<h3>Category IV — Bio-Vitality, Hormones, Meditation &amp; Autosuggestion</h3>
+<p>Every program carries exactly one category, and that category names its intention. Leadership gathers the Sovereign Leadership / All-Rounder; Sovereign carries Confidence &amp; Self-Trust; Equilibrium holds the Tetrapolar Magnet, and Executive Focus the Crisis Cold / Pressure Immunity. Depth collects Minimalism &amp; Mental Clarity, the Stillness of Akasha and the Loosening of the Matrices. Focus carries Productivity &amp; Deep Execution and Scientific Rigour &amp; Empirical Precision; Learning takes the Research Drive &amp; Spirit of Discovery. Mood receives Bliss / Bliss Coherence and the Emerald Alchemy, Meditation the Cosmic Language and the Theta-Gamma Gnosis, and Sleep the Basalt Deep Sleep.</p>
 
-<p><b>19. Vitality &amp; Drive · 25 Min · Isochronic.</b> 8 Min beta activation 16 Hz, 12 Min high beta power 20 Hz, 5 Min stable dominance 14 Hz. Carrier 198 Hz, sphere Erebus Velvet, −14 dB. <em>Attitude:</em> Strength is not anger but direction. <em>Goal:</em> For days that need a clear drive.</p>
+<h3>The library</h3>
 
-<p><b>20. Deep Sleep / HGH Delta · 55 Min · Binaural.</b> 5 Min alpha, 10 Min theta 5 Hz, 15 Min delta 2 Hz, 25 Min deep delta 1.05 Hz — no wake ramp. Carrier 136.1 Hz, sphere Obsidian Nebula, −10 dB. <em>Attitude:</em> Sleep is not a pause but work. <em>Goal:</em> For the night in which the body builds.</p>
+<p>The library in the Presets tab is headed PRESET LIBRARY. It holds 189 programs:</p>
 
-<p><b>21. Deep Meditation &amp; Cosmic Silence · 40 Min · Monaural.</b> 15 Min theta 6 Hz, 20 Min deep theta 4 Hz, 5 Min return 8 Hz. Carrier 136.1 Hz, sphere Orion Ether, −12 dB. <em>Attitude:</em> Silence is not the absence of sound but the presence of space. <em>Goal:</em> For meditation without form.</p>
+<ul>
+<li>26 classic programs,</li>
+<li>38 from the expansion packs: 15 from Volume 2 and 23 from the Executive, Leadership and Sovereign pack,</li>
+<li>23 from Volume 3, 30 from Volume 4 and 30 from Volume 5,</li>
+<li>36 divine programs from Volume 6,</li>
+<li>the Hermetic Six of version 1.0.13.</li>
+</ul>
 
-<p><b>22. Autosuggestion &amp; Subconscious Code · 30 Min · Binaural.</b> 22 Min maximum suggestibility 6.5 Hz, 8 Min anchoring 10 Hz. Carrier 174 Hz, sphere Quasar Deep Light, −12 dB. <em>Attitude:</em> What you repeat becomes true — not through magic but through attention. <em>Goal:</em> For work with beliefs.</p>
+<p>The packs view shows the 38 curated presets as cards. A tap opens all phases and the frequency course. The button “Apply in Studio” carries the mode, the carrier waveform, the carrier frequency, the start beat of the first phase and the ambient level into the Studio. The full multi-phase course runs only when you start the program from the library.</p>
 
-<p><b>23. Creative Heart Flow / Artist Trance · 40 Min · Bilateral 3D.</b> 32 Min alpha-theta bridge 7.5 Hz, 8 Min return 10.5 Hz. Carrier 319.5 Hz, sphere Dark Aether Harp, −13 dB. <em>Attitude:</em> Art is not a making but a receiving. <em>Goal:</em> For what comes from the heart.</p>
+<p>Your own programs are made in the Editor tab. There you add phases with “Add stage”, name them under “Stage name”, set “Duration”, “Start frequency” and “Target frequency (ramp)”, choose a “Category” and an “Entrainment mode”, fix the “Default ambient sound” and save with “Save &amp; start”. Beside the programs, the Presets tab also holds the LunarSight frequency explorer for single frequencies.</p>
 
-<p><b>24. Crown Meditation / Absolute Transcendence · 45 Min · Hybrid.</b> 18 Min theta 5.5 Hz, 12 Min gamma coherence 40 Hz, 15 Min silence 3.5 Hz. Carrier 240.75 Hz, sphere Crown Singularity, −13 dB. <em>Attitude:</em> Transcendence is not a place but a letting go. <em>Goal:</em> The highest point of the series.</p>
+<h3>From program to session</h3>
 
-<h3>Category V — Manifestation, Rejuvenation &amp; Deep Cognition</h3>
+<p>Loading a program resets the session. The timer follows the sum of all stages, the frequency journey switches itself off, and the fades return to their defaults: five seconds in, ten seconds out. The confirmation reads “Program … loaded (N min)”. During the fade-in the level rises linearly across the first five seconds; during the fade-out it falls across the last ten.</p>
 
-<p><b>25. Manifestation &amp; Reality Focus · 35 Min · Hybrid.</b> 12 Min Schumann anchor 7.83 Hz, 15 Min theta visualisation 5.5 Hz, 8 Min gamma sealing 40 Hz. Carrier 264 Hz, sphere Dark Solaris, −13 dB. <em>Attitude:</em> Manifestation is not a command but an alignment. <em>Goal:</em> For an image you really want.</p>
+<p>The closing singing bowl is the soft gong at the end. The hint in the Timer reads “Soft gong at the end of the session (disable for sleep)”, and for programs in the Sleep category it is off from the start. In the Studio, ACTIVE PROGRAM · PHASE marks the running section, and the note “Headphones” appears for modes that need them, “Without headphones” for the others.</p>
 
-<p><b>26. Materialisation &amp; Execution Power · 30 Min · Bilateral 3D.</b> 14 Min blueprint theta 6.3 Hz, 10 Min SMR densification 14 Hz, 6 Min drive 18 Hz. Carrier 208.5 Hz, sphere Event Horizon, −13 dB. <em>Attitude:</em> From thought to thing is no leap but a path. <em>Goal:</em> For the translation of an idea into action.</p>
+<h3>The Hermetic Six</h3>
 
-<p><b>27. Wish Fulfilment &amp; Goal Magnetism · 30 Min · Binaural.</b> 18 Min subconscious bridge 6.8 Hz, 12 Min alpha trust 10.5 Hz. Carrier 216 Hz, sphere Cosmic Choir, −13 dB. <em>Attitude:</em> A goal is not pressure but a direction. <em>Goal:</em> For what you really want — not for what you believe you should.</p>
+<p>The Hermetic Six are the newest group in the library. They have been built in since version 1.0.13 (Android version code 14, Windows 1.0.13), and Android and Windows carry the same values. They belong to the library itself; no JSON import is needed. Together they last 220 minutes and consist of 21 phases. The table names what you set and what you hear.</p>
 
-<p><b>28. Cell Rejuvenation &amp; Regeneration Code · 45 Min · Binaural.</b> 15 Min theta reset 4.5 Hz, 25 Min deep delta regeneration 1.8 Hz, 5 Min vital awakening 7.83 Hz. Carrier 142.5 Hz, sphere Quasar Deep Light, −11 dB. <em>Attitude:</em> Recovery is not retreat but construction. <em>Goal:</em> For deep regeneration.</p>
+<table>
+<tr><th>Program</th><th>Duration</th><th>Mode</th><th>Sphere</th><th>Sound world</th><th>Carrier</th><th>Phases</th></tr>
+<tr><td>Stillness of Akasha</td><td>40 min</td><td>Binaural · headphones</td><td>Crown of Solitude 136 (136.1 Hz)</td><td>Tibetan monochord</td><td class="mono">136.1 Hz</td><td>10 min at 10 Hz · 12 min from 6.5 to 4.0 Hz · 12 min at 3.5 Hz · 6 min from 7.83 to 10 Hz</td></tr>
+<tr><td>Cosmic Language</td><td>35 min</td><td>Hybrid · headphones</td><td>Diamond Logos 741 (741 Hz)</td><td>Crystal shimmer</td><td class="mono">264 Hz</td><td>10 min from 10 to 7.5 Hz · 15 min at 5.5 Hz · 10 min at 40 Hz</td></tr>
+<tr><td>Tetrapolar Magnet</td><td>30 min</td><td>Bilateral · headphones</td><td>Astral Chessboard 432 (432 Hz)</td><td>Generative deep drone</td><td class="mono">216 Hz</td><td>10 min at 12 Hz · 12 min at 7.83 Hz · 8 min at 10.5 Hz</td></tr>
+<tr><td>Loosening of the Matrices</td><td>40 min</td><td>Binaural · headphones</td><td>Paradox Aether 417 (417 Hz)</td><td>Deep space drone</td><td class="mono">208.5 Hz</td><td>10 min from 10 to 7 Hz · 15 min at 6.3 Hz · 10 min at 4 Hz · 5 min from 8.5 to 12 Hz</td></tr>
+<tr><td>Theta-Gamma Gnosis</td><td>45 min</td><td>Hybrid · headphones</td><td>Crown Singularity 963 (963 Hz)</td><td>Cathedral organ</td><td class="mono">240.75 Hz</td><td>12 min from 14 to 6 Hz · 15 min at 6 Hz · 10 min at 40 Hz · 8 min at 10 Hz</td></tr>
+<tr><td>Emerald Alchemy</td><td>30 min</td><td>Monaural · no headphones</td><td>Aura Solaris 528 (528 Hz)</td><td>Celestial pad</td><td class="mono">264 Hz</td><td>10 min at 7.83 Hz · 12 min at 6.5 Hz · 8 min at 10.5 Hz</td></tr>
+</table>
 
-<p><b>29. Photographic Memory / Eidetic Recall · 35 Min · Hybrid.</b> 14 Min hippocampal intake 7.83 Hz, 14 Min visual gamma storage 40 Hz, 7 Min recall SMR 13.5 Hz. Carrier 256 Hz, sphere Vacuum Silence, −15 dB. <em>Attitude:</em> Remembering is not retrieving but ordering. <em>Goal:</em> For intake with lasting value.</p>
+<p><b>Stillness of Akasha.</b> Forty minutes, binaural, with closed over-ear headphones without active noise cancelling. The recommended ambient level is −14 dB. The stance of the practice reads: “I am the centre of my body, a still point beyond space and time.” It aims at a daily practice of mental stillness, not at a bodily effect.</p>
 
-<p><b>30. Understanding of All Kinds / Deep Comprehension · 40 Min · Hybrid.</b> 12 Min alpha overview 8.5 Hz, 14 Min deep coupling 6 Hz, 14 Min aha synthesis 40 Hz. Carrier 240 Hz, sphere Andromeda Concert Pitch, −14 dB. <em>Attitude:</em> Understanding is not collecting but connecting. <em>Goal:</em> For the moment in which it clicks.</p>
+<p><b>Cosmic Language.</b> Thirty-five minutes, hybrid, with headphones. The sphere Diamond Logos 741 lies beneath the beat, the crystal shimmer carries the space, and the ambient level stands at −14 dB. The practice works with sounds, mantras and formulas, as the description puts it. Its third phase holds 40 Hz for ten minutes. Gamma frequencies count as the most intense stages of the series, and they are introduced slowly.</p>
 
-<div class="callout info"><strong>The order of the categories:</strong> It is no hierarchy. Category I is not “higher” than Category V. They are five angles on the same instrument. Choose the one that is meant today.</div>
+<p><b>Tetrapolar Magnet.</b> Thirty minutes, bilateral, with headphones, ambient −13 dB. The sphere Astral Chessboard 432 rests beneath a carrier of 216 Hz. The stance reads: “Order begins in the balance of the inner forces.” The practice aims at daily balance, and at grounding when inner restlessness takes hold.</p>
+
+<p><b>Loosening of the Matrices.</b> Forty minutes, binaural, with headphones, ambient −14 dB, sound world Deep space drone, sphere Paradox Aether 417. The stance reads: “The body rests; consciousness passes freely through the threshold.” The practice aims at mental journeys and lucid threshold states.</p>
+
+<p><b>Theta-Gamma Gnosis.</b> Forty-five minutes, hybrid, with headphones, ambient −13 dB, cathedral organ, sphere Crown Singularity 963 on a carrier of 240.75 Hz. The practice aims at deep collection and at work with invocations, as the description calls it. The phase at 40 Hz lasts ten minutes; the rule for gamma stages applies here too.</p>
+
+<p><b>Emerald Alchemy.</b> Thirty minutes, monaural, without headphones, ambient −13 dB, sound world Celestial pad, sphere Aura Solaris 528 on a carrier of 264 Hz. The stance reads: “Abundance is an alignment, not a struggle.” The description names daily manifestation, mirror and abundance rituals as its goal.</p>
+
+<div class="callout info"><strong>Safety notice:</strong> Do not use if you have epilepsy or any other seizure disorder, an implanted pacemaker or defibrillator, if you are pregnant, or if you have an acute psychiatric condition. If you take psychotropic drugs, seek medical advice first. Never listen to delta, theta or epsilon programs in road traffic or while operating machinery. Listen quietly: 60 % volume is plenty. Stop immediately if you feel unwell, dizzy or get a headache.</div>
 
 <div class="endline">— End of Chapter 5 —</div>
+

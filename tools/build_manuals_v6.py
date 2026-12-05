@@ -251,7 +251,7 @@ def wrap_sheet(header_sec: str, body_html: str, foot_left: str, foot_ver: str, p
 def build_vol6_sheets(de: bool, start_page: int) -> tuple[list[str], int]:
     """Builds paginated A4 sheets for all 4 Vol. 6 chapters (9..12)."""
     foot_left = "Goldener Codex · Vol. 6 „Göttlich“" if de else "Golden Codex · Vol. 6 “Divine”"
-    foot_ver = "Vol. 6 · 183 Programme" if de else "Vol. 6 · 183 Programs"
+    foot_ver = "Vol. 6 · 189 Programme" if de else "Vol. 6 · 189 Programs"
     meta = PILLAR_META_DE if de else PILLAR_META_EN
     m_map = METHOD_DE if de else METHOD_EN
 
@@ -396,7 +396,7 @@ def build_standalone_codex(de: bool, base_css: str) -> str:
     )
     badges = (
         [
-            "183 Programme gesamt",
+            "189 Programme gesamt",
             "36 Göttliche Programme",
             "36 Göttliche Sphären",
             "48 kHz Zero-Alloc DSP",
@@ -404,7 +404,7 @@ def build_standalone_codex(de: bool, base_css: str) -> str:
         ]
         if de
         else [
-            "183 Total Programs",
+            "189 Total Programs",
             "36 Divine Programs",
             "36 Divine Spheres",
             "48 kHz Zero-Alloc DSP",
@@ -423,7 +423,7 @@ def build_standalone_codex(de: bool, base_css: str) -> str:
         '    <div class="cover-foot">\n'
         '      <div class="cover-meta">\n'
         f'        <div><span class="mkey">{"Edition" if not de else "Ausgabe"}</span><span class="mval">{"Vol. 6 — Divine Sovereign" if not de else "Vol. 6 — Göttlich (Sovereign)"}</span></div>\n'
-        f'        <div><span class="mkey">{"Library" if not de else "Bibliothek"}</span><span class="mval">{"183 Programs (147 + 36)" if not de else "183 Programme (147 + 36)"}</span></div>\n'
+        f'        <div><span class="mkey">{"Library" if not de else "Bibliothek"}</span><span class="mval">{"189 Programs (147 + 36 + 6)" if not de else "189 Programme (147 + 36 + 6)"}</span></div>\n'
         '        <div><span class="mkey">DSP</span><span class="mval">DivineSphereEngineV6 · 48 kHz Stereo</span></div>\n'
         f'        <div><span class="mkey">{"Targets" if not de else "Plattformen"}</span><span class="mval">Rust (Windows/Desktop) &amp; Kotlin (Android)</span></div>\n'
         '      </div>\n'
@@ -452,9 +452,9 @@ def integrate_into_existing_manual(html_path: Path, de: bool) -> None:
 
     # 2. Update cover badges minimally without touching layout
     if de:
-        text = text.replace('<span class="cbadge">64 Programme</span>', '<span class="cbadge badge-gold">183 Programme (inkl. Vol. 6)</span>', 1)
+        text = text.replace('<span class="cbadge">64 Programme</span>', '<span class="cbadge badge-gold">189 Programme (inkl. Vol. 6)</span>', 1)
     else:
-        text = text.replace('<span class="cbadge">64 Programmes</span>', '<span class="cbadge badge-gold">183 Programs (incl. Vol. 6)</span>', 1)
+        text = text.replace('<span class="cbadge">64 Programmes</span>', '<span class="cbadge badge-gold">189 Programs (incl. Vol. 6)</span>', 1)
 
     # 3. Replace or append the marked Vol. 6 Codex block right before </body>
     marker_start = "<!-- VOL6_DIVINE_CODEX_START -->"
