@@ -346,10 +346,12 @@ pub enum ProgramCategory {
     Depth,
     Creativity,
     Equilibrium,
-}
+    /// Flow & mühelose Spitzenleistung (Vol. 4).
+    Flow,
+    }
 
 impl ProgramCategory {
-    pub const ALL: [ProgramCategory; 13] = [
+    pub const ALL: [ProgramCategory; 14] = [
         ProgramCategory::Executive,
         ProgramCategory::Cognition,
         ProgramCategory::Energy,
@@ -363,6 +365,7 @@ impl ProgramCategory {
         ProgramCategory::Depth,
         ProgramCategory::Creativity,
         ProgramCategory::Equilibrium,
+        ProgramCategory::Flow,
     ];
 
     pub fn short(self, lang: Lang) -> &'static str {
@@ -381,6 +384,7 @@ impl ProgramCategory {
                 ProgramCategory::Depth => "Tiefe",
                 ProgramCategory::Creativity => "Kreativität",
                 ProgramCategory::Equilibrium => "Ausgleich",
+                ProgramCategory::Flow => "Flow",
             },
             Lang::En => match self {
                 ProgramCategory::Executive => "Executive",
@@ -396,6 +400,7 @@ impl ProgramCategory {
                 ProgramCategory::Depth => "Depth",
                 ProgramCategory::Creativity => "Creativity",
                 ProgramCategory::Equilibrium => "Equilibrium",
+                ProgramCategory::Flow => "Flow",
             },
         }
     }
@@ -415,6 +420,7 @@ impl ProgramCategory {
             ProgramCategory::Depth => Color32::from_rgb(0x1E, 0xE3, 0xCF),
             ProgramCategory::Creativity => Color32::from_rgb(0xFF, 0x8C, 0x42),
             ProgramCategory::Equilibrium => Color32::from_rgb(0x3E, 0xF0, 0x8B),
+            ProgramCategory::Flow => Color32::from_rgb(0x2E, 0xD4, 0x7A),
         }
     }
 }
@@ -430,6 +436,34 @@ pub struct FrequencyStage {
     pub carrier_hz: f32,
     pub duty: f32,
     pub gamma_overlay: bool,
+    /// Rampenkurve dieser Phase. Additiv fuer Vol. 3 ergaenzt; bestehende
+    /// Presets ohne dieses Feld fallen auf `Linear` zurueck.
+    #[serde(default)]
+    pub ramp_curve: RampCurve,
+}
+
+/// Kurve, mit der eine Phase von Start- zu Endfrequenz gleitet.
+/// Wortgleich zu `RampCurveV2` in Kotlin.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default, serde::Serialize, serde::Deserialize)]
+pub enum RampCurve {
+    #[default]
+    Linear,
+    SmoothStep,
+    Exponential,
+}
+
+impl RampCurve {
+    /// Bildet die normierte Zeit `t` (0..1) auf den Kurvenwert (0..1) ab.
+    pub fn shape(self, t: f32) -> f32 {
+        let x = t.clamp(0.0, 1.0);
+        match self {
+            RampCurve::Linear => x,
+            RampCurve::SmoothStep => x * x * (3.0 - 2.0 * x),
+            RampCurve::Exponential => {
+                ((2.718_281_7f32).powf(x) - 1.0) / (2.718_281_7 - 1.0)
+            }
+        }
+    }
 }
 
 impl FrequencyStage {
@@ -450,6 +484,7 @@ impl FrequencyStage {
             carrier_hz,
             duty,
             gamma_overlay: false,
+            ramp_curve: RampCurve::Linear,
         }
     }
 
@@ -474,6 +509,12 @@ impl FrequencyStage {
 
     pub fn with_gamma(mut self) -> Self {
         self.gamma_overlay = true;
+        self
+    }
+
+    /// Setzt die Rampenkurve dieser Phase (Vol. 3).
+    pub fn curve(mut self, c: RampCurve) -> Self {
+        self.ramp_curve = c;
         self
     }
 

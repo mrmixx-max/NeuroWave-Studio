@@ -452,7 +452,157 @@ pub fn builtin_programs() -> Vec<BrainwavePreset> {
     // Android-Fassung.
     v.extend(crate::packs::expansion_packs());
 
+    // Vol. 3: 23 Neuro-Sovereign-Presets, an die 23 Solfeggio-Sphären gekoppelt.
+    // Die Sphäre wird auf die nächste Ambient-Klangwelt abgebildet, weil das
+    // Zielmodell `AmbientScene` kennt und keine Sphären-Kennung. Die DSP-Engine
+    // (SolfeggioSphereEngineV3) rendert die Sphäre direkt, wenn ein Vol.-3-Preset
+    // gewählt wird - die Bibliothek zeigt hier nur die Klangfarbe.
+    v.extend(
+        crate::presets_v3_data::neuro_presets_v3()
+            .into_iter()
+            .map(|p| BrainwavePreset {
+                id: format!("v3_{}", p.id),
+                name: p.title.to_string(),
+                name_en: p.title_en.to_string(),
+                category: p.category,
+                description: p.description.to_string(),
+                description_en: p.description_en.to_string(),
+                mode: p.method,
+                stages: p.stages,
+                ambient: sphere_to_scene(p.sphere),
+            }),
+    );
+
+
+    // Vol. 4: 30 Master-Presets (Genialitaet, Flow, Hypno, Energie, Chakren).
+    v.extend(
+        crate::presets_v4_data::master_presets_v4()
+            .into_iter()
+            .map(|p| BrainwavePreset {
+                id: format!("v4_{}", p.id),
+                name: p.title.to_string(),
+                name_en: p.title_en.to_string(),
+                category: p.category,
+                description: p.description.to_string(),
+                description_en: p.description_en.to_string(),
+                mode: p.method,
+                stages: p.stages,
+                ambient: v4_sphere_to_scene(p.sphere),
+            }),
+    );
+
+
+    // Vol. 5: 30 Dark-Space-Master-Presets.
+    v.extend(
+        crate::presets_v5_data::master_presets_v5()
+            .into_iter()
+            .map(|p| BrainwavePreset {
+                id: format!("v5_{}", p.id),
+                name: p.title.to_string(),
+                name_en: p.title_en.to_string(),
+                category: p.category,
+                description: p.description.to_string(),
+                description_en: p.description_en.to_string(),
+                mode: p.method,
+                stages: p.stages,
+                ambient: v5_drone_to_scene(p.sphere),
+            }),
+    );
+
     v
+}
+
+/// Bildet eine Vol.-3-Sphäre auf die nächste Ambient-Klangwelt ab.
+fn sphere_to_scene(s: crate::spheres_v3_data::SolfeggioSphereV3) -> crate::model::AmbientScene {
+    use crate::model::AmbientScene as A;
+    use crate::spheres_v3_data::SolfeggioSphereV3 as S;
+    match s {
+        S::OBSIDIAN_174 => A::DeepGong,
+        S::BASALT_174 => A::Monochord,
+        S::ZELLMATRIX_285 => A::CelestialPad,
+        S::QUARZ_285 => A::Crystal,
+        S::ERDBEFREIUNG_396 => A::Choir,
+        S::KATHARSIS_396 => A::Wind,
+        S::WANDEL_417 => A::SpaceDrone,
+        S::KINETIK_417 => A::CelestialPad,
+        S::KOSMOS_432 => A::HarmonicDrone,
+        S::SOLARIS_528 => A::Crystal,
+        S::SMARAGD_528 => A::Choir,
+        S::LICHTVEKTOR_528 => A::Crystal,
+        S::RESONANZ_639 => A::CelestialPad,
+        S::HARMONIE_639 => A::AetherHarp,
+        S::PRISMA_741 => A::Crystal,
+        S::VAKUUM_741 => A::SpaceDrone,
+        S::AETHER_852 => A::AetherHarp,
+        S::ASTRAL_852 => A::TempleBowls,
+        S::SINGULARITAET_963 => A::CathedralOrgan,
+        S::PLATIN_963 => A::DeepGong,
+        S::OM_136 => A::Monochord,
+        S::SCHUMANN_125 => A::HarmonicDrone,
+        S::PHI_414 => A::CelestialPad,
+    }
+}
+
+/// Bildet eine Vol.-4-Sphäre auf die nächste Ambient-Klangwelt ab.
+fn v4_sphere_to_scene(s: crate::spheres_v4_data::SolfeggioSphereV4) -> crate::model::AmbientScene {
+    use crate::model::AmbientScene as A;
+    use crate::spheres_v4_data::SolfeggioSphereV4 as S;
+    match s {
+        S::SAMT_174 => A::DeepGong,
+        S::BERNSTEIN_174 => A::Monochord,
+        S::NEKTAR_285 => A::CelestialPad,
+        S::PERLEN_285 => A::Crystal,
+        S::ERDGOLD_396 => A::Choir,
+        S::ABENDROT_396 => A::PinkNoise,
+        S::HORIZONT_417 => A::SpaceDrone,
+        S::SEIDE_417 => A::CelestialPad,
+        S::ELYSIUM_432 => A::HarmonicDrone,
+        S::SOLARIS_528 => A::Crystal,
+        S::ENGELCHOR_528 => A::Choir,
+        S::KRISTALL_528 => A::Crystal,
+        S::HERZKLANG_639 => A::CelestialPad,
+        S::HARFE_639 => A::AetherHarp,
+        S::AZUR_741 => A::Crystal,
+        S::DIAMANT_741 => A::SpaceDrone,
+        S::STERNENTOR_852 => A::AetherHarp,
+        S::TEMPEL_852 => A::TempleBowls,
+        S::KRONENLICHT_963 => A::CathedralOrgan,
+        S::NIRVANA_963 => A::DeepGong,
+        S::OM_KOSMOS_136 => A::Monochord,
+        S::GAIA_125 => A::HarmonicDrone,
+        S::PHI_GOLD_414 => A::CelestialPad,
+    }
+}
+
+/// Bildet eine Vol.-5-Drohne auf die nächste Ambient-Klangwelt ab.
+fn v5_drone_to_scene(s: crate::spheres_v5_data::DarkSpaceDroneV5) -> crate::model::AmbientScene {
+    use crate::model::AmbientScene as A;
+    use crate::spheres_v5_data::DarkSpaceDroneV5 as D;
+    match s {
+        D::OBSIDIAN_NEBEL_174 => A::DeepGong,
+        D::EREBUS_SAMT_174 => A::Monochord,
+        D::QUASAR_285 => A::SpaceDrone,
+        D::PULSAR_285 => A::Crystal,
+        D::EVENT_HORIZON_396 => A::Choir,
+        D::NACHTNEBEL_396 => A::PinkNoise,
+        D::HYPERRAUM_417 => A::SpaceDrone,
+        D::STERNENSTAUB_417 => A::CelestialPad,
+        D::ANDROMEDA_432 => A::HarmonicDrone,
+        D::HELIOS_NACHT_528 => A::Crystal,
+        D::CHOR_DER_TIEFE_528 => A::Choir,
+        D::KOMET_528 => A::Crystal,
+        D::VENUS_ORBIT_639 => A::CelestialPad,
+        D::LYRA_639 => A::AetherHarp,
+        D::NEPTUN_741 => A::Crystal,
+        D::VAKUUM_STILLE_741 => A::SpaceDrone,
+        D::ORION_852 => A::AetherHarp,
+        D::MONOLITH_852 => A::TempleBowls,
+        D::SINGULARITAET_963 => A::CathedralOrgan,
+        D::DEEP_VOID_963 => A::DeepGong,
+        D::OM_ABYSS_136 => A::Monochord,
+        D::GAIA_NACHT_125 => A::HarmonicDrone,
+        D::PHI_KOSMOS_414 => A::CelestialPad,
+    }
 }
 
 #[cfg(test)]
@@ -463,7 +613,7 @@ mod tests {
     /// Die App muss genau 64 Programme ausliefern: 26 klassische + 38 Packs.
     /// Entspricht der Android-Fassung (BuiltInBrainwavePrograms.all).
     #[test]
-    fn genau_64_programme() {
+    fn genau_147_programme() {
         let alle = builtin_programs();
         let ids: HashSet<_> = alle.iter().map(|p| p.id.clone()).collect();
         assert_eq!(
@@ -471,16 +621,22 @@ mod tests {
             alle.len(),
             "doppelte Kennungen in builtin_programs()"
         );
-        assert_eq!(alle.len(), 64, "erwartet 64 Programme, gefunden {}", alle.len());
+        assert_eq!(alle.len(), 147, "erwartet 147 Programme, gefunden {}", alle.len());
     }
 
-    /// 26 klassische Programme plus 38 Expansion Packs.
+    /// 26 klassische Programme plus 38 Expansion Packs plus 23 aus Vol. 3.
     #[test]
-    fn aufteilung_26_plus_38() {
+    fn aufteilung_26_plus_38_plus_23_plus_30_plus_30() {
         let packs = crate::packs::expansion_packs();
         assert_eq!(packs.len(), 38, "Expansion Packs");
+        let v3 = crate::presets_v3_data::neuro_presets_v3();
+        assert_eq!(v3.len(), 23, "Vol. 3");
+        let v4 = crate::presets_v4_data::master_presets_v4();
+        assert_eq!(v4.len(), 30, "Vol. 4");
+        let v5 = crate::presets_v5_data::master_presets_v5();
+        assert_eq!(v5.len(), 30, "Vol. 5");
         assert_eq!(
-            builtin_programs().len() - packs.len(),
+            builtin_programs().len() - packs.len() - v3.len() - v4.len() - v5.len(),
             26,
             "klassische Programme"
         );
