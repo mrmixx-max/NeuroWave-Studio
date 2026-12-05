@@ -8,3 +8,6 @@
 *.exp
 *.lib
 Thumbs.db
+
+# Installer-Ausgaben (Release-Artefakte liegen in ~/Downloads)
+dist/

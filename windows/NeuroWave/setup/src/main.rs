@@ -24,7 +24,7 @@ static APP_BYTES: &[u8] = include_bytes!(concat!(
 const APP_NAME: &str = "NeuroWave Studio";
 const APP_EXE: &str = "NeuroWave.exe";
 const UNINST_EXE: &str = "uninstall.exe";
-const VERSION: &str = "1.0.0";
+const VERSION: &str = env!("CARGO_PKG_VERSION");
 const PUBLISHER: &str = "NeuroWave Studio";
 const UNINSTALL_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\NeuroWave Studio";
 

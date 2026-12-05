@@ -5,6 +5,8 @@
 
 #![allow(dead_code)]
 
+#![allow(clippy::needless_range_loop)]
+
 use crate::model::{EntrainmentMode, FrequencyStage, ProgramCategory, RampCurve};
 use crate::spheres_v3_data::SolfeggioSphereV3;
 

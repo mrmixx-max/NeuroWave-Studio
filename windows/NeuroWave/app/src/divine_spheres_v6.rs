@@ -14,7 +14,13 @@ pub const CHUNK_FRAMES: usize = 512;
 pub const MIN_DB: f32 = -60.0;
 pub const MAX_DB: f32 = 6.0;
 const CROSSFADE_SECONDS: f32 = 1.5;
+// Literal bewusst identisch zur Android-Fassung (DivineSpheresV6.kt), damit beide Plattformen dieselben Bits rechnen.
+#[allow(clippy::approx_constant)]
 const PHI: f64 = 1.618_033_988_749_895;
+
+/// LFO-Startphasen (0, π/2, π, π/4). Literale bewusst identisch zur Android-Fassung.
+#[allow(clippy::approx_constant)]
+const LFO_START_PHASES: [f64; 4] = [0.0, 1.570_796_3, 3.141_592_6, 0.785_398_2];
 
 #[inline]
 fn db_to_linear(db: f32) -> f32 {
@@ -278,7 +284,7 @@ impl SacredFormantBank {
     #[inline]
     pub fn process(&mut self, in_l: f32, in_r: f32, morph: f32) -> (f32, f32) {
         self.update_counter = self.update_counter.wrapping_add(1);
-        if self.update_counter % 64 == 0 && (morph - self.last_morph).abs() > 0.004 {
+        if self.update_counter.is_multiple_of(64) && (morph - self.last_morph).abs() > 0.004 {
             self.update_formants(morph);
         }
         let ol = self.f_l[0].process(in_l) * 1.55
@@ -345,11 +351,11 @@ impl CathedralShimmerFdn {
         let d = damp_coeff.clamp(0.08, 0.65);
 
         let mut rd = [0.0f32; 4];
-        for c in 0..4 {
+        for (c, r) in rd.iter_mut().enumerate() {
             let idx = self.write_idx[c];
             let s = self.lines[c][idx];
             self.damp[c] += (s - self.damp[c]) * d;
-            rd[c] = self.damp[c];
+            *r = self.damp[c];
         }
 
         // +1-Oktav-Shimmer-Tap via 2x-Lesezeiger mit weichem Dual-Window-Crossfade
@@ -397,9 +403,9 @@ impl CathedralShimmerFdn {
             in_r * 0.7 + in_l * 0.3 + h3 * fb,
         ];
 
-        for c in 0..4 {
+        for (c, &inj) in inject.iter().enumerate() {
             let idx = self.write_idx[c];
-            self.lines[c][idx] = inject[c].clamp(-2.5, 2.5);
+            self.lines[c][idx] = inj.clamp(-2.5, 2.5);
             self.write_idx[c] = (idx + 1) % self.lines[c].len();
         }
 
@@ -600,7 +606,7 @@ impl SphereVoice {
             sphere,
             phases_l: [0.0; 8],
             phases_r: [0.0; 8],
-            lfo: [0.0, 1.570_796_3, 3.141_592_6, 0.785_398_2],
+            lfo: LFO_START_PHASES,
             brown_l: 0.0,
             brown_r: 0.0,
             lp_l: BiquadFilter::lowpass(srf, 700.0, 0.707),
@@ -624,7 +630,7 @@ impl SphereVoice {
         self.sphere = sphere;
         self.phases_l = [0.0; 8];
         self.phases_r = [0.0; 8];
-        self.lfo = [0.0, 1.570_796_3, 3.141_592_6, 0.785_398_2];
+        self.lfo = LFO_START_PHASES;
         self.brown_l = 0.0;
         self.brown_r = 0.0;
         self.event_timer = 0.0;
@@ -747,7 +753,7 @@ impl SphereVoice {
             }
             S::DIAMANT_LOGOS_741 => {
                 let breath = 0.5 + 0.5 * self.adv_lfo(0, 0.02);
-                if self.filter_tick % 64 == 0 {
+                if self.filter_tick.is_multiple_of(64) {
                     let cf = 360.0 + breath * 540.0;
                     self.bp_l.set_bandpass(self.sr as f32, cf, 1.45);
                     self.bp_r.set_bandpass(self.sr as f32, cf * 1.03, 1.45);

@@ -24,6 +24,8 @@
 
 #![allow(dead_code)]
 
+#![allow(clippy::needless_range_loop)]
+
 use std::f32::consts::PI;
 
 use crate::spheres_v4_data::SolfeggioSphereV4;
@@ -294,10 +296,10 @@ fn prime(target: usize) -> usize {
 
 fn is_prime(n: usize) -> bool {
     if n < 2 { return false; }
-    if n % 2 == 0 { return n == 2; }
+    if n.is_multiple_of(2) { return n == 2; }
     let mut k = 3;
     while k * k <= n {
-        if n % k == 0 { return false; }
+        if n.is_multiple_of(k) { return false; }
         k += 2;
     }
     true
@@ -339,7 +341,7 @@ struct SphereVoice {
 impl SphereVoice {
     fn new(sphere: SolfeggioSphereV4, sr: usize) -> Self {
         let srf = sr as f32;
-        let seed = 0x9E37_79B9_u64 ^ (sphere as u64 * 0x1000_0000_1B3);
+        let seed = 0x9E37_79B9_u64 ^ (sphere as u64 * 0x0100_0000_01B3);
         Self {
             sphere,
             phase: [0.0; MAX_OSC],
@@ -599,7 +601,7 @@ impl SphereVoice {
                     if self.cooldown == 0 {
                         self.env_target[0] = 0.10 + self.rng.next_unit() * 0.05;
                         self.env_rate[0] = 1.0 / (4.0 * sr);
-                        self.cooldown = (sr as f32 * (5.0 + self.rng.next_unit() * 6.0)) as u32;
+                        self.cooldown = (sr * (5.0 + self.rng.next_unit() * 6.0)) as u32;
                     } else {
                         self.cooldown -= 1;
                     }
@@ -643,7 +645,7 @@ impl SphereVoice {
                         let v = (self.rng.next_u64() % 5) as usize;
                         self.env_target[v] = 0.13 + self.rng.next_unit() * 0.07;
                         self.env_rate[v] = 1.0 / (5.5 * sr);
-                        self.cooldown = (sr as f32 * (2.8 + self.rng.next_unit() * 3.8)) as u32;
+                        self.cooldown = (sr * (2.8 + self.rng.next_unit() * 3.8)) as u32;
                     } else {
                         self.cooldown -= 1;
                     }
@@ -720,7 +722,7 @@ impl SphereVoice {
                 }
                 for i in 0..frames {
                     if self.cooldown == 0 {
-                        self.cooldown = (sr as f32 * (8.0 + self.rng.next_unit() * 9.0)) as u32;
+                        self.cooldown = (sr * (8.0 + self.rng.next_unit() * 9.0)) as u32;
                         for k in 0..3 { self.env[k] = 0.0; }
                     } else {
                         self.cooldown -= 1;
@@ -801,7 +803,7 @@ impl SphereVoice {
 
             // 23. PHI_GOLD_414 - 256/384/414,2/512 schwereloser Teppich
             "phi_float" => {
-                let phi = 1.618_034f32;
+                let phi = std::f32::consts::GOLDEN_RATIO;
                 for i in 0..frames {
                     let a = self.osc(0, 256.0, sr) * 0.24;
                     let b = self.osc(1, 384.0, sr) * 0.20;
