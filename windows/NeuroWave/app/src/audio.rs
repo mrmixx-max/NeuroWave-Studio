@@ -7,7 +7,7 @@ use std::sync::{Arc, Mutex};
 
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 
-use crate::dark_space_drones_v5::{DarkSpaceDroneV5, DarkSpaceSampleAdapter};
+use crate::dark_space_drones_v5::{DarkSpaceDroneV5, DarkSpaceSampleAdapter, MIN_DB as DRONE_MIN_DB};
 use crate::divine_spheres_v6::{DivineSphereSampleAdapter, MIN_DB as DIVINE_MIN_DB};
 use crate::model::{AmbientLayers, CarrierWaveform, EntrainmentMode, MixerState};
 use crate::spheres_v6_data::DivineSphereV6;
@@ -820,7 +820,17 @@ impl Synth {
         }
         if a.sphere_v5 > 0 {
             self.sphere.set_muted(p.mixer.ambient_muted);
-            self.sphere.set_gain_db(p.mixer.ambient_volume);
+            // Der Regler ist linear (0..1), die Engine erwartet jedoch Dezibel.
+            // Vorher stand hier der lineare Wert direkt; dadurch lief die Sphäre
+            // mit rund +0,7 dB statt mit dem Pegel des Reglers (etwa 15 dB zu
+            // laut). Die Umrechnung entspricht der der Vol.-6-Sphäre darunter.
+            let vol = p.mixer.ambient_volume.clamp(0.0, 1.0);
+            let db = if vol <= 0.001 {
+                DRONE_MIN_DB
+            } else {
+                (20.0 * vol.log10()).clamp(DRONE_MIN_DB, 0.0)
+            };
+            self.sphere.set_gain_db(db);
         }
 
         // ---- Vol.-6-Göttliche-Sphäre (Zero-Allocation Block-to-Sample-Adapter) ----
