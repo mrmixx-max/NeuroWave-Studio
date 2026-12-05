@@ -26,6 +26,7 @@ fn st(label: &str, label_en: &str, min: u32, s: f32, e: f32, c: f32) -> Frequenc
 fn pk(
     id: &str,
     name: &str,
+    name_en: &str,
     category: ProgramCategory,
     description: &str,
     description_en: &str,
@@ -36,13 +37,14 @@ fn pk(
     BrainwavePreset {
         id: id.to_string(),
         name: name.to_string(),
-        name_en: name.to_string(),
+        name_en: name_en.to_string(),
         category,
         description: description.to_string(),
         description_en: description_en.to_string(),
         mode,
         stages,
         ambient,
+        sphere_v5: 0,
     }
 }
 
@@ -56,6 +58,7 @@ pub fn expansion_packs() -> Vec<BrainwavePreset> {
 
         pk(
             "hyper_coding",
+            "Hyper-Coding Sprint",
             "Hyper-Coding Sprint",
             C::Focus,
             "Vom entspannten Beta in einen 40-Hz-Gamma-Peak und zurueck in die SMR-Beruhigung. Fuer lange, konzentrierte Bau-Sitzungen.",
@@ -73,6 +76,7 @@ pub fn expansion_packs() -> Vec<BrainwavePreset> {
         pk(
             "laser_analyse",
             "Laser-Analyse",
+            "Laser Analysis",
             C::Focus,
             "Konstantes Low-Beta um 16 Hz. Ideal fuer Detailarbeit, Code-Review und analytisches Lesen.",
             "Steady low beta around 16 Hz. Ideal for detail work, code review and analytical reading.",
@@ -87,6 +91,7 @@ pub fn expansion_packs() -> Vec<BrainwavePreset> {
         pk(
             "adhs_anker",
             "ADHS-Anker / SMR",
+            "ADHD Anchor / SMR",
             C::Focus,
             "Sanfter Aufbau in den sensomotorischen Rhythmus (12-15 Hz). Monaural, also auch ohne Kopfhoerer wirksam.",
             "A gentle build into the sensorimotor rhythm (12-15 Hz). Monaural, so it works without headphones.",
@@ -102,6 +107,7 @@ pub fn expansion_packs() -> Vec<BrainwavePreset> {
         pk(
             "gamma_zuendung",
             "40-Hz-Gamma-Zuendung",
+            "40 Hz Gamma Ignition",
             C::Focus,
             "Kurzer, kraeftiger Gamma-Reiz mit anschliessendem Alpha-Abstieg. Fuer einen schnellen mentalen Frischkick.",
             "A short, strong gamma pulse followed by an alpha descent. For a quick mental reset.",
@@ -116,6 +122,7 @@ pub fn expansion_packs() -> Vec<BrainwavePreset> {
         ),
         pk(
             "super_learning",
+            "Super-Learning",
             "Super-Learning",
             C::Learning,
             "Alpha, dann die Schumann-Frequenz 7,83 Hz fuer tiefe Aufnahme, dann zurueck ins Alpha. Klassiker fuer Stoffaneignung.",
@@ -133,6 +140,7 @@ pub fn expansion_packs() -> Vec<BrainwavePreset> {
         pk(
             "pruefungs_recall",
             "Pruefungs-Recall",
+            "Exam Recall",
             C::Learning,
             "Stufenweiser Anstieg ueber Beta bis 20 Hz. Fuer das Abrufen von Gelerntem unter Zeitdruck.",
             "A stepwise climb through beta up to 20 Hz. For recalling what you have learned under time pressure.",
@@ -149,6 +157,7 @@ pub fn expansion_packs() -> Vec<BrainwavePreset> {
         pk(
             "theta_durchbruch",
             "Theta-Durchbruch",
+            "Theta Breakthrough",
             C::Depth,
             "Absenken bis 4,5 Hz Tief-Theta, dann Rueckkehr ins Alpha. Fuer kreative und intuitive Zugaenge.",
             "Descending to 4.5 Hz deep theta, then returning to alpha. For creative and intuitive access.",
@@ -164,6 +173,7 @@ pub fn expansion_packs() -> Vec<BrainwavePreset> {
         pk(
             "schreib_flow",
             "Bilateraler Schreib-Flow",
+            "Bilateral Writing Flow",
             C::Creativity,
             "Langer Alpha-Flow um 9,5 Hz mit bilateraler 3D-Fuehrung. Fuer stundenlanges Schreiben ohne Ermuedung.",
             "A long alpha flow around 9.5 Hz with bilateral 3D guidance. For hours of writing without fatigue.",
@@ -179,6 +189,7 @@ pub fn expansion_packs() -> Vec<BrainwavePreset> {
         pk(
             "kosmische_synaesthesie",
             "Kosmische Synaesthesie",
+            "Cosmic Synaesthesia",
             C::Depth,
             "Theta-Grundlage mit einer 40-Hz-Gamma-Overlay-Phase. Klanglich getragen von der Shepard-Illusion.",
             "A theta foundation with a 40 Hz gamma overlay phase. Carried by the Shepard illusion.",
@@ -195,6 +206,7 @@ pub fn expansion_packs() -> Vec<BrainwavePreset> {
         pk(
             "tiefschlaf",
             "Tiefschlaf-Abstieg",
+            "Deep Sleep Descent",
             C::Sleep,
             "Eine Stunde gleitender Abstieg von Alpha ueber Theta und Delta bis 1,2 Hz. Fuer das Einschlafen.",
             "One hour of gradual descent from alpha through theta and delta to 1.2 Hz. For falling asleep.",
@@ -211,6 +223,7 @@ pub fn expansion_packs() -> Vec<BrainwavePreset> {
         pk(
             "epsilon_reset",
             "Epsilon-Koma-Reset",
+            "Epsilon Coma Reset",
             C::Sleep,
             "Sehr tiefer Abstieg bis 0,4 Hz Epsilon. Nur fuer erfahrene Anwender; monaural, damit kein Kopfhoerer noetig ist.",
             "A very deep descent to 0.4 Hz epsilon. For experienced users only; monaural, so no headphones needed.",
@@ -226,6 +239,7 @@ pub fn expansion_packs() -> Vec<BrainwavePreset> {
         pk(
             "powernap",
             "20-Minuten-Powernap",
+            "20-Minute Power Nap",
             C::Sleep,
             "Kurzer Theta-Schlaf mit sanftem Aufwach-Ramp auf 15 Hz. Endet wach statt benommen.",
             "A short theta nap with a gentle wake-up ramp to 15 Hz. You end up awake rather than groggy.",
@@ -240,6 +254,7 @@ pub fn expansion_packs() -> Vec<BrainwavePreset> {
         pk(
             "schumann_erdung",
             "Schumann-Erdung",
+            "Schumann Grounding",
             C::Equilibrium,
             "Langes Plateau auf der Erdresonanz 7,83 Hz. Zum Herunterkommen nach lauten Tagen.",
             "A long plateau on the earth resonance 7.83 Hz. For winding down after loud days.",
@@ -254,6 +269,7 @@ pub fn expansion_packs() -> Vec<BrainwavePreset> {
         pk(
             "vagus_reset",
             "Vagus-Reset",
+            "Vagus Reset",
             C::Equilibrium,
             "Absenken in ruhiges Theta um 6,3 Hz. Fuer nervliche Entlastung und Erholung.",
             "Descending into calm theta around 6.3 Hz. For nervous relief and recovery.",
@@ -269,6 +285,7 @@ pub fn expansion_packs() -> Vec<BrainwavePreset> {
         pk(
             "luzide_schwelle",
             "Luzide Schwelle",
+            "Lucid Threshold",
             C::Depth,
             "Absinken bis an die hypnagoge Schwelle (3,8 Hz) und Rueckkehr in waches Theta. Fuer luzide Bewusstseinszustaende.",
             "Sinking to the hypnagogic threshold (3.8 Hz) and returning to waking theta. For lucid states of awareness.",
@@ -285,6 +302,7 @@ pub fn expansion_packs() -> Vec<BrainwavePreset> {
         pk(
             "c_level_morning",
             "C-Level Morning Ignition",
+            "C-Level Morning Ignition",
             C::Executive,
             "Der Start in den Fuehrungstag: erst SMR-Anker, dann Beta, dann ein kurzer 22-Hz-Wachheits-Peak. Drei Stufen, jede mit eigener Traegerfrequenz-Stabilitaet.",
             "Starting the leadership day: SMR anchor first, then beta, then a short 22 Hz alertness peak.",
@@ -299,6 +317,7 @@ pub fn expansion_packs() -> Vec<BrainwavePreset> {
         pk(
             "verhandlungs_souveraenitaet",
             "Verhandlungs-Souveränität",
+            "Negotiation Sovereignty",
             C::Executive,
             "Kurz Beta als Auftakt, dann bewusst ins Alpha absenken und aus der Ruhe in SMR-Praesenz zurueckkehren. Fuer Gespraeche, in denen Ruhe staerker wirkt als Tempo.",
             "A brief beta prelude, then a deliberate descent into alpha and a return to SMR presence. For talks where calm beats speed.",
@@ -313,6 +332,7 @@ pub fn expansion_packs() -> Vec<BrainwavePreset> {
         pk(
             "deep_strategy",
             "Deep-Strategy & Zahlen-Sprint",
+            "Deep Strategy & Number Sprint",
             C::Executive,
             "Lange Low-Beta-Strecke fuer Zahlenarbeit, dann ein 15-minuetiger 40-Hz-Gamma-Peak fuer die Synthese, danach SMR-Ausklang. Das Arbeitstier unter den Presets.",
             "A long low-beta stretch for number work, then a 15-minute 40 Hz gamma peak, then an SMR wind-down. The workhorse.",
@@ -327,6 +347,7 @@ pub fn expansion_packs() -> Vec<BrainwavePreset> {
         pk(
             "pitch_keynote",
             "Pitch- & Keynote-Zündung",
+            "Pitch & Keynote Ignition",
             C::Executive,
             "Vier Minuten Alpha zum Sammeln, dann acht Minuten Beta-Zuendung mit aufgesetztem 38-Hz-Gamma-Impuls. Fuer den Auftritt, bei dem die ersten zwei Saetze entscheiden.",
             "Four minutes of alpha to gather yourself, then eight minutes of beta ignition. For the talk where the first two sentences decide.",
@@ -340,6 +361,7 @@ pub fn expansion_packs() -> Vec<BrainwavePreset> {
         pk(
             "krisen_kaelte",
             "Krisen-Kälte / Druck-Immunität",
+            "Crisis Cold / Pressure Immunity",
             C::Executive,
             "Aus dem Stress-Beta schnell in den 13-Hz-SMR-Anker und dort zwoelf Minuten halten, dann leicht anheben auf 14 Hz. Monaural, damit es auch im offenen Raum ohne Kopfhoerer traegt.",
             "From stress beta quickly into the 13 Hz SMR anchor and hold for twelve minutes, then lift to 14 Hz. Monaural.",
@@ -354,6 +376,7 @@ pub fn expansion_packs() -> Vec<BrainwavePreset> {
         pk(
             "post_lunch_fokus",
             "Post-Lunch-Fokus-Boost",
+            "Post-Lunch Focus Boost",
             C::Executive,
             "Gegen das Nachmittagstief: Low-Beta anheben, kurz auf 19 Hz gehen und mit drei Minuten SMR sauber auslaufen, statt ueberdreht zu enden.",
             "Against the afternoon dip: raise low beta, briefly go to 19 Hz, then run out cleanly with three minutes of SMR.",
@@ -368,6 +391,7 @@ pub fn expansion_packs() -> Vec<BrainwavePreset> {
         pk(
             "boardroom_vision",
             "Boardroom-Vision / Querdenker-Flow",
+            "Boardroom Vision / Contrarian Flow",
             C::Executive,
             "Fuenfzehn Minuten Theta fuer ungewoehnliche Verknuepfungen, dann ein Gamma-Block, in dem das Material zusammenschiebt, und Alpha-Klarheit fuer die Praesentation.",
             "Fifteen minutes of theta for unusual connections, then a gamma block, then alpha clarity for the presentation.",
@@ -382,6 +406,7 @@ pub fn expansion_packs() -> Vec<BrainwavePreset> {
         pk(
             "schwieriges_gespraech",
             "Schwieriges Gespräch / Führungs-Klarheit",
+            "Difficult Conversation / Leadership Clarity",
             C::Executive,
             "Zehn Minuten Alpha-Empathie, damit du hoerst statt zu argumentieren, dann fuenf Minuten 12,5 Hz fuer klare, ruhige Autoritaet im selben Gespraech.",
             "Ten minutes of alpha empathy so you listen instead of arguing, then five minutes at 12.5 Hz for clear, calm authority.",
@@ -395,6 +420,7 @@ pub fn expansion_packs() -> Vec<BrainwavePreset> {
         pk(
             "ceo_powernap",
             "CEO-Powernap ohne Kater",
+            "CEO Power Nap Without the Fog",
             C::Executive,
             "Dreizehn Minuten Theta-Regeneration, dann ein zuegiger Aufwach-Ramp auf 16 Hz und drei Minuten Stabilisierung auf 14 Hz. Endet wach und ansprechbar, nicht benommen.",
             "Thirteen minutes of theta recovery, then a brisk wake-up ramp to 16 Hz and three minutes stabilising at 14 Hz.",
@@ -409,6 +435,7 @@ pub fn expansion_packs() -> Vec<BrainwavePreset> {
         pk(
             "jetlag_reset",
             "Jetlag- & Langstrecken-Reset",
+            "Jet Lag & Long-Haul Reset",
             C::Executive,
             "Erst auf die Erdresonanz 7,83 Hz erden, dann kurz auf 5,5 Hz regenerieren und mit einem exponentiellen Beta-Ramp auf 15 Hz wieder verfuegbar sein.",
             "Ground on the 7.83 Hz earth resonance first, then recover briefly at 5.5 Hz and become available again with an exponential ramp to 15 Hz.",
@@ -423,6 +450,7 @@ pub fn expansion_packs() -> Vec<BrainwavePreset> {
         pk(
             "feierabend_cut",
             "Feierabend-Cut / Cortisol-Abschaltung",
+            "End-of-Day Cut / Cortisol Shutdown",
             C::Executive,
             "Vom Buero-Beta ueber Alpha in 6,2 Hz Tief-Entspannung — bewusst ohne Aufwach-Ramp, weil dieser Abend nicht mehr produktiv werden soll.",
             "From office beta through alpha into 6.2 Hz deep relaxation — deliberately without a wake-up ramp.",
@@ -435,6 +463,7 @@ pub fn expansion_packs() -> Vec<BrainwavePreset> {
         ),
         pk(
             "executive_deep_sleep",
+            "Executive Deep-Sleep Recovery",
             "Executive Deep-Sleep Recovery",
             C::Executive,
             "Fuenfzig Minuten stufenweiser Abstieg bis 1,0 Hz Tief-Delta, ohne Aufwach-Ramp. Fuer die Nacht nach einem langen Fuehrungstag.",
@@ -451,6 +480,7 @@ pub fn expansion_packs() -> Vec<BrainwavePreset> {
         pk(
             "empathische_fuehrung",
             "Empathische Führung / Aktives Zuhören",
+            "Empathic Leadership / Active Listening",
             C::Leadership,
             "Zehn Minuten Alpha-Offenheit fuer echtes Zuhoeren, dann fuenf Minuten 10,5 Hz, damit die Wachheit dabei nicht kippt.",
             "Ten minutes of alpha openness for real listening, then five minutes at 10.5 Hz so alertness does not tip over.",
@@ -464,6 +494,7 @@ pub fn expansion_packs() -> Vec<BrainwavePreset> {
         pk(
             "konflikt_mediation",
             "Konflikt-Mediation / Deeskalation",
+            "Conflict Mediation / De-escalation",
             C::Leadership,
             "Neun Minuten tiefe Alpha-Ruhe zum Herunterholen, dann sechs Minuten 11,5 Hz fuer eine Neutralitaet, die nicht kalt wirkt.",
             "Nine minutes of deep alpha calm to settle, then six minutes at 11.5 Hz for a neutrality that does not feel cold.",
@@ -477,6 +508,7 @@ pub fn expansion_packs() -> Vec<BrainwavePreset> {
         pk(
             "anti_decision_fatigue",
             "Anti-Decision-Fatigue / Entscheidungs-Reset",
+            "Anti-Decision-Fatigue / Decision Reset",
             C::Leadership,
             "Erst ein harter Mental-Reset auf 10 Hz, dann SMR-Stabilitaet und am Ende ein kurzer 40-Hz-Impuls fuer die letzte offene Entscheidung.",
             "A hard mental reset to 10 Hz first, then SMR stability, and finally a short 40 Hz pulse for the last open decision.",
@@ -491,6 +523,7 @@ pub fn expansion_packs() -> Vec<BrainwavePreset> {
         pk(
             "townhall_charisma",
             "Townhall- & Team-Charisma",
+            "Town Hall & Team Charisma",
             C::Leadership,
             "Drei Minuten Alpha als Basis, fuenf Minuten Beta-Energie, vier Minuten 18 Hz fuer souveraene Ausstrahlung vor vollem Saal.",
             "Three minutes of alpha as a base, five minutes of beta energy, four minutes at 18 Hz for sovereign presence on stage.",
@@ -505,6 +538,7 @@ pub fn expansion_packs() -> Vec<BrainwavePreset> {
         pk(
             "loslassen_delegieren",
             "Loslassen & Delegieren",
+            "Letting Go & Delegating",
             C::Leadership,
             "Vom Kontroll-Beta in Alpha-Weite und schliesslich auf die Erdresonanz 7,83 Hz. Fuer den Moment, in dem Abgeben schwerer faellt als selbst machen.",
             "From control beta into alpha expanse and finally onto the 7.83 Hz earth resonance. For the moment when letting go is harder than doing it yourself.",
@@ -518,6 +552,7 @@ pub fn expansion_packs() -> Vec<BrainwavePreset> {
         pk(
             "change_resilienz",
             "Change-Management-Resilienz",
+            "Change Management Resilience",
             C::Leadership,
             "Zwoelf Minuten SMR-Stabilitaet als Fundament, sieben Minuten Gelassenheit, sechs Minuten ruhige Tatkraft — fuer Veraenderungen, die sich ueber Monate ziehen.",
             "Twelve minutes of SMR stability as a foundation, seven minutes of composure, six minutes of calm drive — for change that runs for months.",
@@ -532,6 +567,7 @@ pub fn expansion_packs() -> Vec<BrainwavePreset> {
         pk(
             "coaching_menschenkenntnis",
             "Mitarbeiter-Coaching & Menschenkenntnis",
+            "Coaching & Reading People",
             C::Leadership,
             "Vierzehn Minuten Theta fuer Intuition und Zwischentoene, dann elf Minuten Alpha-Dialog, damit daraus ein Gespraech wird und keine Deutung.",
             "Fourteen minutes of theta for intuition and undertones, then eleven minutes of alpha dialogue so it becomes a conversation.",
@@ -545,6 +581,7 @@ pub fn expansion_packs() -> Vec<BrainwavePreset> {
         pk(
             "burnout_schutz",
             "Führungs-Regeneration / Burnout-Schutz",
+            "Leadership Recovery / Burnout Shield",
             C::Leadership,
             "Zehn Minuten Theta, vierzehn Minuten Grenz-Delta bei 3,5 Hz und sechs Minuten sanfte Rueckkehr auf 8,5 Hz. Tiefe Erholung mit kontrolliertem Ausstieg.",
             "Ten minutes of theta, fourteen minutes of borderline delta at 3.5 Hz and six minutes of gentle return to 8.5 Hz.",
@@ -559,6 +596,7 @@ pub fn expansion_packs() -> Vec<BrainwavePreset> {
         pk(
             "eiserner_thron",
             "Eiserner Thron / Absolute Entschlusskraft",
+            "Iron Throne / Absolute Resolve",
             C::Sovereign,
             "Vier Minuten SMR-Fokus, elf Minuten 19 Hz Durchsetzungskraft, fuenf Minuten 15 Hz eiskalte Klarheit. Fuer Entscheidungen, die niemand fuer dich treffen wird.",
             "Four minutes of SMR focus, eleven minutes of 19 Hz assertiveness, five minutes of 15 Hz ice-cold clarity.",
@@ -573,6 +611,7 @@ pub fn expansion_packs() -> Vec<BrainwavePreset> {
         pk(
             "machiavelli",
             "Machiavelli-Schachbrett / Großstrategie",
+            "Machiavelli Chessboard / Grand Strategy",
             C::Sovereign,
             "Acht Minuten Alpha-Ueberblick, zwoelf Minuten Theta fuer Mustererkennung, zwoelf Minuten Gamma-Synthese und acht Minuten SMR-Fixierung. Vier Ebenen, ein Bild.",
             "Eight minutes of alpha overview, twelve minutes of theta pattern recognition, twelve minutes of gamma synthesis and eight minutes of SMR fixation.",
@@ -588,6 +627,7 @@ pub fn expansion_packs() -> Vec<BrainwavePreset> {
         pk(
             "souveraene_einsamkeit",
             "Souveräne Einsamkeit / Stoische Immunität",
+            "Sovereign Solitude / Stoic Immunity",
             C::Sovereign,
             "Zwoelf Hz als SMR-Schild, dann 8,5 Hz tiefe stoische Gelassenheit, am Ende 11 Hz unerschuetterliche Praesenz. Monaural, damit das Schild auch ohne Kopfhoerer steht.",
             "Twelve Hz as an SMR shield, then 8.5 Hz deep stoic composure, finally 11 Hz unshakeable presence. Monaural.",

@@ -7,6 +7,7 @@ use std::sync::{Arc, Mutex};
 
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 
+use crate::dark_space_drones_v5::{DarkSpaceDroneV5, DarkSpaceSampleAdapter};
 use crate::model::{AmbientLayers, CarrierWaveform, EntrainmentMode, MixerState};
 
 const TAU: f32 = std::f32::consts::TAU;
@@ -184,6 +185,9 @@ struct Synth {
     cp_bell_freq: [f32; 3],
     cp_bell_pan: [f32; 3],
     cp_bell_timer: f32,
+
+    /// Vol.-5-Sphären-Adapter (blockbasiert, sampleweise ausgelesen).
+    sphere: DarkSpaceSampleAdapter,
 }
 
 /// Naiver Sägezahn aus einer Phase im Bereich 0..TAU, Ausgabe -1..1.
@@ -263,6 +267,7 @@ impl Synth {
             cp_bell_freq: [1760.0; 3],
             cp_bell_pan: [0.3, 0.6, 0.8],
             cp_bell_timer: 1.5,
+            sphere: DarkSpaceSampleAdapter::new(),
         }
     }
 
@@ -791,6 +796,29 @@ impl Synth {
             }
         }
 
+        // ---- Vol.-5-Sphäre (eigener Bus, unabhaengig vom Ambient-Bus) ----
+        // `sphere_v5` ist 1-basiert (0 = aus). Der Adapter rendert blockweise
+        // und liefert sampleweise; der 1,5-s-Crossfade steckt in der Engine.
+        if a.sphere_v5 > 0 {
+            // Die Engine weiss selbst, welche Sphäre läuft; `current()`
+            // macht einen eigenen Indexzähler überflüssig.
+            if (self.sphere.current() as u8) + 1 != a.sphere_v5 {
+                let idx = (a.sphere_v5 - 1).min(22) as usize;
+                self.sphere.set_drone(DarkSpaceDroneV5::ALL[idx]);
+            }
+            let (sl, sr) = self.sphere.next_sample();
+            amb_l += sl;
+            amb_r += sr;
+        } else if self.sphere.current() != DarkSpaceDroneV5::OBSIDIAN_NEBEL_174 {
+            // Aus: Adapter stilllegen, damit beim Einschalten ein frischer
+            // Block ohne Altlast startet.
+            self.sphere.set_muted(true);
+        }
+        if a.sphere_v5 > 0 {
+            self.sphere.set_muted(p.mixer.ambient_muted);
+            self.sphere.set_gain_db(p.mixer.ambient_volume);
+        }
+
         // ---- Mixer: Equal-Power-Crossfader ----
         let m = &p.mixer;
         let theta = (m.crossfader.clamp(-1.0, 1.0) + 1.0) * 0.5 * (std::f32::consts::PI * 0.5);
@@ -946,7 +974,10 @@ impl AudioEngine {
                                 let (mut l, mut r) = if p.playing {
                                     synth.render(&p)
                                 } else {
-                                    // Ruhe: Phasen weiterlaufen lassen, aber still
+                                    // Ruhe: Adapter stilllegen, damit ein
+                                    // Neustart ohne Altlast beginnt (Puffer-
+                                    // Rest und Crossfade-Stand werden verworfen).
+                                    synth.sphere.reset();
                                     (0.0, 0.0)
                                 };
                                 // Weiche Saettigung

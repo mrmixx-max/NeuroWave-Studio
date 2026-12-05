@@ -22,11 +22,9 @@
 //! - DC-Blocker 18 Hz, samtiger Air-Lowpass 6,5 kHz.
 //! - Warmes tanh-Soft-Clipping erst auf der Gesamtsumme.
 
-#![allow(dead_code)]
-
 use std::f32::consts::PI;
 
-use crate::spheres_v5_data::DarkSpaceDroneV5;
+pub use crate::spheres_v5_data::DarkSpaceDroneV5;
 
 pub const SAMPLE_RATE: usize = 48_000;
 pub const CHUNK_FRAMES: usize = 512;
@@ -1003,12 +1001,194 @@ impl Default for DarkSpaceDroneEngineV5 {
 }
 
 // ===========================================================================
+// Block-zu-Sample-Adapter
+// ===========================================================================
+//
+// Die Engine rendert blockweise (CHUNK_FRAMES = 512). Der Audio-Callback in
+// audio.rs arbeitet sampleweise. Dieser Adapter kapselt die Umsetzung:
+//
+//   * 100 % Stack, keine Heap-Allokation im Audio-Thread
+//   * keine Disjoint-Borrow-Konflikte, weil Engine und Puffer in EINEM Struct
+//     liegen und `next_sample()` nur `&mut self` braucht
+//   * `cursor` startet bei CHUNK_FRAMES, damit das erste Sample sofort einen
+//     frischen Block rendert (kein Vorlauf-Silence)
+//
+// Der 1,5-s-Equal-Power-Crossfade beim Sphären-Wechsel steckt in der Engine
+// selbst (`set_sphere` -> `pending` -> `fade_*`), der Adapter reicht ihn nur
+// durch. Ebenso der Ambient-dB-Regler (-60 dB = echtes Mute bis +6 dB).
+
+pub struct DarkSpaceSampleAdapter {
+    engine: DarkSpaceDroneEngineV5,
+    buf_l: [f32; CHUNK_FRAMES],
+    buf_r: [f32; CHUNK_FRAMES],
+    cursor: usize,
+}
+
+impl DarkSpaceSampleAdapter {
+    /// Neuer Adapter mit der Standard-Sphäre (Obsidian-Nebel, 174 Hz).
+    pub fn new() -> Self {
+        Self {
+            engine: DarkSpaceDroneEngineV5::new(),
+            buf_l: [0.0; CHUNK_FRAMES],
+            buf_r: [0.0; CHUNK_FRAMES],
+            cursor: CHUNK_FRAMES,
+        }
+    }
+
+    /// Nächstes Stereo-Sample. Rendert bei Bedarf einen neuen 512er-Block.
+    #[inline]
+    pub fn next_sample(&mut self) -> (f32, f32) {
+        if self.cursor >= CHUNK_FRAMES {
+            self.engine
+                .render(&mut self.buf_l, &mut self.buf_r, CHUNK_FRAMES);
+            self.cursor = 0;
+        }
+        let s = (self.buf_l[self.cursor], self.buf_r[self.cursor]);
+        self.cursor += 1;
+        s
+    }
+
+    /// Sphäre wählen (Equal-Power-Crossfade übernimmt die Engine).
+    #[inline]
+    pub fn set_drone(&mut self, drone: DarkSpaceDroneV5) {
+        self.engine.set_sphere(drone);
+    }
+
+    /// Ambient-Pegel in dB (-60 = echtes Mute, +6 = doppelte Amplitude).
+    #[inline]
+    pub fn set_gain_db(&mut self, db: f32) {
+        self.engine.set_ambient_db(db);
+    }
+
+    /// Ambient-Bus stummschalten (echtes 0.0, kein Restrauschen).
+    #[inline]
+    pub fn set_muted(&mut self, muted: bool) {
+        // Guard: unveraenderte Aufrufe kosten keinen Smoother-Schritt.
+        if self.engine.is_ambient_muted() != muted {
+            self.engine.set_ambient_muted(muted);
+        }
+    }
+
+    /// Aktuell gewählte Sphäre.
+    #[inline]
+    pub fn current(&self) -> DarkSpaceDroneV5 {
+        self.engine.current_sphere()
+    }
+
+    /// Sämtliche Zustände zurücksetzen (Sphären-Wechsel ohne Knacken).
+    #[inline]
+    pub fn reset(&mut self) {
+        self.engine.reset();
+        self.buf_l = [0.0; CHUNK_FRAMES];
+        self.buf_r = [0.0; CHUNK_FRAMES];
+        self.cursor = CHUNK_FRAMES;
+    }
+}
+
+impl Default for DarkSpaceSampleAdapter {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+// ===========================================================================
 // Verifikations-Gate (Phase 4)
 // ===========================================================================
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Gate 1: Kontinuität über 4 komplette 512er-Blöcke (2048 Samples).
+    /// Kein NaN/Inf, Peak <= 1.0, RMS > 0.0001 bei 0 dB, exakt 0.0 bei Mute,
+    /// kein Klick an den Blockgrenzen.
+    #[test]
+    fn adapter_2048_samples_kontinuitaet() {
+        let mut ad = DarkSpaceSampleAdapter::new();
+        ad.set_gain_db(0.0);
+        ad.set_muted(false);
+
+        let n = 4 * CHUNK_FRAMES; // 2048
+        let mut buf = Vec::with_capacity(n);
+        for _ in 0..n {
+            let (l, r) = ad.next_sample();
+            buf.push((l, r));
+        }
+
+        // --- kein NaN / Inf, Peak <= 1.0 ---
+        for (i, (l, r)) in buf.iter().enumerate() {
+            assert!(l.is_finite(), "links Sample {i} nicht endlich: {l}");
+            assert!(r.is_finite(), "rechts Sample {i} nicht endlich: {r}");
+            assert!(l.abs() <= 1.0, "links Sample {i} ueber 1.0: {l}");
+            assert!(r.abs() <= 1.0, "rechts Sample {i} ueber 1.0: {r}");
+        }
+
+        // --- RMS > 0.0001 bei 0 dB ---
+        let mut sum = 0.0f64;
+        for (l, r) in buf.iter() {
+            sum += (*l as f64) * (*l as f64) + (*r as f64) * (*r as f64);
+        }
+        let rms = (sum / (n as f64 * 2.0)).sqrt();
+        assert!(rms > 0.0001, "RMS zu klein: {rms}");
+
+        // --- kein Sprung an den Blockgrenzen ---
+        // Die Engine blendet intern; ein Sample-Wechsel ueber 512 Frames darf
+        // keine Diskontinuitaet erzeugen.
+        for block in 1..4usize {
+            let b = block * CHUNK_FRAMES;
+            let (pl, pr) = buf[b - 1];
+            let (nl, nr) = buf[b];
+            let jump = (nl - pl).abs().max((nr - pr).abs());
+            assert!(
+                jump < 0.15,
+                "Klick an Blockgrenze {block}: Sprung {jump} (Sample {b})"
+            );
+        }
+    }
+
+    /// Gate 2: Mute liefert exakt 0.0 (kein Restrauschen).
+    #[test]
+    fn adapter_mute_ist_exakt_null() {
+        let mut ad = DarkSpaceSampleAdapter::new();
+        ad.set_gain_db(0.0);
+        ad.set_muted(true);
+        // Der Mute-Pfad läuft über einen One-Pole-Smoother (20 ms) mit
+        // Epsilon-Snap bei 1e-6 - das verhindert Zipper-Noise. Nach etwa
+        // 120 ms (sechs Zeitkonstanten) steht der Pegel exakt auf 0.0.
+        // Wir rendern darum eine Sekunde, bevor wir prüfen.
+        for _ in 0..48_000 {
+            let _ = ad.next_sample();
+        }
+        for _ in 0..CHUNK_FRAMES {
+            let (l, r) = ad.next_sample();
+            assert_eq!(l, 0.0, "Mute links nicht exakt 0.0: {l}");
+            assert_eq!(r, 0.0, "Mute rechts nicht exakt 0.0: {r}");
+        }
+    }
+
+    /// Gate 3: Sphären-Wechsel bleibt ohne Klick (Crossfade wirkt).
+    #[test]
+    fn adapter_sphaerenwechsel_ohne_klick() {
+        let mut ad = DarkSpaceSampleAdapter::new();
+        ad.set_gain_db(0.0);
+        ad.set_muted(false);
+        // Anlauf: zwei Bloecke, bis der Pegel steht.
+        for _ in 0..(2 * CHUNK_FRAMES) {
+            let _ = ad.next_sample();
+        }
+        let (l0, r0) = ad.next_sample();
+        ad.set_drone(DarkSpaceDroneV5::ALL[9]); // HELIOS_NACHT_528
+        // 1,5 s Crossfade = 72000 Samples; wir pruefen die ersten 4096.
+        let mut max_jump = 0.0f32;
+        let mut prev = (l0, r0);
+        for _ in 0..4096 {
+            let cur = ad.next_sample();
+            let j = (cur.0 - prev.0).abs().max((cur.1 - prev.1).abs());
+            max_jump = max_jump.max(j);
+            prev = cur;
+        }
+        assert!(max_jump < 0.15, "Klick beim Sphären-Wechsel: {max_jump}");
+    }
 
     fn render_stats(sphere: DarkSpaceDroneV5, frames: usize) -> (f32, f32) {
         let mut eng = DarkSpaceDroneEngineV5::new();

@@ -19,7 +19,7 @@ mod solfeggio_spheres_v3;
 mod solfeggio_spheres_v4;
 mod spheres_v3_data;
 mod spheres_v4_data;
-mod spheres_v5_data;
+pub mod spheres_v5_data;
 mod theme;
 
 fn main() -> eframe::Result<()> {

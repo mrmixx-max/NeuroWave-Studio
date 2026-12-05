@@ -557,6 +557,11 @@ pub struct BrainwavePreset {
     pub mode: EntrainmentMode,
     pub stages: Vec<FrequencyStage>,
     pub ambient: AmbientScene,
+    /// Vol.-5-Standard-Sphäre (0 = keine, 1..=23 = ALL[i-1]).
+    /// Wird beim Laden des Presets gesetzt, im Picker aber jederzeit
+    /// manuell überschreibbar.
+    #[serde(default)]
+    pub sphere_v5: u8,
 }
 
 impl BrainwavePreset {
@@ -851,6 +856,9 @@ pub struct AmbientLayers {
     /// Blade-Runner-/Cyberpunk-Fläche (detunetes Analog-Pad, Filter-Sweep,
     /// Subbass, Glocken, Regen)
     pub cyberpunk: f32,
+    /// Vol.-5-Sphäre: 0 = aus, 1..=23 = Index in `DarkSpaceDroneV5::ALL` + 1.
+    /// Unabhaengig von den obigen Klangwelten regelbar.
+    pub sphere_v5: u8,
 }
 
 impl Default for AmbientLayers {
@@ -873,6 +881,7 @@ impl Default for AmbientLayers {
             choir: 0.0,
             crystal: 0.0,
             cyberpunk: 0.0,
+            sphere_v5: 0,
         }
     }
 }
@@ -897,6 +906,7 @@ impl AmbientLayers {
             choir: 0.0,
             crystal: 0.0,
             cyberpunk: 0.0,
+            sphere_v5: 0,
         }
     }
     pub fn has_sound(&self) -> bool {

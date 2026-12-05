@@ -120,6 +120,10 @@ pub struct Ui {
     pub layer_choir: &'static str,
     pub layer_crystal: &'static str,
     pub layer_cyberpunk: &'static str,
+    /// Sphere-Picker (Vol. 5)
+    pub sphere_title: &'static str,
+    pub sphere_off: &'static str,
+    pub sphere_hint: &'static str,
 
     // ---- Presets ----
     pub library_title: &'static str,
@@ -238,6 +242,9 @@ pub static UI_DE: Ui = Ui {
     layer_choir: "Chor",
     layer_crystal: "Kristall",
     layer_cyberpunk: "Cyberpunk",
+    sphere_title: "DARK-SPACE-SPHÄREN (VOL. 5)",
+    sphere_off: "Aus",
+    sphere_hint: "Eigener Bus, unabhängig von den Klangwelten oben.",
 
     library_title: "LUNARSIGHT-FREQUENZBIBLIOTHEK",
     library_sub: "kuratierte Frequenzen",
@@ -353,6 +360,9 @@ pub static UI_EN: Ui = Ui {
     layer_choir: "Choir",
     layer_crystal: "Crystal",
     layer_cyberpunk: "Cyberpunk",
+    sphere_title: "DARK SPACE SPHERES (VOL. 5)",
+    sphere_off: "Off",
+    sphere_hint: "Independent bus, separate from the soundscapes above.",
 
     library_title: "LUNARSIGHT FREQUENCY LIBRARY",
     library_sub: "curated frequencies",

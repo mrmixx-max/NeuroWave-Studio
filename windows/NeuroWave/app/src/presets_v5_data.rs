@@ -1,11 +1,10 @@
 //! DIE 30 ALLERGENIALSTEN MASTER-PRESETS (Vol. 5).
 //! AUS EINER QUELLE ERZEUGT (tools/gen_v5.py).
 
-#![allow(dead_code)]
-
 use crate::model::{EntrainmentMode, FrequencyStage, ProgramCategory, RampCurve};
 use crate::spheres_v5_data::DarkSpaceDroneV5;
 
+#[allow(dead_code)]  // tagline/carrier/ambient_db: Anzeige & Parity
 pub struct MasterPresetV5 {
     pub id: &'static str,
     pub title: &'static str,
@@ -23,6 +22,7 @@ pub struct MasterPresetV5 {
 }
 
 impl MasterPresetV5 {
+#[allow(dead_code)]  // Parity-API: von cargo test genutzt
     pub fn total_minutes(&self) -> u32 {
         self.stages.iter().map(|s| s.minutes).sum()
     }
@@ -675,11 +675,13 @@ pub fn master_presets_v5() -> Vec<MasterPresetV5> {
     ]
 }
 
+#[allow(dead_code)]  // Parity-API: von cargo test genutzt
 pub struct BeatCarrier {
     pub beat_hz: f32,
     pub carrier_hz: f32,
 }
 
+#[allow(dead_code)]  // Parity-API: von cargo test genutzt
 pub fn evaluate_phase(p: &MasterPresetV5, elapsed_sec: f32) -> BeatCarrier {
     let ph = &p.stages;
     if elapsed_sec <= 0.0 {

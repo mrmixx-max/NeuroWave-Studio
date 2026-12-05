@@ -6,6 +6,7 @@ use std::time::Instant;
 use egui::{Color32, RichText};
 
 use crate::audio::{AudioEngine, EngineParams, ScopeData, ENV_LEN, SCOPE_LEN, SPECTRUM_BINS};
+use crate::dark_space_drones_v5::DarkSpaceDroneV5;
 use crate::i18n::{Lang, Ui};
 use crate::model::*;
 use crate::presets::lunar_presets;
@@ -1093,6 +1094,52 @@ impl NeuroWaveApp {
                 cols[1].add(egui::Slider::new(&mut a.crystal, 0.0..=1.0).text(t.layer_crystal));
                 cols[1].add(egui::Slider::new(&mut a.cyberpunk, 0.0..=1.0).text(t.layer_cyberpunk));
             });
+
+            // ---- Vol.-5-Sphären-Picker ----
+            // 23 Dark Space Drones, lokalisiert (DE/EN) mit Grundfrequenz.
+            // Der Wert in `sphere_v5` ist 1-basiert: 0 = aus, 1..=23 = ALL[i-1].
+            ui.add_space(6.0);
+            ui.separator();
+            ui.label(
+                RichText::new(t.sphere_title)
+                    .size(11.0)
+                    .color(theme::TEXT_SECONDARY),
+            );
+            let mut sphere_pick: Option<u8> = None;
+            ui.horizontal_wrapped(|ui| {
+                if ui
+                    .add(
+                        egui::Button::new(RichText::new(t.sphere_off).size(11.0))
+                            .fill(theme::SURFACE),
+                    )
+                    .clicked()
+                {
+                    sphere_pick = Some(0);
+                }
+                for (i, d) in DarkSpaceDroneV5::ALL.iter().enumerate() {
+                    let label = format!("{} · {:.1} Hz", d.label(lang == Lang::En), d.hz());
+                    if ui
+                        .add(egui::Button::new(RichText::new(label).size(11.0)).fill(theme::SURFACE))
+                        .clicked()
+                    {
+                        sphere_pick = Some((i + 1) as u8);
+                    }
+                }
+            });
+            if let Some(v) = sphere_pick {
+                self.settings.ambient.sphere_v5 = v;
+                self.status = if v == 0 {
+                    format!("{}: {}", t.st_ambient, t.sphere_off)
+                } else {
+                    let d = DarkSpaceDroneV5::ALL[(v - 1) as usize];
+                    format!("{}: {} · {:.1} Hz", t.st_ambient, d.label(lang == Lang::En), d.hz())
+                };
+            }
+            ui.label(
+                RichText::new(t.sphere_hint)
+                    .size(10.0)
+                    .color(theme::TEXT_MUTED),
+            );
         });
     }
 

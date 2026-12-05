@@ -29,7 +29,6 @@ pub enum DarkSpaceDroneV5 {
     PHI_KOSMOS_414,
 }
 
-#[allow(dead_code)]
 impl DarkSpaceDroneV5 {
     pub const ALL: [DarkSpaceDroneV5; 23] = [
         DarkSpaceDroneV5::OBSIDIAN_NEBEL_174,

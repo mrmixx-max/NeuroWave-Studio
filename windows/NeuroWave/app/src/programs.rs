@@ -31,6 +31,7 @@ fn p(
         mode,
         stages,
         ambient,
+        sphere_v5: 0,
     }
 }
 
@@ -470,6 +471,7 @@ pub fn builtin_programs() -> Vec<BrainwavePreset> {
                 mode: p.method,
                 stages: p.stages,
                 ambient: sphere_to_scene(p.sphere),
+                sphere_v5: 0,
             }),
     );
 
@@ -488,6 +490,7 @@ pub fn builtin_programs() -> Vec<BrainwavePreset> {
                 mode: p.method,
                 stages: p.stages,
                 ambient: v4_sphere_to_scene(p.sphere),
+                sphere_v5: 0,
             }),
     );
 
@@ -506,6 +509,7 @@ pub fn builtin_programs() -> Vec<BrainwavePreset> {
                 mode: p.method,
                 stages: p.stages,
                 ambient: v5_drone_to_scene(p.sphere),
+                sphere_v5: (p.sphere as u8) + 1,
             }),
     );
 
