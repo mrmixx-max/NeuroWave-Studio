@@ -205,7 +205,9 @@ enum class ProgramCategory(
     EQUILIBRIUM("Ausgleich & Balance", "Ausgleich", BandAlphaColor,
         "Equilibrium & Balance", "Balance"),
     FLOW("Flow & mühelose Spitzenleistung", "Flow", Color(0xFF2ED47A),
-        "Flow & Effortless Peak", "Flow");
+        "Flow & Effortless Peak", "Flow"),
+    GOETTLICH("Göttlich", "Göttlich", Color(0xFFF5C97B),
+        "Divine", "Divine");
 
     /** Anzeigename in der gewählten Sprache. */
     fun label(lang: Lang): String =
@@ -327,7 +329,9 @@ data class BrainwavePreset(
     /** Englischer Name. Leer bedeutet: [name] gilt für beide Sprachen. */
     val nameEn: String = "",
     /** Englische Beschreibung. Leer bedeutet: [description] gilt für beide Sprachen. */
-    val descriptionEn: String = ""
+    val descriptionEn: String = "",
+    /** Vol. 6: 1-basierter Index der gekoppelten DivineSphereV6 (0 = keine). */
+    val divineSphereIndex: Int = 0
 ) {
     /** Anzeigename in der gewählten Sprache, mit Rückfall auf Deutsch. */
     fun name(lang: Lang): String =
@@ -385,7 +389,9 @@ data class AmbientLayers(
     val choirDrone: Float = 0.0f,
     val crystal: Float = 0.0f,
     /** Blade-Runner-/Cyberpunk-Fläche (Analog-Pad, Filter-Sweep, Sub, Glocken) */
-    val cyberpunk: Float = 0.0f
+    val cyberpunk: Float = 0.0f,
+    /** Vol. 6: 1-basierter Index einer aktiven Göttlichen Klangsphäre (0 = Aus, 1..36). */
+    val divineSphereIndex: Int = 0
 ) {
     val hasActiveSound: Boolean
         get() = ocean > 0.005f || rain > 0.005f || wind > 0.005f || fire > 0.005f ||
@@ -393,7 +399,7 @@ data class AmbientLayers(
             aetherHarp > 0.005f || templeBowls > 0.005f || harmonicDrone > 0.005f ||
             spaceDrone > 0.005f || monochord > 0.005f || cathedralOrgan > 0.005f ||
             deepGong > 0.005f || choirDrone > 0.005f || crystal > 0.005f ||
-            cyberpunk > 0.005f
+            cyberpunk > 0.005f || divineSphereIndex > 0
 }
 
 data class MixerState(

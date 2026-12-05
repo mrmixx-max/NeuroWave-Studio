@@ -12,6 +12,7 @@ use crate::model::*;
 use crate::presets::lunar_presets;
 use crate::programs::builtin_programs;
 use crate::recorder::{Format, Recorder};
+use crate::spheres_v6_data::DivineSphereV6;
 use crate::theme;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -370,6 +371,8 @@ impl NeuroWaveApp {
             self.active_program = Some(p.id.clone());
             self.settings.mode = p.mode;
             self.settings.ambient = p.ambient.layers();
+            self.settings.ambient.sphere_v5 = p.sphere_v5;
+            self.settings.ambient.sphere_v6 = p.sphere_v6;
             self.settings.beat_hz = p.stages.first().map(|s| s.start_hz).unwrap_or(10.0);
             self.settings.carrier_hz = p.stages.first().map(|s| s.carrier_hz).unwrap_or(256.0);
             self.current_beat = self.settings.beat_hz;
@@ -1128,6 +1131,9 @@ impl NeuroWaveApp {
             });
             if let Some(v) = sphere_pick {
                 self.settings.ambient.sphere_v5 = v;
+                if v > 0 {
+                    self.settings.ambient.sphere_v6 = 0;
+                }
                 self.status = if v == 0 {
                     format!("{}: {}", t.st_ambient, t.sphere_off)
                 } else {
@@ -1137,6 +1143,66 @@ impl NeuroWaveApp {
             }
             ui.label(
                 RichText::new(t.sphere_hint)
+                    .size(10.0)
+                    .color(theme::TEXT_MUTED),
+            );
+
+            // ---- Vol.-6-Göttliche-Klangsphären-Picker (Imperial Gold #F5C97B) ----
+            ui.add_space(8.0);
+            ui.separator();
+            let gold = Color32::from_rgb(0xF5, 0xC9, 0x7B);
+            ui.label(
+                RichText::new(t.sphere_v6_title)
+                    .size(11.0)
+                    .strong()
+                    .color(gold),
+            );
+            let mut sphere_v6_pick: Option<u8> = None;
+            let active_v6 = self.settings.ambient.sphere_v6;
+            ui.horizontal_wrapped(|ui| {
+                if ui
+                    .add(
+                        egui::Button::new(RichText::new(t.sphere_off).size(11.0))
+                            .fill(if active_v6 == 0 { gold.gamma_multiply(0.22) } else { theme::SURFACE }),
+                    )
+                    .clicked()
+                {
+                    sphere_v6_pick = Some(0);
+                }
+                for (i, d) in DivineSphereV6::ALL.iter().enumerate() {
+                    let is_sel = active_v6 == (i + 1) as u8;
+                    let label = format!("{} · {:.1} Hz", d.label(lang == Lang::En), d.hz());
+                    let txt = RichText::new(label)
+                        .size(11.0)
+                        .color(if is_sel { gold } else { theme::TEXT_PRIMARY });
+                    if ui
+                        .add(
+                            egui::Button::new(txt).fill(if is_sel {
+                                Color32::from_rgb(0x2B, 0x24, 0x16)
+                            } else {
+                                theme::SURFACE
+                            }),
+                        )
+                        .clicked()
+                    {
+                        sphere_v6_pick = Some((i + 1) as u8);
+                    }
+                }
+            });
+            if let Some(v) = sphere_v6_pick {
+                self.settings.ambient.sphere_v6 = v;
+                if v > 0 {
+                    self.settings.ambient.sphere_v5 = 0;
+                }
+                self.status = if v == 0 {
+                    format!("{}: {}", t.st_ambient, t.sphere_off)
+                } else {
+                    let d = DivineSphereV6::ALL[(v - 1) as usize];
+                    format!("{}: {} · {:.1} Hz", t.st_ambient, d.label(lang == Lang::En), d.hz())
+                };
+            }
+            ui.label(
+                RichText::new(t.sphere_v6_hint)
                     .size(10.0)
                     .color(theme::TEXT_MUTED),
             );

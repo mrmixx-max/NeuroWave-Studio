@@ -45,6 +45,7 @@ fn pk(
         stages,
         ambient,
         sphere_v5: 0,
+        sphere_v6: 0,
     }
 }
 

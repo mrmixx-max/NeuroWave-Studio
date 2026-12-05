@@ -2,6 +2,7 @@ package com.example
 
 import com.example.audio.BrainwavePresetsV2
 import com.example.audio.ExecutiveLeadershipPresets
+import com.example.audio.PresetsDivineV6
 import com.example.audio.PresetsV3Data
 import com.example.audio.PresetsV4Data
 import com.example.audio.PresetsV5Data
@@ -14,21 +15,21 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Prueft, dass die 121 Expansion Packs sauber in die Programmbibliothek
- * ueberfuehrt werden — also dass die Telefon-App dieselben **147 Programme**
- * anbietet wie die Windows-Fassung.
+ * Prueft, dass die 157 Expansion Packs & Vol.-3–6-Presets sauber in die
+ * Programmbibliothek ueberfuehrt werden — also dass die Telefon-App dieselben
+ * **183 Programme** anbietet wie die Windows-Fassung.
  */
 class PackProgramsConversionTest {
 
     @Test
-    fun `die Bibliothek enthaelt 147 Programme`() {
-        assertEquals(147, BuiltInBrainwavePrograms.all.size)
+    fun `die Bibliothek enthaelt 183 Programme`() {
+        assertEquals(183, BuiltInBrainwavePrograms.all.size)
     }
 
     @Test
-    fun `26 klassische plus 121 Packs ergeben 147`() {
+    fun `26 klassische plus 157 Packs ergeben 183`() {
         assertEquals(26, BuiltInBrainwavePrograms.classic.size)
-        assertEquals(121, PackPrograms.ALL.size)
+        assertEquals(157, PackPrograms.ALL.size)
         assertEquals(
             BuiltInBrainwavePrograms.classic.size + PackPrograms.ALL.size,
             BuiltInBrainwavePrograms.all.size
@@ -60,9 +61,10 @@ class PackProgramsConversionTest {
         val quellPhasen = (BrainwavePresetsV2.ALL + ExecutiveLeadershipPresets.ALL)
             .sumOf { it.phases.size } + PresetsV3Data.ALL.sumOf { it.phases.size } +
             PresetsV4Data.ALL.sumOf { it.phases.size } +
-            PresetsV5Data.ALL.sumOf { it.phases.size }
+            PresetsV5Data.ALL.sumOf { it.phases.size } +
+            PresetsDivineV6.ALL.sumOf { it.stages.size }
         val zielPhasen = PackPrograms.ALL.sumOf { it.stages.size }
-        assertEquals(348, quellPhasen)
+        assertEquals(454, quellPhasen)
         assertEquals(quellPhasen, zielPhasen)
     }
 
@@ -70,9 +72,10 @@ class PackProgramsConversionTest {
     fun `die Gesamtdauer bleibt beim Umwandeln erhalten`() {
         val quelle = (BrainwavePresetsV2.ALL + ExecutiveLeadershipPresets.ALL)
             .sumOf { preset -> preset.phases.sumOf { it.durationMinutes.toDouble() } } +
-        PresetsV3Data.ALL.sumOf { p -> p.phases.sumOf { it.durationMinutes.toDouble() } } +
+            PresetsV3Data.ALL.sumOf { p -> p.phases.sumOf { it.durationMinutes.toDouble() } } +
             PresetsV4Data.ALL.sumOf { p -> p.phases.sumOf { it.durationMinutes.toDouble() } } +
-            PresetsV5Data.ALL.sumOf { p -> p.phases.sumOf { it.durationMinutes.toDouble() } }
+            PresetsV5Data.ALL.sumOf { p -> p.phases.sumOf { it.durationMinutes.toDouble() } } +
+            PresetsDivineV6.ALL.sumOf { p -> p.stages.sumOf { it.durationMinutes.toDouble() } }
         val ziel = PackPrograms.ALL.sumOf { p -> p.stages.sumOf { it.durationMinutes.toDouble() } }
         assertEquals(quelle, ziel, 0.01)
     }
@@ -110,16 +113,16 @@ class PackProgramsConversionTest {
         )) {
             assertTrue("Kategorie ohne Programme: $kategorie", kategorie in belegt)
         }
-        // Die 7 Pack-Kategorien muessen ebenfalls vorkommen — sonst waere ein
+        // Die 8 Pack-/Vol.-Kategorien muessen ebenfalls vorkommen — sonst waere ein
         // Pack in die falsche Schublade gefallen.
         for (kategorie in listOf(
             ProgramCategory.LEADERSHIP, ProgramCategory.SOVEREIGN, ProgramCategory.FOCUS,
             ProgramCategory.LEARNING, ProgramCategory.DEPTH, ProgramCategory.CREATIVITY,
-            ProgramCategory.EQUILIBRIUM
+            ProgramCategory.EQUILIBRIUM, ProgramCategory.FLOW, ProgramCategory.GOETTLICH
         )) {
             assertTrue("Pack-Kategorie ohne Programme: $kategorie", kategorie in belegt)
         }
-        assertEquals(14, ProgramCategory.entries.size)
+        assertEquals(15, ProgramCategory.entries.size)
     }
 
     @Test

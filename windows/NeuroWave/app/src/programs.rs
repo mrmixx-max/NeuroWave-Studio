@@ -33,6 +33,7 @@ fn p(
         stages,
         ambient,
         sphere_v5: 0,
+        sphere_v6: 0,
     }
 }
 
@@ -473,6 +474,7 @@ pub fn builtin_programs() -> Vec<BrainwavePreset> {
                 stages: p.stages,
                 ambient: sphere_to_scene(p.sphere),
                 sphere_v5: 0,
+                sphere_v6: 0,
             }),
     );
 
@@ -492,6 +494,7 @@ pub fn builtin_programs() -> Vec<BrainwavePreset> {
                 stages: p.stages,
                 ambient: v4_sphere_to_scene(p.sphere),
                 sphere_v5: 0,
+                sphere_v6: 0,
             }),
     );
 
@@ -511,6 +514,26 @@ pub fn builtin_programs() -> Vec<BrainwavePreset> {
                 stages: p.stages,
                 ambient: v5_drone_to_scene(p.sphere),
                 sphere_v5: (p.sphere as u8) + 1,
+                sphere_v6: 0,
+            }),
+    );
+
+    // Vol. 6: 36 Göttliche Mehrphasen-Presets (Kategorie Göttlich, 1:1 gekoppelt mit DivineSphereV6).
+    v.extend(
+        crate::presets_divine_v6::divine_presets_v6()
+            .into_iter()
+            .map(|p| BrainwavePreset {
+                id: format!("v6_{}", p.id),
+                name: p.title.to_string(),
+                name_en: p.title_en.to_string(),
+                category: p.category,
+                description: p.description.to_string(),
+                description_en: p.description_en.to_string(),
+                mode: p.method,
+                stages: p.stages,
+                ambient: v6_sphere_to_scene(p.sphere),
+                sphere_v5: 0,
+                sphere_v6: (p.sphere as u8) + 1,
             }),
     );
 
@@ -610,15 +633,41 @@ fn v5_drone_to_scene(s: crate::spheres_v5_data::DarkSpaceDroneV5) -> crate::mode
     }
 }
 
+/// Bildet eine Vol.-6-Göttliche-Sphäre auf die nächste Ambient-Klangwelt ab.
+fn v6_sphere_to_scene(s: crate::spheres_v6_data::DivineSphereV6) -> crate::model::AmbientScene {
+    use crate::model::AmbientScene as A;
+    use crate::spheres_v6_data::DivineSphereV6 as S;
+    match s {
+        S::ASTRAL_SCHACHBRETT_432 | S::MAJESTAET_FEUER_396 | S::MATERIE_VERDICHTUNG_417
+        | S::KUNDALINI_STROM_963 => A::HarmonicDrone,
+        S::OMNISCIENCE_HALO_741 | S::SEELEN_SPIEGEL_852 | S::VENUS_DIPLOMATIE_639
+        | S::AURA_SOLARIS_528 | S::SCHOEPFER_LICHT_528 | S::PHI_SYNCHRONIZITAET_414
+        | S::PULSAR_REGENERATION_285 => A::CelestialPad,
+        S::DIAMANT_LOGOS_741 | S::AKASHA_ARCHIV_528 | S::SCHWERT_DER_KLARHEIT_528
+        | S::EWIGE_JUGEND_528 => A::Crystal,
+        S::PARADOX_AETHER_417 | S::NULLPUNKT_STILLE_963 | S::HERMETISCHE_LEERE_963
+        | S::ASTRAL_TEMPEL_852 => A::SpaceDrone,
+        S::ORAKEL_STERN_852 | S::GOLDENER_CHOR_528 | S::ZELL_NEKTAR_285 => A::Choir,
+        S::EISERNER_THRON_174 | S::URKRAFT_VITAL_174 | S::EWIGE_ACHSE_136 => A::DeepGong,
+        S::DIAMANT_BASTION_174 | S::KOENIGSNACHT_DELTA_136 => A::BrownNoise,
+        S::KRONE_DER_EINSAMKEIT_136 => A::Monochord,
+        S::IMPERIAL_SAMT_174 | S::SZEPTER_MACHT_396 | S::GOETTLICHE_BERUFUNG_963
+        | S::KRONEN_SINGULARITAET_963 => A::CathedralOrgan,
+        S::FUELLE_TEMPEL_528 | S::GENESIS_HARFE_639 => A::AetherHarp,
+        S::GAIA_VAGUS_125 => A::Ocean,
+        S::MONOLITH_GLOCKEN_852 => A::TempleBowls,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use std::collections::HashSet;
 
-    /// Die App muss genau 64 Programme ausliefern: 26 klassische + 38 Packs.
+    /// Die App muss genau 183 Programme ausliefern: 26 + 38 + 23 + 30 + 30 + 36.
     /// Entspricht der Android-Fassung (BuiltInBrainwavePrograms.all).
     #[test]
-    fn genau_147_programme() {
+    fn genau_183_programme() {
         let alle = builtin_programs();
         let ids: HashSet<_> = alle.iter().map(|p| p.id.clone()).collect();
         assert_eq!(
@@ -626,12 +675,12 @@ mod tests {
             alle.len(),
             "doppelte Kennungen in builtin_programs()"
         );
-        assert_eq!(alle.len(), 147, "erwartet 147 Programme, gefunden {}", alle.len());
+        assert_eq!(alle.len(), 183, "erwartet 183 Programme, gefunden {}", alle.len());
     }
 
-    /// 26 klassische Programme plus 38 Expansion Packs plus 23 aus Vol. 3.
+    /// 26 klassische Programme + 38 Expansion Packs + 23 Vol. 3 + 30 Vol. 4 + 30 Vol. 5 + 36 Vol. 6.
     #[test]
-    fn aufteilung_26_plus_38_plus_23_plus_30_plus_30() {
+    fn aufteilung_26_plus_38_plus_23_plus_30_plus_30_plus_36() {
         let packs = crate::packs::expansion_packs();
         assert_eq!(packs.len(), 38, "Expansion Packs");
         let v3 = crate::presets_v3_data::neuro_presets_v3();
@@ -640,8 +689,10 @@ mod tests {
         assert_eq!(v4.len(), 30, "Vol. 4");
         let v5 = crate::presets_v5_data::master_presets_v5();
         assert_eq!(v5.len(), 30, "Vol. 5");
+        let v6 = crate::presets_divine_v6::divine_presets_v6();
+        assert_eq!(v6.len(), 36, "Vol. 6");
         assert_eq!(
-            builtin_programs().len() - packs.len() - v3.len() - v4.len() - v5.len(),
+            builtin_programs().len() - packs.len() - v3.len() - v4.len() - v5.len() - v6.len(),
             26,
             "klassische Programme"
         );

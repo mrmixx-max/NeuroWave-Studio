@@ -21,6 +21,7 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.exp
+import kotlin.math.log10
 import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.sin
@@ -437,6 +438,8 @@ object AudioEngine {
                 var envCount = 0
                 val envStep = (SAMPLE_RATE / ENV_LEN).coerceAtLeast(1)
         val ambientPlayer = AmbientSynthesizer(SAMPLE_RATE)
+        val divineSpherePlayer = DivineSphereSampleAdapterV6(SAMPLE_RATE)
+        divineSpherePlayer.setAmbientMuted(true)
 
         // Dual phase-continuous oscillator accumulators (Oscillator L & Oscillator R)
         var oscPhaseL = 0.0
@@ -495,6 +498,24 @@ object AudioEngine {
                         gammaOverlay = false,
                         stageRemainingSec = 0L
                     )
+                }
+
+                // Vol. 6 Göttliche Klangsphären (Zero-Allocation Echtzeit-Adapter)
+                val activeDivineSphere = DivineSphereV6.fromOneBased(p.ambientLayers.divineSphereIndex)
+                if (activeDivineSphere != null) {
+                    divineSpherePlayer.setSphere(activeDivineSphere)
+                    val ambMuted = ambientMutedFlag.get()
+                    val ambLin = Float.fromBits(ambientVolumeBits.get())
+                    val ambDb = if (ambMuted || ambLin <= 0.001f) {
+                        DivineSpheresV6Constants.MIN_DB
+                    } else {
+                        (20.0 * log10(ambLin.toDouble())).toFloat()
+                            .coerceIn(DivineSpheresV6Constants.MIN_DB, 0.0f)
+                    }
+                    divineSpherePlayer.setAmbientMuted(ambMuted)
+                    divineSpherePlayer.setAmbientDb(ambDb)
+                } else {
+                    divineSpherePlayer.setAmbientMuted(true)
                 }
 
                 var sumToneSqL = 0.0
@@ -628,8 +649,13 @@ object AudioEngine {
 
                     // --- TRACK B: Stereo Ambient Soundscape & Composed Music Player ---
                     ambientPlayer.processSample(p.ambientLayers, smCarrier)
-                    val scaledAmbL = ambientPlayer.outL * smAmbientVol * crossGainB * 0.72 * sessionGain
-                    val scaledAmbR = ambientPlayer.outR * smAmbientVol * crossGainB * 0.72 * sessionGain
+                    var scaledAmbL = ambientPlayer.outL * smAmbientVol * crossGainB * 0.72 * sessionGain
+                    var scaledAmbR = ambientPlayer.outR * smAmbientVol * crossGainB * 0.72 * sessionGain
+                    if (activeDivineSphere != null) {
+                        divineSpherePlayer.nextSample()
+                        scaledAmbL += divineSpherePlayer.outL.toDouble() * crossGainB * 0.85 * sessionGain
+                        scaledAmbR += divineSpherePlayer.outR.toDouble() * crossGainB * 0.85 * sessionGain
+                    }
 
                     // Optional Meditation Completion Bell (Tibetan Bowl Resonance)
                     var bellSample = 0.0

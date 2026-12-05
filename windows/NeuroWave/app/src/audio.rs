@@ -8,7 +8,9 @@ use std::sync::{Arc, Mutex};
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 
 use crate::dark_space_drones_v5::{DarkSpaceDroneV5, DarkSpaceSampleAdapter};
+use crate::divine_spheres_v6::{DivineSphereSampleAdapter, MIN_DB as DIVINE_MIN_DB};
 use crate::model::{AmbientLayers, CarrierWaveform, EntrainmentMode, MixerState};
+use crate::spheres_v6_data::DivineSphereV6;
 
 const TAU: f32 = std::f32::consts::TAU;
 
@@ -188,6 +190,8 @@ struct Synth {
 
     /// Vol.-5-Sphären-Adapter (blockbasiert, sampleweise ausgelesen).
     sphere: DarkSpaceSampleAdapter,
+    /// Vol.-6-Göttliche-Sphären-Adapter (48 kHz / Device-SR, Zero-Alloc).
+    sphere_v6: DivineSphereSampleAdapter,
 }
 
 /// Naiver Sägezahn aus einer Phase im Bereich 0..TAU, Ausgabe -1..1.
@@ -268,6 +272,7 @@ impl Synth {
             cp_bell_pan: [0.3, 0.6, 0.8],
             cp_bell_timer: 1.5,
             sphere: DarkSpaceSampleAdapter::new(),
+            sphere_v6: DivineSphereSampleAdapter::with_sample_rate(sr.round() as usize),
         }
     }
 
@@ -816,6 +821,28 @@ impl Synth {
         if a.sphere_v5 > 0 {
             self.sphere.set_muted(p.mixer.ambient_muted);
             self.sphere.set_gain_db(p.mixer.ambient_volume);
+        }
+
+        // ---- Vol.-6-Göttliche-Sphäre (Zero-Allocation Block-to-Sample-Adapter) ----
+        // `sphere_v6` ist 1-basiert (0 = aus, 1..=36 = DivineSphereV6::ALL[i-1]).
+        if a.sphere_v6 > 0 {
+            if (self.sphere_v6.current() as u8) + 1 != a.sphere_v6 {
+                let idx = (a.sphere_v6 - 1).min(35) as usize;
+                self.sphere_v6.set_sphere(DivineSphereV6::ALL[idx]);
+            }
+            self.sphere_v6.set_muted(p.mixer.ambient_muted);
+            let vol = p.mixer.ambient_volume.clamp(0.0, 1.0);
+            let db = if vol <= 0.001 {
+                DIVINE_MIN_DB
+            } else {
+                (20.0 * vol.log10()).clamp(DIVINE_MIN_DB, 0.0)
+            };
+            self.sphere_v6.set_gain_db(db);
+            let (sl, sr) = self.sphere_v6.next_sample();
+            amb_l += sl;
+            amb_r += sr;
+        } else {
+            self.sphere_v6.set_muted(true);
         }
 
         // ---- Mixer: Equal-Power-Crossfader ----

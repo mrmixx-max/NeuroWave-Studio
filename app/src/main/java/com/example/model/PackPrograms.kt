@@ -2,8 +2,10 @@ package com.example.model
 
 import com.example.audio.AmbientWorldV2
 import com.example.audio.BrainwavePresetsV2
+import com.example.audio.DivinePresetV6
 import com.example.audio.EntrainmentMethodV2
 import com.example.audio.ExecutiveLeadershipPresets
+import com.example.audio.PresetsDivineV6
 import com.example.audio.PresetsV3Data
 import com.example.audio.PresetsV4Data
 import com.example.audio.PresetsV5Data
@@ -41,7 +43,10 @@ object PackPrograms {
     /** Praefix der Vol.-5-Dark-Space-Presets. */
     const val V5_PREFIX = "v5_"
 
-    /** Alle 38 Packs als Programmbibliothek-Eintraege. */
+    /** Praefix der Vol.-6-Göttlich-Presets. */
+    const val V6_PREFIX = "v6_"
+
+    /** Alle 157 Expansion-Pack- & Vol.-3–6-Presets als Programmbibliothek-Eintraege. */
     val ALL: List<BrainwavePreset> = buildList {
         addAll(BrainwavePresetsV2.ALL.map { it.toProgram() })
         addAll(ExecutiveLeadershipPresets.ALL.map { it.toProgram() })
@@ -51,6 +56,8 @@ object PackPrograms {
         addAll(PresetsV4Data.ALL.map { it.toProgram() })
         // Vol. 5: 30 Dark-Space-Master-Presets.
         addAll(PresetsV5Data.ALL.map { it.toProgram() })
+        // Vol. 6: 36 Göttliche Master-Presets (6 Säulen, 1:1 DivineSphereV6).
+        addAll(PresetsDivineV6.ALL.map { it.toProgram() })
     }
 
     /**
@@ -159,10 +166,49 @@ object PackPrograms {
         defaultAmbientSound = DefaultAmbientSound.CELESTIAL_PAD
     )
 
+    /**
+     * Ueberfuehrt ein Vol.-6-Göttlich-Preset in die Programmbibliothek.
+     * Jedes Preset ist 1:1 mit seiner Göttlichen Klangsphäre (`DivineSphereV6`) verknüpft.
+     */
+    private fun DivinePresetV6.toProgram(): BrainwavePreset = BrainwavePreset(
+        id = "$V6_PREFIX$id",
+        name = titleDe,
+        nameEn = titleEn,
+        category = ProgramCategory.GOETTLICH,
+        description = descriptionDe,
+        descriptionEn = descriptionEn,
+        mode = method.toEntrainmentMode(),
+        stages = stages.mapIndexed { idx, ph ->
+            FrequencyStage(
+                id = "${V6_PREFIX}${id}_${idx + 1}",
+                label = ph.labelDe,
+                durationMinutes = ph.durationMinutes.coerceAtLeast(1),
+                startBeatHz = ph.startBeatHz,
+                endBeatHz = ph.endBeatHz,
+                carrierHz = ph.carrierHz,
+                isochronicDutyCycle = ph.dutyCycle,
+                gammaPulseOverlay = ph.gammaOverlay
+            )
+        },
+        defaultAmbientSound = sphere.fallbackAmbient,
+        defaultCrossfade = 0.0f,
+        divineSphereIndex = sphere.ordinal + 1
+    )
+
     fun byId(id: String): BrainwavePreset? {
-        val schluessel = id.removePrefix(ID_PREFIX).removePrefix(V3_PREFIX).removePrefix(V4_PREFIX).removePrefix(V5_PREFIX)
+        val schluessel = id
+            .removePrefix(ID_PREFIX)
+            .removePrefix(V3_PREFIX)
+            .removePrefix(V4_PREFIX)
+            .removePrefix(V5_PREFIX)
+            .removePrefix(V6_PREFIX)
         return ALL.firstOrNull {
-            it.id.removePrefix(ID_PREFIX).removePrefix(V3_PREFIX).removePrefix(V4_PREFIX).removePrefix(V5_PREFIX) == schluessel
+            it.id
+                .removePrefix(ID_PREFIX)
+                .removePrefix(V3_PREFIX)
+                .removePrefix(V4_PREFIX)
+                .removePrefix(V5_PREFIX)
+                .removePrefix(V6_PREFIX) == schluessel
         }
     }
 
@@ -175,7 +221,7 @@ object PackPrograms {
         val probleme = mutableListOf<String>()
         val quellen = BrainwavePresetsV2.ALL + ExecutiveLeadershipPresets.ALL +
             PresetsV3Data.ALL + PresetsV4Data.ALL +
-            PresetsV5Data.ALL
+            PresetsV5Data.ALL + PresetsDivineV6.ALL
 
         val doppelt = ALL.groupBy { it.id }.filterValues { it.size > 1 }.keys
         if (doppelt.isNotEmpty()) probleme += "Doppelte Kennungen: $doppelt"
@@ -259,6 +305,7 @@ internal fun categoryFromPack(raw: String): ProgramCategory =
         "meditation" -> ProgramCategory.MEDITATION
         "energie", "energy" -> ProgramCategory.ENERGY
         "kognition", "cognition" -> ProgramCategory.COGNITION
+        "goettlich", "divine" -> ProgramCategory.GOETTLICH
         // Unbekannt: lieber in eine vorhandene Kategorie einsortieren als
         // das Programm verschwinden zu lassen.
         else -> ProgramCategory.MEDITATION

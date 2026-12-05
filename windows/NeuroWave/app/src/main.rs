@@ -6,10 +6,12 @@
 mod app;
 mod audio;
 mod dark_space_drones_v5;
+mod divine_spheres_v6;
 mod i18n;
 mod model;
 mod packs;
 mod presets;
+mod presets_divine_v6;
 mod presets_v3_data;
 mod presets_v4_data;
 mod presets_v5_data;
@@ -20,6 +22,7 @@ mod solfeggio_spheres_v4;
 mod spheres_v3_data;
 mod spheres_v4_data;
 pub mod spheres_v5_data;
+pub mod spheres_v6_data;
 mod theme;
 
 fn main() -> eframe::Result<()> {

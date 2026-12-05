@@ -33,6 +33,10 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -47,6 +51,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
+import com.example.audio.DivineSphereV6
 import com.example.model.LunarSightCatalog
 import com.example.model.OscilloscopeSnapshot
 import com.example.ui.components.DualTrackMixingConsole
@@ -194,6 +199,170 @@ fun MixerAmbientScreen(
                                 text = scene.subtitle,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = if (active) Color(0xFFD6CCFF) else TextMuted
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // 3b. Vol. 6 — Göttliche Klangsphären (Imperial Gold #F5C97B)
+        item {
+            val imperialGold = Color(0xFFF5C97B)
+            val activeDivine = DivineSphereV6.fromOneBased(layers.divineSphereIndex)
+            var selectedPillar by remember(layers.divineSphereIndex) {
+                mutableIntStateOf(activeDivine?.pillar ?: 0)
+            }
+            val visibleSpheres = remember(selectedPillar) {
+                if (selectedPillar == 0) DivineSphereV6.ALL
+                else DivineSphereV6.ALL.filter { it.pillar == selectedPillar }
+            }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(ObsidianCard)
+                    .border(
+                        width = if (activeDivine != null) 1.5.dp else 1.dp,
+                        color = if (activeDivine != null) imperialGold.copy(alpha = 0.72f) else imperialGold.copy(alpha = 0.32f),
+                        shape = RoundedCornerShape(22.dp)
+                    )
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.AutoAwesome,
+                            contentDescription = null,
+                            tint = imperialGold,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Text(
+                            text = s.divineSpheresKicker,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = imperialGold,
+                            letterSpacing = 1.sp
+                        )
+                    }
+                    if (activeDivine != null) {
+                        Text(
+                            text = "${activeDivine.hz} Hz",
+                            fontFamily = JetBrainsMonoFontFamily,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = imperialGold
+                        )
+                    }
+                }
+                Text(
+                    text = activeDivine?.character(uiState.language) ?: s.divineSpheresSubtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (activeDivine != null) TextPrimary else TextSecondary
+                )
+                // Pillar quick filter (Alle + Säule I..VI)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    val pillars = listOf(0 to s.filterAll, 1 to "I", 2 to "II", 3 to "III", 4 to "IV", 5 to "V", 6 to "VI")
+                    pillars.forEach { (pillarIdx, roman) ->
+                        val active = selectedPillar == pillarIdx
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(if (active) imperialGold.copy(alpha = 0.22f) else ObsidianBase.copy(alpha = 0.6f))
+                                .border(
+                                    1.dp,
+                                    if (active) imperialGold else ObsidianBorder,
+                                    RoundedCornerShape(10.dp)
+                                )
+                                .clickable { selectedPillar = pillarIdx }
+                                .padding(horizontal = 12.dp, vertical = 8.dp)
+                                .testTag("divine_pillar_filter_$pillarIdx"),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = if (pillarIdx == 0) roman else "${s.divinePillarPrefix} $roman",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = if (active) imperialGold else TextSecondary,
+                                fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium
+                            )
+                        }
+                    }
+                }
+                // Horizontal Sphere Picker (Off + 36 Divine Spheres)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    val isOff = layers.divineSphereIndex == 0
+                    Column(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(if (isOff) ObsidianBase else ObsidianBase.copy(alpha = 0.45f))
+                            .border(
+                                width = if (isOff) 1.5.dp else 1.dp,
+                                color = if (isOff) TextSecondary else ObsidianBorder,
+                                shape = RoundedCornerShape(14.dp)
+                            )
+                            .clickable { viewModel.setDivineSphere(0) }
+                            .padding(horizontal = 14.dp, vertical = 12.dp)
+                            .testTag("divine_sphere_picker_0")
+                    ) {
+                        Text(
+                            text = s.divineSphereOff,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = if (isOff) TextPrimary else TextMuted,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            text = "0 / 36",
+                            fontFamily = JetBrainsMonoFontFamily,
+                            fontSize = 11.sp,
+                            color = TextMuted
+                        )
+                    }
+                    visibleSpheres.forEach { sphere ->
+                        val oneBased = sphere.ordinal + 1
+                        val active = layers.divineSphereIndex == oneBased
+                        Column(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(
+                                    if (active) imperialGold.copy(alpha = 0.22f) else ObsidianBase.copy(alpha = 0.55f)
+                                )
+                                .border(
+                                    width = if (active) 1.5.dp else 1.dp,
+                                    color = if (active) imperialGold else ObsidianBorder,
+                                    shape = RoundedCornerShape(14.dp)
+                                )
+                                .clickable { viewModel.setDivineSphere(oneBased) }
+                                .padding(horizontal = 14.dp, vertical = 12.dp)
+                                .testTag("divine_sphere_picker_$oneBased")
+                        ) {
+                            Text(
+                                text = "$oneBased. ${sphere.label(uiState.language)}",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = if (active) Color.White else TextPrimary,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                text = "${sphere.hz} Hz · ${s.divinePillarPrefix} ${sphere.pillar}",
+                                fontFamily = JetBrainsMonoFontFamily,
+                                fontSize = 11.sp,
+                                color = if (active) imperialGold else TextMuted
                             )
                         }
                     }

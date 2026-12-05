@@ -195,6 +195,28 @@ table.recipes td{font-size:8.6pt}
 .toc-n{flex:0 0 22px;color:var(--teal);font-weight:700;font-family:Consolas,monospace;font-size:8.6pt}
 .toc-t{color:#dbe6f7;font-size:8.9pt;flex:1}
 .toc-p{color:var(--t3);font-family:Consolas,monospace;font-size:8.4pt}
+
+/* === VOL. 6 IMPERIAL GOLD EXTENSION (MINIMAL-INVASIVE) === */
+:root{--gold:#F5C97B;--gold-soft:rgba(245,201,123,.14);--gold-border:rgba(245,201,123,.42)}
+.kicker-gold{color:var(--gold)!important}
+.gold-text{color:var(--gold)}
+.card-gold{border-color:var(--gold-border)!important;background:linear-gradient(160deg,rgba(245,201,123,.06),rgba(13,20,34,.95))!important}
+.callout.gold{border-left:3px solid var(--gold);background:var(--gold-soft)}
+.callout.gold strong{color:var(--gold)}
+.badge-gold{border-color:var(--gold-border)!important;color:var(--gold)!important;background:var(--gold-soft)!important}
+.sheet.vol6-sheet .phead .brand{color:var(--gold)}
+.sheet.vol6-sheet h2{border-bottom:1px solid var(--gold-border);padding-bottom:.25em}
+.pillar-banner{margin:1em 0 .55em;padding:.55em .85em;border-left:3px solid var(--gold);background:rgba(245,201,123,.08);border-radius:0 8px 8px 0}
+.pillar-banner .pb-k{font-size:7.6pt;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:700;display:block}
+.pillar-banner .pb-t{font-size:11pt;font-weight:700;color:#fff;margin:.1em 0}
+.pillar-banner .pb-d{font-size:8.5pt;color:#c9d8ee;margin:0}
+.sphere-item{margin:.42em 0;padding:.45em .65em;border-radius:8px;background:rgba(255,255,255,.025);border:1px solid rgba(245,201,123,.16);break-inside:avoid}
+.sphere-item .si-h{display:flex;justify-content:space-between;align-items:baseline;gap:.6em}
+.sphere-item .si-n{font-weight:700;color:#fff;font-size:9.1pt}
+.sphere-item .si-hz{font-family:Consolas,monospace;font-size:8.2pt;color:var(--gold);font-weight:700}
+.sphere-item .si-d{font-size:8.4pt;color:#c9d8ee;margin:.2em 0 0;line-height:1.42}
+.sphere-item .si-top{font-family:Consolas,monospace;font-size:7.3pt;color:#8ba0bc;margin-top:.18em}
+
 </style></head><body><section class="sheet cover">
   <div class="cover-glow"></div>
   <div class="cover-inner">
@@ -202,7 +224,7 @@ table.recipes td{font-size:8.6pt}
     <h1 class="cover-title">NEUROWAVE<br>STUDIO</h1>
     <p class="cover-sub">Binaural &amp; isochronic brainwave engine with real-time oscilloscope, ambient sound worlds, LunarSight frequency library and meditation timer.</p>
     <div class="cover-badges">
-      <span class="cbadge">64 Programmes</span>
+      <span class="cbadge badge-gold">183 Programs (incl. Vol. 6)</span>
       <span class="cbadge">35 Frequencies</span>
       <span class="cbadge">17 Ambient Layers</span>
       <span class="cbadge">Real-Time DSP</span>
@@ -1235,4 +1257,256 @@ table.recipes td{font-size:8.6pt}
 <div class="endline">— End of the manual · NeuroWave Studio v1.0 · 33 chapters —</div>
 </div>
   <div class="pfoot"><span>User Manual &amp; Reference</span><span>Version 1.0</span><span class="pg">41</span></div>
-</section></body></html>
+</section><!-- VOL6_DIVINE_CODEX_START -->
+<section class="sheet doc vol6-sheet">
+  <div class="phead"><span class="brand">◆ NEUROWAVE STUDIO · VOL. 6</span><span class="ph-sec">Vol. 6 · Prologue</span></div>
+  <div class="pbody">
+<span class="kicker kicker-gold">Chapter 9 · Vol. 6 — The Golden Codex</span>
+<h2>The Architecture of Divine Sound</h2>
+
+<p class="lead">Between calculated vibration and awakened awareness lies a golden threshold. Vol. 6 — <em>Divine</em> — crosses that threshold: thirty-six pure just-intonation sound spheres and thirty-six multi-phase master programs arranged across six hermetic pillars, forged for unshakable clarity, quiet sovereignty, and timeless coherence.</p>
+
+<h3>I. On the Law of Just Intonation</h3>
+
+<p>The customary tuning of the modern age divides the octave into twelve artificially tempered steps — a compromise of machinery that nudges every interval several cents away from cosmic rest. <em>DivineSphereEngineV6</em> breaks with that compromise. It returns to the geometry of natural harmonics — the ratios Pythagoras heard on the monochord and master masons carved into cathedral vaults.</p>
+
+<p>Every one of the 36 Divine Sound Spheres rests upon pure integer ratios and the Golden Section: sub-octaves (<code>0.25×</code> and <code>0.5×</code>), unison (<code>1:1</code>), major whole tone (<code>9:8</code>), pure major third (<code>5:4</code>), perfect fourth (<code>4:3</code>), perfect fifth (<code>3:2</code>), pure major sixth (<code>5:3</code>), octave (<code>2:1</code>), and Phi (<code>1.6180339…</code>). Where two tones vibrate in pure proportion, metallic beating vanishes — replaced by a levitating, cathedral stillness in which the nervous system releases immediately.</p>
+
+<h3>II. Alchemy of the Cathedral Engine (48 kHz Zero-Alloc DSP)</h3>
+
+<p>Beneath that stillness turns a precision acoustic timepiece — 100% procedural, with not a single stored audio sample, zero dynamic heap allocation inside the real-time callback, and mathematical parity across Rust (Desktop) and Kotlin (Android):</p>
+
+<div class="grid-2">
+  <div class="card card-gold">
+    <h4>Cathedral Shimmer Space &amp; Formants</h4>
+    <ul class="tick">
+      <li><strong>CathedralShimmerFdn:</strong> 4-channel prime-length delay matrix with Hadamard diffusion, warm high-frequency damping, and a gossamer +1-octave shimmer tap lifting overtones into golden light.</li>
+      <li><strong>SacredFormantBank:</strong> Three velvety vocal formants (U → O → A) that breathe through harmonic clusters like an invisible cathedral choir.</li>
+      <li><strong>CelestialPluck &amp; SingingBowlModal:</strong> Procedural aether harps and twelve-second Tibetan singing bowls that never repeat an identical strike twice.</li>
+    </ul>
+  </div>
+  <div class="card card-gold">
+    <h4>Acoustic Headroom &amp; Sovereign Calm</h4>
+    <ul class="tick">
+      <li><strong>250 Hz Entrainment Corridor:</strong> A precision biquad peaking dip (<code>-3 dB</code> at <code>250 Hz</code>, <code>Q = 1.0</code>) carves open the lower-midrange bed so binaural and isochronic carriers float unclouded.</li>
+      <li><strong>True Silence at -60 dB:</strong> Logarithmic dB control from exact <code>0.0</code> mute (<code>-60 dB</code>) up to <code>+6 dB</code>, smoothed by a click-free <code>20 ms</code> OnePole smoother.</li>
+      <li><strong>1.5 s Equal-Power Crossfade:</strong> Every sphere transition glides along a cosine/sine curve with constant acoustic energy and zero edges.</li>
+    </ul>
+  </div>
+</div>
+
+<h3>III. The Six Pillars of the Sovereign</h3>
+
+<p>With Vol. 6, the NeuroWave Studio library expands cleanly to <strong>183 programs</strong> (147 existing programs plus 36 Divine master programs). Each of the 36 programs is paired 1:1 with its own unmistakable Divine Sound Sphere — structured into six pillars spanning the complete arc of mastery:</p>
+
+<table class="data">
+  <thead>
+    <tr><th>Pillar</th><th>Domain of Consciousness</th><th>Spheres &amp; Programs</th><th>Anchor Frequencies</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><b class="gold-text">Pillar I</b></td><td>Omniscience &amp; Hyper-Cognition</td><td class="mono">01 – 06</td><td class="mono">432 / 741 / 528 / 417 / 852 Hz</td></tr>
+    <tr><td><b class="gold-text">Pillar II</b></td><td>Iron Sovereignty &amp; Stoic Bastion</td><td class="mono">07 – 12</td><td class="mono">174 / 963 / 396 / 136.1 / 528 Hz</td></tr>
+    <tr><td><b class="gold-text">Pillar III</b></td><td>Divine Charisma &amp; Imperial Presence</td><td class="mono">13 – 18</td><td class="mono">174 / 528 / 852 / 639 / 396 Hz</td></tr>
+    <tr><td><b class="gold-text">Pillar IV</b></td><td>Reality Architecture &amp; Creative Command</td><td class="mono">19 – 24</td><td class="mono">963 / 528 / 417 / 414.2 / 639 Hz</td></tr>
+    <tr><td><b class="gold-text">Pillar V</b></td><td>Biological Immortality &amp; Cellular Renewal</td><td class="mono">25 – 30</td><td class="mono">285 / 174 / 136.1 / 125.28 / 528 Hz</td></tr>
+    <tr><td><b class="gold-text">Pillar VI</b></td><td>Transcendence, Hermetics &amp; Cosmic Axis</td><td class="mono">31 – 36</td><td class="mono">963 / 852 / 136.1 Hz</td></tr>
+  </tbody>
+</table>
+
+<div class="callout gold"><strong>The Sign of Imperial Gold (#F5C97B):</strong> Across NeuroWave Studio, Vol. 6 shines in warm Imperial Gold — both in the <em>“Divine”</em> preset category and in the 36-sphere Mixer picker. Wherever this gold appears, honor the double stillness: start softly, breathe deep, and let just-intonation harmony open the chamber before your will chooses the vector.</div>
+
+<div class="endline">— End of Chapter 9 · The Golden Codex —</div>
+
+  </div>
+  <div class="pfoot"><span>Golden Codex · Vol. 6 “Divine”</span><span>Vol. 6 · 183 Programs</span><span class="pg">42</span></div>
+</section>
+<section class="sheet doc vol6-sheet">
+  <div class="phead"><span class="brand">◆ NEUROWAVE STUDIO · VOL. 6</span><span class="ph-sec">36 Divine Sound Spheres</span></div>
+  <div class="pbody">
+<span class="kicker kicker-gold">Chapter 10 · The 36 Divine Sound Spheres</span><h2>Compendium of the 36 Divine Sound Spheres (Pillars I–II)</h2>
+<div class="pillar-banner"><span class="pb-k">Pillar I</span><div class="pb-t">Omniscience &amp; Hyper-Cognition</div><p class="pb-d">Pure just-intonation lucidity for strategic foresight, 40 Hz gamma synthesis, and crystalline logic.</p></div>
+<div class="sphere-item"><div class="si-h"><span class="si-n">01. Astral Chessboard 432</span><span class="si-hz">432 Hz</span></div><p class="si-d">Pure just-intonation sphere (54/108/216/432/648 Hz) inside a crystal-clear cathedral FDN.</p></div>
+<div class="sphere-item"><div class="si-h"><span class="si-n">02. Omniscience Halo 741</span><span class="si-hz">741 Hz</span></div><p class="si-d">Ultra-pure 741 Hz light halo above a deep 92.625 Hz sub-anchor for maximum gamma headroom.</p></div>
+<div class="sphere-item"><div class="si-h"><span class="si-n">03. Diamond Logos 741</span><span class="si-hz">741 Hz</span></div><p class="si-d">185.25 / 370.5 / 741 Hz with crisp, precision bandpass breathing at 0.02 Hz.</p></div>
+<div class="sphere-item"><div class="si-h"><span class="si-n">04. Akasha Archive 528</span><span class="si-hz">528 Hz</span></div><p class="si-d">132 / 264 / 528 Hz carried by silky, timeless glass harmonica waves with a 6-second swell.</p></div>
+<div class="sphere-item"><div class="si-h"><span class="si-n">05. Paradox Aether 417</span><span class="si-hz">417 Hz</span></div><p class="si-d">104.25 / 208.5 / 417 Hz with a serene, levitating Shepard octave drift inside the FDN hall.</p></div>
+<div class="sphere-item"><div class="si-h"><span class="si-n">06. Oracle Star 852</span><span class="si-hz">852 Hz</span></div><p class="si-d">106.5 / 213 / 426 / 852 Hz filtered through an ethereal vowel-formant veil (U to O).</p></div>
+<div class="pillar-banner"><span class="pb-k">Pillar II</span><div class="pb-t">Iron Sovereignty &amp; Stoic Bastion</div><p class="pb-d">Monumental sub-foundations and unshakable presence forged for absolute self-command.</p></div>
+<div class="sphere-item"><div class="si-h"><span class="si-n">07. Iron Throne 174</span><span class="si-hz">174 Hz</span></div><p class="si-d">Monumental sub-drone (43.5 / 87 / 174 / 261 Hz) sculpted by a warm 700 Hz analog lowpass.</p></div>
+<div class="sphere-item"><div class="si-h"><span class="si-n">08. Diamond Bastion 174</span><span class="si-hz">174 Hz</span></div><p class="si-d">87 / 174 / 217.5 Hz (just major third) grounded by deep cosmic brown noise (&lt; 150 Hz).</p></div>
+<div class="sphere-item"><div class="si-h"><span class="si-n">09. Zero-Point Stillness 963</span><span class="si-hz">963 Hz</span></div><p class="si-d">Minimalist 963 Hz starlight veil resting upon a sheltering 60.18 Hz sub-foundation.</p></div>
+<div class="sphere-item"><div class="si-h"><span class="si-n">10. Majesty Fire 396</span><span class="si-hz">396 Hz</span></div><p class="si-d">99 / 198 / 396 Hz analog tape drone with velvety saturation and slow 0.22 Hz tape wow.</p></div>
+<div class="sphere-item"><div class="si-h"><span class="si-n">11. Crown of Solitude 136</span><span class="si-hz">136.1 Hz</span></div><p class="si-d">68.05 / 136.1 / 204.15 / 272.2 Hz primordial Om resonance with majestic 0.018 Hz breathing.</p></div>
+<div class="sphere-item"><div class="si-h"><span class="si-n">12. Sword of Clarity 528</span><span class="si-hz">528 Hz</span></div><p class="si-d">264 / 528 Hz pure sine carpet adorned with rare, bell-clear 1056 Hz light glints.</p></div>
+  </div>
+  <div class="pfoot"><span>Golden Codex · Vol. 6 “Divine”</span><span>Vol. 6 · 183 Programs</span><span class="pg">43</span></div>
+</section>
+<section class="sheet doc vol6-sheet">
+  <div class="phead"><span class="brand">◆ NEUROWAVE STUDIO · VOL. 6</span><span class="ph-sec">36 Divine Sound Spheres</span></div>
+  <div class="pbody">
+<span class="kicker kicker-gold">Chapter 10 · Continued</span><h2>The Divine Sound Spheres (Pillars III–IV)</h2>
+<div class="pillar-banner"><span class="pb-k">Pillar III</span><div class="pb-t">Divine Charisma &amp; Imperial Presence</div><p class="pb-d">Warm major-add9 tapestries, sacred vocal formants, and magnetic presence without effort.</p></div>
+<div class="sphere-item"><div class="si-h"><span class="si-n">13. Imperial Velvet 174</span><span class="si-hz">174 Hz</span></div><p class="si-d">Gravitas-rich 87 / 174 / 261 Hz major-add9 tapestry with commanding wide stereo presence.</p></div>
+<div class="sphere-item"><div class="si-h"><span class="si-n">14. Golden Choir 528</span><span class="si-hz">528 Hz</span></div><p class="si-d">Softly detuned 264/528 Hz cluster (±0.20 Hz) flowing through majestic choir formants (A-O-U).</p></div>
+<div class="sphere-item"><div class="si-h"><span class="si-n">15. Soul Mirror 852</span><span class="si-hz">852 Hz</span></div><p class="si-d">213 / 426 / 852 Hz with delicate, crystal-transparent stereo resonance breathing.</p></div>
+<div class="sphere-item"><div class="si-h"><span class="si-n">16. Venus Diplomacy 639</span><span class="si-hz">639 Hz</span></div><p class="si-d">159.75 / 319.5 / 639 Hz in a gentle 0.06 Hz bilateral stereo cradle of heart resonance.</p></div>
+<div class="sphere-item"><div class="si-h"><span class="si-n">17. Scepter Power 396</span><span class="si-hz">396 Hz</span></div><p class="si-d">Deep 198 Hz analog pad crowned by a pure 297 Hz fifth — unshakably steady.</p></div>
+<div class="sphere-item"><div class="si-h"><span class="si-n">18. Aura Solaris 528</span><span class="si-hz">528 Hz</span></div><p class="si-d">132 / 264 / 528 / 792 Hz bathed in luminous golden shimmer FDN reverberation.</p></div>
+<div class="pillar-banner"><span class="pb-k">Pillar IV</span><div class="pb-t">Reality Architecture &amp; Creative Command</div><p class="pb-d">Cathedral light shimmer, golden-ratio harmonics, and procedural aether harps for deep creation.</p></div>
+<div class="sphere-item"><div class="si-h"><span class="si-n">19. Divine Calling 963</span><span class="si-hz">963 Hz</span></div><p class="si-d">120.375 / 240.75 / 481.5 / 963 Hz elevated by cathedral light shimmer.</p></div>
+<div class="sphere-item"><div class="si-h"><span class="si-n">20. Creator Light 528</span><span class="si-hz">528 Hz</span></div><p class="si-d">264 / 330 / 396 / 528 Hz (pure just major chord) with a slow 0.02 Hz harmonic bloom.</p></div>
+<div class="sphere-item"><div class="si-h"><span class="si-n">21. Matter Condensation 417</span><span class="si-hz">417 Hz</span></div><p class="si-d">Velvety warm FM pad (carrier 208.5 Hz, modulator 104.25 Hz, index 0.18) with tactile density.</p></div>
+<div class="sphere-item"><div class="si-h"><span class="si-n">22. Phi Synchronicity 414</span><span class="si-hz">414.2 Hz</span></div><p class="si-d">Golden-ratio sphere (128 / 256 / 414.2 / 670.2 Hz) tuned for weightless synchronicity flow.</p></div>
+<div class="sphere-item"><div class="si-h"><span class="si-n">23. Temple of Abundance 528</span><span class="si-hz">528 Hz</span></div><p class="si-d">264 / 528 Hz woven with soft golden pentatonic light glints inside an endless hall.</p></div>
+<div class="sphere-item"><div class="si-h"><span class="si-n">24. Genesis Harp 639</span><span class="si-hz">639 Hz</span></div><p class="si-d">Procedural, velvety aether-harp clouds (CelestialPluck) built on a harmonic 319.5 Hz base.</p></div>
+  </div>
+  <div class="pfoot"><span>Golden Codex · Vol. 6 “Divine”</span><span>Vol. 6 · 183 Programs</span><span class="pg">44</span></div>
+</section>
+<section class="sheet doc vol6-sheet">
+  <div class="phead"><span class="brand">◆ NEUROWAVE STUDIO · VOL. 6</span><span class="ph-sec">36 Divine Sound Spheres</span></div>
+  <div class="pbody">
+<span class="kicker kicker-gold">Chapter 10 · Continued</span><h2>The Divine Sound Spheres (Pillars V–VI)</h2>
+<div class="pillar-banner"><span class="pb-k">Pillar V</span><div class="pb-t">Biological Immortality &amp; Cellular Renewal</div><p class="pb-d">Schumann harmonics, 285 Hz cellular nectar, and velvet deep-sleep cocoons below 450 Hz.</p></div>
+<div class="sphere-item"><div class="si-h"><span class="si-n">25. Cellular Nectar 285</span><span class="si-hz">285 Hz</span></div><p class="si-d">71.25 / 142.5 / 285 Hz through velvety vowel-formant morphing (U to O) and mild shimmer.</p></div>
+<div class="sphere-item"><div class="si-h"><span class="si-n">26. Primal Vitality 174</span><span class="si-hz">174 Hz</span></div><p class="si-d">Potent, warm 87 / 174 / 261 Hz sub-carpet driven by a vital 0.04 Hz life pulse.</p></div>
+<div class="sphere-item"><div class="si-h"><span class="si-n">27. Royal Night Delta 136</span><span class="si-hz">136.1 Hz</span></div><p class="si-d">Lowpass-sculpted (&lt; 450 Hz) 68.05 / 136.1 Hz velvet cocoon for regenerative HGH deep sleep.</p></div>
+<div class="sphere-item"><div class="si-h"><span class="si-n">28. Gaia Vagus 125</span><span class="si-hz">125.28 Hz</span></div><p class="si-d">62.64 / 125.28 / 250.56 Hz (Schumann harmonics) cradled in gentle natural surf.</p></div>
+<div class="sphere-item"><div class="si-h"><span class="si-n">29. Pulsar Regeneration 285</span><span class="si-hz">285 Hz</span></div><p class="si-d">142.5 / 285 / 427.5 Hz levitating glass harmonica with a slow 8-second restorative swell.</p></div>
+<div class="sphere-item"><div class="si-h"><span class="si-n">30. Eternal Youth 528</span><span class="si-hz">528 Hz</span></div><p class="si-d">Crystalline 264 / 528 Hz pad with a silky 6 kHz air halo crafted for 40 Hz longevity.</p></div>
+<div class="pillar-banner"><span class="pb-k">Pillar VI</span><div class="pb-t">Transcendence, Hermetics &amp; Cosmic Axis</div><p class="pb-d">963 Hz crown singularity, modal Tibetan bowls, and the 136.1 Hz epsilon axis.</p></div>
+<div class="sphere-item"><div class="si-h"><span class="si-n">31. Crown Singularity 963</span><span class="si-hz">963 Hz</span></div><p class="si-d">120.375 / 240.75 / 481.5 / 963 Hz suspended in infinite cathedral shimmer for crown coherence.</p></div>
+<div class="sphere-item"><div class="si-h"><span class="si-n">32. Hermetic Void 963</span><span class="si-hz">963 Hz</span></div><p class="si-d">Gossamer 963 Hz aether hovering over the deepest 60.18 Hz sub-stillness anchor.</p></div>
+<div class="sphere-item"><div class="si-h"><span class="si-n">33. Kundalini Current 963</span><span class="si-hz">963 Hz</span></div><p class="si-d">Ascending natural overtone spectrum (136.1 to 272.2 to 481.5 to 963 Hz) in the FDN space.</p></div>
+<div class="sphere-item"><div class="si-h"><span class="si-n">34. Monolith Bells 852</span><span class="si-hz">852 Hz</span></div><p class="si-d">Procedural Tibetan singing bowls (SingingBowlModal on 213/426/852 Hz) with a 12 s decay.</p></div>
+<div class="sphere-item"><div class="si-h"><span class="si-n">35. Astral Temple 852</span><span class="si-hz">852 Hz</span></div><p class="si-d">106.5 / 213 / 426 / 852 Hz enveloped in an ultra-slow stereo phase mist.</p></div>
+<div class="sphere-item"><div class="si-h"><span class="si-n">36. Eternal Axis 136</span><span class="si-hz">136.1 Hz</span></div><p class="si-d">34.025 / 68.05 / 136.1 Hz cosmic deep axis built for Epsilon infinity stillness.</p></div>
+  </div>
+  <div class="pfoot"><span>Golden Codex · Vol. 6 “Divine”</span><span>Vol. 6 · 183 Programs</span><span class="pg">45</span></div>
+</section>
+<section class="sheet doc vol6-sheet">
+  <div class="phead"><span class="brand">◆ NEUROWAVE STUDIO · VOL. 6</span><span class="ph-sec">36 Divine Programs</span></div>
+  <div class="pbody">
+<span class="kicker kicker-gold">Chapter 11 · Category “Divine”</span><h2>The 36 Divine Programs (Pillars I–II)</h2>
+<div class="pillar-banner"><span class="pb-k">Pillar I</span><div class="pb-t">Omniscience &amp; Hyper-Cognition</div></div>
+<table class="data"><thead><tr><th>#</th><th>Program</th><th>Min</th><th>Mode</th><th>Phases (Hz)</th><th>Sphere</th></tr></thead><tbody>
+<tr><td class="mono gold-text">01</td><td><b>Divine Grand Strategy / Ten-Move Foresight</b><br><span class="muted small">Theta foresight into 40 Hz gamma synthesis and SMR clarity</span></td><td class="mono">45</td><td>Hybrid</td><td class="mono small">10m:11→7.5Hz · 20m:40Hz · 15m:14.5Hz</td><td class="small">#01 Astral Chessboard 432</td></tr>
+<tr><td class="mono gold-text">02</td><td><b>Omniscient Pattern Synthesis / Omniscience</b><br><span class="muted small">Deep theta reception meets 42 Hz high-gamma integration</span></td><td class="mono">40</td><td>Hybrid</td><td class="mono small">12m:10→6.5Hz · 18m:42Hz · 10m:12Hz</td><td class="small">#02 Omniscience Halo 741</td></tr>
+<tr><td class="mono gold-text">03</td><td><b>Hyper-Logic &amp; Absolute Penetration</b><br><span class="muted small">Isochronic beta precision with a 40 Hz breakthrough core</span></td><td class="mono">35</td><td>Isochronic</td><td class="mono small">22m:12→16.5Hz · 8m:40Hz · 5m:14Hz</td><td class="small">#03 Diamond Logos 741</td></tr>
+<tr><td class="mono gold-text">04</td><td><b>Eidetic Empire Memory / Total Recall</b><br><span class="muted small">Schumann encoding, 40 Hz consolidation, SMR recall</span></td><td class="mono">35</td><td>Hybrid</td><td class="mono small">12m:10→7.83Hz · 15m:40Hz · 8m:13.5Hz</td><td class="small">#04 Akasha Archive 528</td></tr>
+<tr><td class="mono gold-text">05</td><td><b>Paradox Resolution / Beyond Duality</b><br><span class="muted small">Deep 6 Hz theta meets 38 Hz synthesis on 417 Hz</span></td><td class="mono">30</td><td>Binaural</td><td class="mono small">15m:11→6Hz · 8m:38Hz · 7m:10Hz</td><td class="small">#05 Paradox Aether 417</td></tr>
+<tr><td class="mono gold-text">06</td><td><b>Prophetic Foresight / Timeline Radar</b><br><span class="muted small">Deep 5.8 Hz oracle theta with a clear alpha ascent</span></td><td class="mono">35</td><td>Binaural</td><td class="mono small">20m:10→5.8Hz · 10m:8.5Hz · 5m:12Hz</td><td class="small">#06 Oracle Star 852</td></tr>
+</tbody></table>
+<div class="pillar-banner"><span class="pb-k">Pillar II</span><div class="pb-t">Iron Sovereignty &amp; Stoic Bastion</div></div>
+<table class="data"><thead><tr><th>#</th><th>Program</th><th>Min</th><th>Mode</th><th>Phases (Hz)</th><th>Sphere</th></tr></thead><tbody>
+<tr><td class="mono gold-text">07</td><td><b>Absolute Will / Unyielding Resolve</b><br><span class="muted small">Isochronic 19.5 Hz resolve atop the 174 Hz Iron Throne</span></td><td class="mono">25</td><td>Isochronic</td><td class="mono small">5m:14Hz · 14m:19.5Hz · 6m:15Hz</td><td class="small">#07 Iron Throne 174</td></tr>
+<tr><td class="mono gold-text">08</td><td><b>Indestructible Resilience / Diamond Mind</b><br><span class="muted small">Monaural crisis fortitude: 12.5 Hz to 7.83 Hz to 13.5 Hz</span></td><td class="mono">30</td><td>Monaural</td><td class="mono small">16m:16→12.5Hz · 8m:7.83Hz · 6m:13.5Hz</td><td class="small">#08 Diamond Bastion 174</td></tr>
+<tr><td class="mono gold-text">09</td><td><b>Emotional Zero Point / Stoic Invulnerability</b><br><span class="muted small">Monaural 8.5 Hz stillness beneath the 963 Hz star veil</span></td><td class="mono">25</td><td>Monaural</td><td class="mono small">8m:15→10Hz · 12m:8.5Hz · 5m:12Hz</td><td class="small">#09 Zero-Point Stillness 963</td></tr>
+<tr><td class="mono gold-text">10</td><td><b>Fear Annihilation / Fearless Majesty</b><br><span class="muted small">Bilateral 3D release (9 Hz) into 16 Hz courage and poise</span></td><td class="mono">20</td><td>Bilateral 3D</td><td class="mono small">8m:14→9Hz · 8m:16Hz · 4m:14Hz</td><td class="small">#10 Majesty Fire 396</td></tr>
+<tr><td class="mono gold-text">11</td><td><b>Solitude of the Crown / Sovereign Self-Sufficiency</b><br><span class="muted small">Deep 136.1 Hz Om resonance for unshakable self-sufficiency</span></td><td class="mono">30</td><td>Binaural</td><td class="mono small">16m:12→8.2Hz · 9m:6.5Hz · 5m:11Hz</td><td class="small">#11 Crown of Solitude 136</td></tr>
+<tr><td class="mono gold-text">12</td><td><b>Lightning Decision / Sovereign Cut</b><br><span class="muted small">15-minute sprint: 15 Hz to 40 Hz gamma to 14 Hz clarity</span></td><td class="mono">15</td><td>Isochronic</td><td class="mono small">5m:12→15Hz · 6m:40Hz · 4m:14Hz</td><td class="small">#12 Sword of Clarity 528</td></tr>
+</tbody></table>
+  </div>
+  <div class="pfoot"><span>Golden Codex · Vol. 6 “Divine”</span><span>Vol. 6 · 183 Programs</span><span class="pg">46</span></div>
+</section>
+<section class="sheet doc vol6-sheet">
+  <div class="phead"><span class="brand">◆ NEUROWAVE STUDIO · VOL. 6</span><span class="ph-sec">36 Divine Programs</span></div>
+  <div class="pbody">
+<span class="kicker kicker-gold">Chapter 11 · Category “Divine”</span><h2>The 36 Divine Programs (Pillars III–IV)</h2>
+<div class="pillar-banner"><span class="pb-k">Pillar III</span><div class="pb-t">Divine Charisma &amp; Imperial Presence</div></div>
+<table class="data"><thead><tr><th>#</th><th>Program</th><th>Min</th><th>Mode</th><th>Phases (Hz)</th><th>Sphere</th></tr></thead><tbody>
+<tr><td class="mono gold-text">13</td><td><b>Imperial Presence / Room Dominance</b><br><span class="muted small">From 10.5 Hz gravitas via 14.5 Hz to magnetic 17 Hz</span></td><td class="mono">20</td><td>Bilateral 3D</td><td class="mono small">6m:12→10.5Hz · 10m:14.5Hz · 4m:17Hz</td><td class="small">#13 Imperial Velvet 174</td></tr>
+<tr><td class="mono gold-text">14</td><td><b>Hypnotic Rhetoric / Voice of Destiny</b><br><span class="muted small">16 Hz verbal flow + 38 Hz gamma spark in the Golden Choir</span></td><td class="mono">20</td><td>Bilateral 3D</td><td class="mono small">6m:14→10Hz · 10m:16Hz · 4m:13Hz</td><td class="small">#14 Golden Choir 528</td></tr>
+<tr><td class="mono gold-text">15</td><td><b>Soul X-Ray / Human Insight &amp; Discernment</b><br><span class="muted small">7 Hz empathic resonance meets 11.5 Hz observational acuity</span></td><td class="mono">25</td><td>Binaural</td><td class="mono small">14m:11→7Hz · 11m:11.5Hz</td><td class="small">#15 Soul Mirror 852</td></tr>
+<tr><td class="mono gold-text">16</td><td><b>Diplomatic Alchemy / Rivals into Allies</b><br><span class="muted small">639 Hz heart resonance with 9.5 Hz calm and 12.5 Hz poise</span></td><td class="mono">20</td><td>Binaural</td><td class="mono small">12m:13→9.5Hz · 8m:12.5Hz</td><td class="small">#16 Venus Diplomacy 639</td></tr>
+<tr><td class="mono gold-text">17</td><td><b>Command Authority / Unquestioned Leadership</b><br><span class="muted small">15-minute activation: 13 Hz to 18 Hz beta to 14 Hz</span></td><td class="mono">15</td><td>Isochronic</td><td class="mono small">4m:13Hz · 8m:18Hz · 3m:14Hz</td><td class="small">#17 Scepter Power 396</td></tr>
+<tr><td class="mono gold-text">18</td><td><b>Aura of Inevitability / Magnetic Success</b><br><span class="muted small">7.83 Hz coherence into 14 Hz poise and 40 Hz radiance</span></td><td class="mono">25</td><td>Hybrid</td><td class="mono small">10m:10→7.83Hz · 10m:14Hz · 5m:40Hz</td><td class="small">#18 Aura Solaris 528</td></tr>
+</tbody></table>
+<div class="pillar-banner"><span class="pb-k">Pillar IV</span><div class="pb-t">Reality Architecture &amp; Creative Command</div></div>
+<table class="data"><thead><tr><th>#</th><th>Program</th><th>Min</th><th>Mode</th><th>Phases (Hz)</th><th>Sphere</th></tr></thead><tbody>
+<tr><td class="mono gold-text">19</td><td><b>Divine Mission / Purpose &amp; Calling</b><br><span class="muted small">6.5 Hz calling theta, 40 Hz vision, 12 Hz alignment</span></td><td class="mono">35</td><td>Hybrid</td><td class="mono small">15m:10→6.5Hz · 10m:40Hz · 10m:12Hz</td><td class="small">#19 Divine Calling 963</td></tr>
+<tr><td class="mono gold-text">20</td><td><b>Reality Architecture / Sovereign Manifestation</b><br><span class="muted small">Schumann to 5.2 Hz blueprint to 40 Hz creation seal</span></td><td class="mono">35</td><td>Hybrid</td><td class="mono small">10m:10→7.83Hz · 17m:5.2Hz · 8m:40Hz</td><td class="small">#20 Creator Light 528</td></tr>
+<tr><td class="mono gold-text">21</td><td><b>Materialization Engine / From Spirit to Matter</b><br><span class="muted small">6.3 Hz concept via 14 Hz structure into 18.5 Hz execution</span></td><td class="mono">30</td><td>Bilateral 3D</td><td class="mono small">12m:11→6.3Hz · 10m:14Hz · 8m:18.5Hz</td><td class="small">#21 Matter Condensation 417</td></tr>
+<tr><td class="mono gold-text">22</td><td><b>Synchronicity Magnet / Cosmic Timing</b><br><span class="muted small">Golden-ratio sphere with 7.83 Hz to 10.5 Hz flow</span></td><td class="mono">30</td><td>Binaural</td><td class="mono small">18m:10→7.83Hz · 12m:10.5Hz</td><td class="small">#22 Phi Synchronicity 414</td></tr>
+<tr><td class="mono gold-text">23</td><td><b>Empire Prosperity / Boundless Abundance</b><br><span class="muted small">6.8 Hz abundance mindset to 14 Hz strategy to 40 Hz</span></td><td class="mono">30</td><td>Hybrid</td><td class="mono small">14m:10→6.8Hz · 10m:14Hz · 6m:40Hz</td><td class="small">#23 Temple of Abundance 528</td></tr>
+<tr><td class="mono gold-text">24</td><td><b>Creator Genesis / Forging New Worlds</b><br><span class="muted small">22 min 7.5 Hz creative flow + 40 Hz spark on 639 Hz</span></td><td class="mono">40</td><td>Bilateral 3D</td><td class="mono small">22m:11→7.5Hz · 10m:40Hz · 8m:11Hz</td><td class="small">#24 Genesis Harp 639</td></tr>
+</tbody></table>
+  </div>
+  <div class="pfoot"><span>Golden Codex · Vol. 6 “Divine”</span><span>Vol. 6 · 183 Programs</span><span class="pg">47</span></div>
+</section>
+<section class="sheet doc vol6-sheet">
+  <div class="phead"><span class="brand">◆ NEUROWAVE STUDIO · VOL. 6</span><span class="ph-sec">36 Divine Programs</span></div>
+  <div class="pbody">
+<span class="kicker kicker-gold">Chapter 11 · Category “Divine”</span><h2>The 36 Divine Programs (Pillars V–VI)</h2>
+<div class="pillar-banner"><span class="pb-k">Pillar V</span><div class="pb-t">Biological Immortality &amp; Cellular Renewal</div></div>
+<table class="data"><thead><tr><th>#</th><th>Program</th><th>Min</th><th>Mode</th><th>Phases (Hz)</th><th>Sphere</th></tr></thead><tbody>
+<tr><td class="mono gold-text">25</td><td><b>Cellular Rejuvenation / Biological Reset</b><br><span class="muted small">285 Hz nectar sphere with 25 min 1.8 Hz delta restoration</span></td><td class="mono">45</td><td>Binaural</td><td class="mono small">15m:10→4.5Hz · 25m:1.8Hz · 5m:7.83Hz</td><td class="small">#25 Cellular Nectar 285</td></tr>
+<tr><td class="mono gold-text">26</td><td><b>Imperial Vitality / Primal Drive &amp; Vigor</b><br><span class="muted small">Isochronic 20.5 Hz vitality wave on 174 Hz primal drone</span></td><td class="mono">25</td><td>Isochronic</td><td class="mono small">7m:12→16Hz · 13m:20.5Hz · 5m:14.5Hz</td><td class="small">#26 Primal Vitality 174</td></tr>
+<tr><td class="mono gold-text">27</td><td><b>HGH Deep Sleep / Royal Night Regeneration</b><br><span class="muted small">60 min 4-stage descent to 1.05 Hz in a 136.1 Hz cocoon</span></td><td class="mono">60</td><td>Binaural</td><td class="mono small">5m:10Hz · 10m:5Hz · 15m:2Hz · 30m:1.05Hz</td><td class="small">#27 Royal Night Delta 136</td></tr>
+<tr><td class="mono gold-text">28</td><td><b>Nervous System Mastery / Vagal Sovereignty</b><br><span class="muted small">Bilateral 3D regulation over 125.28 Hz Schumann surf</span></td><td class="mono">25</td><td>Bilateral 3D</td><td class="mono small">12m:14→8.5Hz · 8m:6.2Hz · 5m:10Hz</td><td class="small">#28 Gaia Vagus 125</td></tr>
+<tr><td class="mono gold-text">29</td><td><b>Pain &amp; Fatigue Transcendence</b><br><span class="muted small">Monaural 4 Hz deep relief followed by 14 Hz renewal</span></td><td class="mono">30</td><td>Monaural</td><td class="mono small">18m:12→4Hz · 12m:14Hz</td><td class="small">#29 Pulsar Regeneration 285</td></tr>
+<tr><td class="mono gold-text">30</td><td><b>Timeless Clarity / Neuro-Longevity 40 Hz</b><br><span class="muted small">20 min pure 40 Hz gamma care in a crystalline 528 Hz halo</span></td><td class="mono">30</td><td>Hybrid</td><td class="mono small">5m:10→14Hz · 20m:40Hz · 5m:10Hz</td><td class="small">#30 Eternal Youth 528</td></tr>
+</tbody></table>
+<div class="pillar-banner"><span class="pb-k">Pillar VI</span><div class="pb-t">Transcendence, Hermetics &amp; Cosmic Axis</div></div>
+<table class="data"><thead><tr><th>#</th><th>Program</th><th>Min</th><th>Mode</th><th>Phases (Hz)</th><th>Sphere</th></tr></thead><tbody>
+<tr><td class="mono gold-text">31</td><td><b>Crown Coherence / Divine Channel</b><br><span class="muted small">6 Hz stillness into 40 Hz crown light over 963 Hz shimmer</span></td><td class="mono">35</td><td>Hybrid</td><td class="mono small">12m:10→6Hz · 15m:40Hz · 8m:7.83Hz</td><td class="small">#31 Crown Singularity 963</td></tr>
+<tr><td class="mono gold-text">32</td><td><b>Hermetic Stillness / Absolute Thought Cessation</b><br><span class="muted small">Monaural 4 Hz void above the 60.18/963 Hz stillness pole</span></td><td class="mono">35</td><td>Monaural</td><td class="mono small">12m:11→6Hz · 18m:4Hz · 5m:8Hz</td><td class="small">#32 Hermetic Void 963</td></tr>
+<tr><td class="mono gold-text">33</td><td><b>Kundalini Sovereignty / Ascending Power</b><br><span class="muted small">5-stage ascent: 7.83 to 6 to 10.5 to 40 to 10 Hz</span></td><td class="mono">40</td><td>Hybrid</td><td class="mono small">8m:7.83Hz · 8m:6Hz · 8m:10.5Hz · 10m:40Hz · 6m:10Hz</td><td class="small">#33 Kundalini Current 963</td></tr>
+<tr><td class="mono gold-text">34</td><td><b>Akasha Intuition / Direct Knowing</b><br><span class="muted small">5.5 Hz theta in the 12-second resonance of Monolith Bells</span></td><td class="mono">35</td><td>Binaural</td><td class="mono small">22m:10→5.5Hz · 13m:8.5Hz</td><td class="small">#34 Monolith Bells 852</td></tr>
+<tr><td class="mono gold-text">35</td><td><b>Astral Architecture / Lucid Navigation</b><br><span class="muted small">45 min lucid journey: 5.2 Hz to 3.6 Hz to 6.8 Hz temple</span></td><td class="mono">45</td><td>Binaural</td><td class="mono small">15m:10→5.2Hz · 20m:3.6Hz · 10m:6.8Hz</td><td class="small">#35 Astral Temple 852</td></tr>
+<tr><td class="mono gold-text">36</td><td><b>The Eternal Axis / Epsilon Unity</b><br><span class="muted small">50 min contemplation to 0.5 Hz Epsilon on 136.1 Hz</span></td><td class="mono">50</td><td>Monaural</td><td class="mono small">15m:8→3Hz · 30m:0.5Hz · 5m:7.83Hz</td><td class="small">#36 Eternal Axis 136</td></tr>
+</tbody></table>
+  </div>
+  <div class="pfoot"><span>Golden Codex · Vol. 6 “Divine”</span><span>Vol. 6 · 183 Programs</span><span class="pg">48</span></div>
+</section>
+<section class="sheet doc vol6-sheet">
+  <div class="phead"><span class="brand">◆ NEUROWAVE STUDIO · VOL. 6</span><span class="ph-sec">Rituals &amp; The Golden Seal</span></div>
+  <div class="pbody">
+<span class="kicker kicker-gold">Chapter 12 · Vol. 6 — Rituals &amp; The Golden Seal</span>
+<h2>The Liturgy of the Six Pillars</h2>
+
+<p class="lead">An instrument of supreme precision reveals its true rank only inside ritual. Whoever chains the thirty-six Divine programs together at random hears mere sound; whoever weaves them into the arc of the day builds a quiet architecture of inner sovereignty.</p>
+
+<h3>I. The Sovereign Arc of the Day (Four Core Rituals)</h3>
+
+<div class="grid-2">
+  <div class="card card-gold">
+    <h4>1. The Morning Crowning (Strategy &amp; Sight)</h4>
+    <p>Before the first voices of the world arrive, open <strong>#01 Divine Grand Strategy</strong> (<em>Astral Chessboard 432</em>) or <strong>#07 The Unshakable Throne</strong> (<em>Iron Throne 174</em>). Set the ambient level between <code>-14 dB</code> and <code>-12 dB</code> and let the entrainment ramp clear the board before making a single decision.</p>
+  </div>
+  <div class="card card-gold">
+    <h4>2. The Architect’s Hour (Creation &amp; Presence)</h4>
+    <p>Before decisive negotiations, keynotes, or creative breakthroughs, invoke <strong>#13 Imperial Gravitas</strong> (<em>Imperial Velvet 174</em>) or <strong>#20 Creator Consciousness</strong> (<em>Creator Light 528</em>). The 250 Hz headroom dip keeps your inner voice lucid while pure overtone octaves widen the acoustic hall.</p>
+  </div>
+  <div class="card card-gold">
+    <h4>3. Biological Renewal (Cell &amp; Vagus)</h4>
+    <p>In late afternoon or after intense cognitive output, shift to <strong>#25 Cellular Alchemy</strong> (<em>Cellular Nectar 285</em>) or <strong>#28 Vagus Mastery</strong> (<em>Gaia Vagus 125</em>). No force, no striving — simply the resonance of Schumann harmonics and velvety vocal formants.</p>
+  </div>
+  <div class="card card-gold">
+    <h4>4. The Royal Night &amp; Transcendence</h4>
+    <p>For restorative deep sleep, choose <strong>#27 Royal Night Delta</strong> (<em>Royal Night Delta 136</em>, softly lowpass-sculpted below 450 Hz). For timeless contemplation beyond noise, enter <strong>#31 Crown Singularity</strong> (<em>963 Hz</em>) or <strong>#36 The Eternal Axis</strong> (<em>136.1 Hz</em>) in quiet darkness.</p>
+  </div>
+</div>
+
+<h3>II. Three Golden Laws of Acoustic Mastery</h3>
+
+<p><strong>First Law — The Space Between Notes:</strong> Wield the logarithmic level control with restraint. Between <code>-18 dB</code> and <code>-10 dB</code>, the Divine Sound Sphere merges with the brainwave carrier into one seamless chamber. At <code>-60 dB</code> or when muted, the engine drops cleanly to absolute <code>0.0</code> silence — zero hiss, zero residual tension.</p>
+
+<p><strong>Second Law — Transition Without Seam:</strong> Switching between any of the 36 Divine Spheres mid-session triggers the <code>1.5 s</code> equal-power crossfade. The departing sphere bows along the cosine curve while the incoming sphere awakens along the sine curve. Acoustic energy stays constant — your mind never loses depth.</p>
+
+<p><strong>Third Law — Sovereignty Over the Machine:</strong> All 36 Divine programs and spheres run identically across Desktop (Rust) and Android (Kotlin) from the same natural-harmonic equations. Yet the highest instrument is never the software — it is the stillness of your own awareness. Wear headphones for binaural, bilateral, and hybrid protocols; keep volume gentle; stop immediately if you feel discomfort.</p>
+
+<h3>III. The Golden Seal — Hermetic Afterword</h3>
+
+<p>When the old cathedral builders completed a vault, they placed the keystone not where the eye looks first, but at the crown where every arch meets in quiet equilibrium and carries all the rest. So it is with Vol. 6.</p>
+
+<p>These thirty-six spheres and thirty-six programs are not sound designed to overpower you, but a vault of pure proportions beneath which your own mind recognizes its stature. When the final shimmer tail of the <em>Eternal Axis</em> returns to silence, nothing remains except what was always present: <strong>clarity without haste, command without harshness, light without glare.</strong></p>
+
+<div class="callout gold"><strong>The Golden Seal:</strong> 183 Programs · 36 Divine Sound Spheres · 6 Pillars · 48 kHz Zero-Alloc Just-Intonation DSP · 100% Rust &amp; Android Parity. May every tone carry you into that stillness from which true stature is born.</div>
+
+<div class="endline">— End of Chapter 12 · End of the Golden Codex (Vol. 6) —</div>
+
+  </div>
+  <div class="pfoot"><span>Golden Codex · Vol. 6 “Divine”</span><span>Vol. 6 · 183 Programs</span><span class="pg">49</span></div>
+</section>
+<!-- VOL6_DIVINE_CODEX_END -->
+</body></html>

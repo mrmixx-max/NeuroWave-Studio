@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.audio.AudioEngine
 import com.example.audio.AudioEngineService
 import com.example.audio.AudioExporter
+import com.example.audio.DivineSphereV6
 import com.example.audio.RecordFormat
 import com.example.audio.DspParams
 import com.example.audio.EnginePlaybackStatus
@@ -112,8 +113,11 @@ data class NeuroWaveUiState(
                 val catOk = selectedProgramCategory == null || p.category == selectedProgramCategory
                 val queryOk = q.isEmpty() ||
                     p.name.lowercase().contains(q) ||
+                    p.nameEn.lowercase().contains(q) ||
                     p.description.lowercase().contains(q) ||
+                    p.descriptionEn.lowercase().contains(q) ||
                     p.category.displayName.lowercase().contains(q) ||
+                    p.category.displayNameEn.lowercase().contains(q) ||
                     p.frequencySummary.lowercase().contains(q)
                 customOk && catOk && queryOk
             }
@@ -434,6 +438,19 @@ class NeuroWaveViewModel(application: Application) : AndroidViewModel(applicatio
         pushToEngine()
     }
 
+    /** Wählt eine der 36 Göttlichen Klangsphären (Vol. 6) aus (0 = Aus, 1..36). */
+    fun setDivineSphere(oneBasedIndex: Int) {
+        val clamped = oneBasedIndex.coerceIn(0, DivineSphereV6.COUNT)
+        _uiState.update { state ->
+            state.copy(
+                ambientLayers = state.ambientLayers.copy(divineSphereIndex = clamped),
+                activeSceneId = null,
+                mixer = if (clamped > 0) state.mixer.copy(ambientMuted = false) else state.mixer
+            )
+        }
+        pushToEngine()
+    }
+
     fun applyAmbientScene(scene: AmbientScenePreset) {
         _uiState.update {
             it.copy(
@@ -583,12 +600,22 @@ class NeuroWaveViewModel(application: Application) : AndroidViewModel(applicatio
                 carrierHz = firstStage?.carrierHz ?: state.carrierHz,
                 mode = program.mode,
                 isochronicDutyCycle = firstStage?.isochronicDutyCycle ?: state.isochronicDutyCycle,
-                ambientLayers = program.defaultAmbientSound.toAmbientLayers(),
+                ambientLayers = if (program.divineSphereIndex in 1..DivineSphereV6.COUNT) {
+                    AmbientLayers(
+                        ocean = 0f,
+                        celestialPad = 0f,
+                        templeBowls = 0f,
+                        divineSphereIndex = program.divineSphereIndex
+                    )
+                } else {
+                    program.defaultAmbientSound.toAmbientLayers()
+                },
                 activeSceneId = null,
                 mixer = state.mixer.copy(
                     crossfader = program.defaultCrossfade,
                     toneMuted = false,
-                    ambientMuted = program.defaultAmbientSound == DefaultAmbientSound.NONE
+                    ambientMuted = program.divineSphereIndex == 0 &&
+                        program.defaultAmbientSound == DefaultAmbientSound.NONE
                 ),
                 timerConfig = state.timerConfig.copy(
                     durationMinutes = program.totalDurationMinutes,

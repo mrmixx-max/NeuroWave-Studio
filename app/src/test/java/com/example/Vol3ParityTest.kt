@@ -66,11 +66,11 @@ class Vol3ParityTest {
         for (p in PresetsV3Data.ALL) {
             assertTrue("${p.id} fehlt in der Bibliothek", "v3_${p.id}" in ids)
         }
-        // PackPrograms.ALL fasst nur die Packs (15 + 23 + 23 = 121).
+        // PackPrograms.ALL fasst die Packs + Vol. 3–6 (15 + 23 + 23 + 30 + 30 + 36 = 157).
         // Die Bibliothek BuiltInBrainwavePrograms.all ergaenzt die 26 klassischen
-        // Programme dazu -> 147.
-        assertEquals(121, PackPrograms.ALL.size)
-        assertEquals(147, BuiltInBrainwavePrograms.all.size)
+        // Programme dazu -> 183.
+        assertEquals(157, PackPrograms.ALL.size)
+        assertEquals(183, BuiltInBrainwavePrograms.all.size)
     }
 
     // -----------------------------------------------------------------------

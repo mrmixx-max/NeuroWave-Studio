@@ -84,7 +84,7 @@ class PresetsLibraryUiTest {
     }
 
     @Test
-    fun `die Programmliste weist alle 147 Programme aus`() {
+    fun `die Programmliste weist alle 183 Programme aus`() {
         val model = viewModel()
         compose.setContent {
             NeuroWaveTheme {
@@ -96,10 +96,10 @@ class PresetsLibraryUiTest {
             }
         }
 
-        // Kopfbereich: 26 klassische + 38 Expansion Packs
-        compose.onNodeWithText("147 Mehrstufen-Programme").assertIsDisplayed()
+        // Kopfbereich: 26 klassische + 157 Expansion Packs / Vol. 3–6
+        compose.onNodeWithText("183 Mehrstufen-Programme").assertIsDisplayed()
         // Erster Kategorie-Chip zaehlt ebenfalls alle Programme
-        compose.onNodeWithText("Alle (147)").assertIsDisplayed()
+        compose.onNodeWithText("Alle (183)").assertIsDisplayed()
     }
 
     @Test

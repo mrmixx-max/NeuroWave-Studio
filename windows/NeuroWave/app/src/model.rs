@@ -348,10 +348,12 @@ pub enum ProgramCategory {
     Equilibrium,
     /// Flow & mühelose Spitzenleistung (Vol. 4).
     Flow,
-    }
+    /// Göttlich & Alleinherrscher (Vol. 6 — Imperial Gold).
+    Goettlich,
+}
 
 impl ProgramCategory {
-    pub const ALL: [ProgramCategory; 14] = [
+    pub const ALL: [ProgramCategory; 15] = [
         ProgramCategory::Executive,
         ProgramCategory::Cognition,
         ProgramCategory::Energy,
@@ -366,6 +368,7 @@ impl ProgramCategory {
         ProgramCategory::Creativity,
         ProgramCategory::Equilibrium,
         ProgramCategory::Flow,
+        ProgramCategory::Goettlich,
     ];
 
     pub fn short(self, lang: Lang) -> &'static str {
@@ -385,6 +388,7 @@ impl ProgramCategory {
                 ProgramCategory::Creativity => "Kreativität",
                 ProgramCategory::Equilibrium => "Ausgleich",
                 ProgramCategory::Flow => "Flow",
+                ProgramCategory::Goettlich => "Göttlich",
             },
             Lang::En => match self {
                 ProgramCategory::Executive => "Executive",
@@ -401,6 +405,7 @@ impl ProgramCategory {
                 ProgramCategory::Creativity => "Creativity",
                 ProgramCategory::Equilibrium => "Equilibrium",
                 ProgramCategory::Flow => "Flow",
+                ProgramCategory::Goettlich => "Divine",
             },
         }
     }
@@ -421,6 +426,7 @@ impl ProgramCategory {
             ProgramCategory::Creativity => Color32::from_rgb(0xFF, 0x8C, 0x42),
             ProgramCategory::Equilibrium => Color32::from_rgb(0x3E, 0xF0, 0x8B),
             ProgramCategory::Flow => Color32::from_rgb(0x2E, 0xD4, 0x7A),
+            ProgramCategory::Goettlich => Color32::from_rgb(0xF5, 0xC9, 0x7B),
         }
     }
 }
@@ -562,6 +568,9 @@ pub struct BrainwavePreset {
     /// manuell überschreibbar.
     #[serde(default)]
     pub sphere_v5: u8,
+    /// Vol.-6-Göttliche-Sphäre (0 = keine, 1..=36 = DivineSphereV6::ALL[i-1]).
+    #[serde(default)]
+    pub sphere_v6: u8,
 }
 
 impl BrainwavePreset {
@@ -858,7 +867,11 @@ pub struct AmbientLayers {
     pub cyberpunk: f32,
     /// Vol.-5-Sphäre: 0 = aus, 1..=23 = Index in `DarkSpaceDroneV5::ALL` + 1.
     /// Unabhaengig von den obigen Klangwelten regelbar.
+    #[serde(default)]
     pub sphere_v5: u8,
+    /// Vol.-6-Göttliche-Sphäre: 0 = aus, 1..=36 = Index in `DivineSphereV6::ALL` + 1.
+    #[serde(default)]
+    pub sphere_v6: u8,
 }
 
 impl Default for AmbientLayers {
@@ -882,6 +895,7 @@ impl Default for AmbientLayers {
             crystal: 0.0,
             cyberpunk: 0.0,
             sphere_v5: 0,
+            sphere_v6: 0,
         }
     }
 }
@@ -907,6 +921,7 @@ impl AmbientLayers {
             crystal: 0.0,
             cyberpunk: 0.0,
             sphere_v5: 0,
+            sphere_v6: 0,
         }
     }
     pub fn has_sound(&self) -> bool {
@@ -915,7 +930,7 @@ impl AmbientLayers {
             self.harp, self.bowls, self.drone, self.space, self.monochord, self.organ,
             self.gong, self.choir, self.crystal, self.cyberpunk,
         ];
-        v.iter().any(|x| *x > 0.005)
+        v.iter().any(|x| *x > 0.005) || self.sphere_v5 > 0 || self.sphere_v6 > 0
     }
 }
 

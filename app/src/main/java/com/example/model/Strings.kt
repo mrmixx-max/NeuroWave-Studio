@@ -146,6 +146,10 @@ data class Strings(
     val choirName: String, val choirDesc: String,
     val crystalName: String, val crystalDesc: String,
     val bladeName: String, val bladeDesc: String,
+    val divineSpheresKicker: String,
+    val divineSpheresSubtitle: String,
+    val divineSphereOff: String,
+    val divinePillarPrefix: String,
 
     // ------------------------------------------------------------------
     // Programm-Editor
@@ -341,6 +345,10 @@ data class Strings(
             choirName = "Chor-Drone", choirDesc = "Vokalartige Klangfläche mit sanftem Vibrato",
             crystalName = "Kristall-Klang", crystalDesc = "Hohe Teiltonen mit zufälligem Schimmern",
             bladeName = "Blade-Runner-Fläche", bladeDesc = "Detunetes Analog-Pad mit Filter-Sweep, Subbass, Glocken und Regen",
+            divineSpheresKicker = "GÖTTLICHE KLANGSPHÄREN (VOL. 6)",
+            divineSpheresSubtitle = "36 reine Naturton-Sphären mit Kathedral-Shimmer-Hall und 1,5 s Equal-Power-Überblendung.",
+            divineSphereOff = "Aus",
+            divinePillarPrefix = "Säule",
 
             editorKicker = "PROGRAMM-STUDIO",
             editorNewProgram = "Eigenes Programm erstellen",
@@ -495,6 +503,10 @@ data class Strings(
             choirName = "Choir drone", choirDesc = "Vocal-like pad with gentle vibrato",
             crystalName = "Crystal sound", crystalDesc = "High partials with random shimmer",
             bladeName = "Blade Runner pad", bladeDesc = "Detuned analogue pad with filter sweep, sub-bass, bells and rain",
+            divineSpheresKicker = "DIVINE SOUND SPHERES (VOL. 6)",
+            divineSpheresSubtitle = "36 pure just-intonation spheres with cathedral shimmer reverb and 1.5 s equal-power crossfade.",
+            divineSphereOff = "Off",
+            divinePillarPrefix = "Pillar",
 
             editorKicker = "PROGRAM STUDIO",
             editorNewProgram = "Create your own program",
