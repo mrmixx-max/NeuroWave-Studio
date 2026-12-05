@@ -163,7 +163,9 @@ object PackPrograms {
                 carrierHz = ph.carrierHz
             )
         },
-        defaultAmbientSound = DefaultAmbientSound.CELESTIAL_PAD
+        defaultAmbientSound = DefaultAmbientSound.CELESTIAL_PAD,
+        // Vol. 5: das Programm ist 1:1 an seine Klangsphäre gebunden.
+        droneSphereIndex = sphere.ordinal + 1
     )
 
     /**

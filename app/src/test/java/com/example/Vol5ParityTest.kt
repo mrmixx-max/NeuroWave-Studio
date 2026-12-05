@@ -2,6 +2,7 @@ package com.example
 
 import com.example.audio.DarkSpaceDroneEngineV5
 import com.example.audio.DarkSpaceDroneV5
+import com.example.audio.DarkSpaceSampleAdapterV5
 import com.example.audio.PresetsV5Data
 import com.example.data.BuiltInBrainwavePrograms
 import com.example.model.PackPrograms
@@ -124,6 +125,48 @@ class Vol5ParityTest {
             var peak = 0f
             for (i in settle until l.size) peak = maxOf(peak, maxOf(abs(l[i]), abs(r[i])))
             assertEquals("${d.id}: Mute-Peak $peak", 0f, peak, 0f)
+        }
+    }
+
+    @Test
+    fun `jedes Vol-5-Programm traegt seine Klangsphaere`() {
+        val programme = BuiltInBrainwavePrograms.all.filter { it.id.startsWith(PackPrograms.V5_PREFIX) }
+        assertEquals("Vol.-5-Programme in der Bibliothek", 30, programme.size)
+        for (p in programme) {
+            assertTrue(
+                "${p.id}: Sphaerenindex fehlt",
+                p.droneSphereIndex in 1..DarkSpaceDroneV5.ALL.size
+            )
+        }
+        // 1:1 gegen die Datenquelle
+        for (preset in PresetsV5Data.ALL) {
+            val programm = programme.firstOrNull { it.id == PackPrograms.V5_PREFIX + preset.id }
+                ?: error("${preset.id}: nicht in der Bibliothek")
+            assertEquals(
+                "${preset.id}: Sphaerenindex",
+                preset.sphere.ordinal + 1,
+                programm.droneSphereIndex
+            )
+        }
+    }
+
+    @Test
+    fun `der Sample-Adapter liefert fuer jede Sphaere ein Signal`() {
+        val adapter = DarkSpaceSampleAdapterV5(48_000)
+        for (sphere in DarkSpaceDroneV5.ALL) {
+            adapter.setSphere(sphere)
+            adapter.setAmbientMuted(false)
+            adapter.setAmbientDb(0f)
+            var summe = 0.0
+            var endlich = true
+            repeat(96_000) {
+                adapter.nextSample()
+                summe += abs(adapter.outL.toDouble())
+                if (!adapter.outL.isFinite() || !adapter.outR.isFinite()) endlich = false
+            }
+            assertTrue("${sphere.id}: Zugriff auf die Sphaere", adapter.currentSphere == sphere)
+            assertTrue("${sphere.id}: kein Signal", summe > 1e-6)
+            assertTrue("${sphere.id}: kein endliches Signal", endlich)
         }
     }
 }

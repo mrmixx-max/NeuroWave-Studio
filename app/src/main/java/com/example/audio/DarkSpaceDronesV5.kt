@@ -912,3 +912,44 @@ class DarkSpaceDroneEngineV5(
         busLpR.reset()
     }
 }
+
+
+/** Zero-Allocation Block-zu-Sample-Adapter für [AudioEngine] (Android Echtzeit-Thread). */
+class DarkSpaceSampleAdapterV5(
+    sampleRate: Int = DarkSpaceDroneEngineV5.SAMPLE_RATE
+) {
+    private val engine = DarkSpaceDroneEngineV5(sampleRate)
+    private val bufL = FloatArray(DarkSpaceDroneEngineV5.CHUNK_FRAMES)
+    private val bufR = FloatArray(DarkSpaceDroneEngineV5.CHUNK_FRAMES)
+    private var cursor = DarkSpaceDroneEngineV5.CHUNK_FRAMES
+
+    var outL: Float = 0f
+        private set
+    var outR: Float = 0f
+        private set
+
+    val currentSphere: DarkSpaceDroneV5 get() = engine.currentSphere()
+
+    fun setSphere(sphere: DarkSpaceDroneV5) = engine.setSphere(sphere)
+    fun setAmbientDb(db: Float) = engine.setAmbientDb(db)
+    fun setAmbientMuted(muted: Boolean) = engine.setAmbientMuted(muted)
+
+    fun nextSample() {
+        if (cursor >= DarkSpaceDroneEngineV5.CHUNK_FRAMES) {
+            engine.render(bufL, bufR, DarkSpaceDroneEngineV5.CHUNK_FRAMES)
+            cursor = 0
+        }
+        outL = bufL[cursor]
+        outR = bufR[cursor]
+        cursor++
+    }
+
+    fun reset() {
+        engine.reset()
+        bufL.fill(0f)
+        bufR.fill(0f)
+        cursor = DarkSpaceDroneEngineV5.CHUNK_FRAMES
+        outL = 0f
+        outR = 0f
+    }
+}

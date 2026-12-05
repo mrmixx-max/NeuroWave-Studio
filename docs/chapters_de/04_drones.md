@@ -55,6 +55,6 @@
 
 <p><b>23. Goldener Kosmos · 414,2 Hz.</b> Die Teiltöne 256, 384, 414,2 und 512 Hertz. Das Verhältnis von 414,2 zu 256 Hertz beträgt rund 1,618 — der goldene Schnitt, hörbar gemacht. Für Flow, der sich nicht anstrengt.</p>
 
-<div class="callout info"><strong>Die Wahl der Sphäre:</strong> Unter Windows wählst du sie im Bereich „DARK-SPACE-SPHÄREN (VOL. 5)“; der Eintrag „Aus“ schaltet sie ab. Der Hinweis dort lautet: „Eigener Bus, unabhängig von den Klangwelten oben.“ Ein Programm setzt beim Laden seine Sphäre; danach kannst du sie bei jedem Programm frei wechseln. Der Bestand der dreißig Vol.-5-Programme ordnet 22 der 23 Sphären mindestens einem Programm zu. Nur die Monolith-Glocken bleiben ohne Programm.</div>
+<div class="callout info"><strong>Die Wahl der Sphäre:</strong> Auf beiden Plattformen wählst du sie im Mixer. Unter Windows heißt der Bereich „DARK-SPACE-SPHÄREN (VOL. 5)“, auf Android „VOL. 5 — DARK SPACE DRONES“; der Eintrag „Aus“ schaltet sie ab. Der Windows-Hinweis dort lautet: „Eigener Bus, unabhängig von den Klangwelten oben.“ Ein Programm setzt beim Laden seine Sphäre; danach kannst du sie bei jedem Programm frei wechseln. Der Bestand der dreißig Vol.-5-Programme ordnet 22 der 23 Sphären mindestens einem Programm zu. Nur die Monolith-Glocken bleiben ohne Programm.</div>
 
 <div class="endline">— Ende von Kapitel 4 —</div>

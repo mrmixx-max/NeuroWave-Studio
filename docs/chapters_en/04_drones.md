@@ -55,6 +55,6 @@
 
 <p><b>23. Golden Cosmos · 414.2 Hz.</b> The partials 256, 384, 414.2 and 512 hertz. The ratio of 414.2 to 256 hertz is about 1.618 — the golden ratio, made audible. For flow that does not strain.</p>
 
-<div class="callout info"><strong>Choosing the sphere:</strong> Under Windows you choose it in the section “DARK SPACE SPHERES (VOL. 5)”; the entry “Off” switches it off. The hint there reads: “Independent bus, separate from the soundscapes above.” A programme sets its sphere when it is loaded; afterwards you can change it freely, whichever programme is loaded. The thirty Vol. 5 programmes assign 22 of the 23 spheres to at least one programme each; only the Monolith Bells remain without one.</div>
+<div class="callout info"><strong>Choosing the sphere:</strong> On both platforms you choose it in the Mixer. Under Windows the section is called “DARK SPACE SPHERES (VOL. 5)”, on Android “VOL. 5 — DARK SPACE DRONES”; the entry “Off” switches it off. The Windows hint there reads: “Independent bus, separate from the soundscapes above.” A programme sets its sphere when it is loaded; afterwards you can change it freely, whichever programme is loaded. The thirty Vol. 5 programmes assign 22 of the 23 spheres to at least one programme each; only the Monolith Bells remain without one.</div>
 
 <div class="endline">— End of Chapter 4 —</div>

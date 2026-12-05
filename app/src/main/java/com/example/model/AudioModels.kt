@@ -331,7 +331,9 @@ data class BrainwavePreset(
     /** Englische Beschreibung. Leer bedeutet: [description] gilt für beide Sprachen. */
     val descriptionEn: String = "",
     /** Vol. 6: 1-basierter Index der gekoppelten DivineSphereV6 (0 = keine). */
-    val divineSphereIndex: Int = 0
+    val divineSphereIndex: Int = 0,
+    /** Vol. 5 Dark Space Drone (1-basiert, 0 = aus, 1..23). */
+    val droneSphereIndex: Int = 0
 ) {
     /** Anzeigename in der gewählten Sprache, mit Rückfall auf Deutsch. */
     fun name(lang: Lang): String =
@@ -391,7 +393,9 @@ data class AmbientLayers(
     /** Blade-Runner-/Cyberpunk-Fläche (Analog-Pad, Filter-Sweep, Sub, Glocken) */
     val cyberpunk: Float = 0.0f,
     /** Vol. 6: 1-basierter Index einer aktiven Göttlichen Klangsphäre (0 = Aus, 1..36). */
-    val divineSphereIndex: Int = 0
+    val divineSphereIndex: Int = 0,
+    /** Vol. 5 Dark Space Drone (1-basiert, 0 = aus, 1..23). */
+    val droneSphereIndex: Int = 0
 ) {
     val hasActiveSound: Boolean
         get() = ocean > 0.005f || rain > 0.005f || wind > 0.005f || fire > 0.005f ||
@@ -399,7 +403,7 @@ data class AmbientLayers(
             aetherHarp > 0.005f || templeBowls > 0.005f || harmonicDrone > 0.005f ||
             spaceDrone > 0.005f || monochord > 0.005f || cathedralOrgan > 0.005f ||
             deepGong > 0.005f || choirDrone > 0.005f || crystal > 0.005f ||
-            cyberpunk > 0.005f || divineSphereIndex > 0
+            cyberpunk > 0.005f || divineSphereIndex > 0 || droneSphereIndex > 0
 }
 
 data class MixerState(

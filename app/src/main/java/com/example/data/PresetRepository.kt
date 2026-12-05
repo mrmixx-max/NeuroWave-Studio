@@ -251,6 +251,7 @@ class PresetRepository(private val context: Context) {
             put("defaultAmbientSound", p.defaultAmbientSound.name)
             put("defaultCrossfade", p.defaultCrossfade.toDouble())
             if (p.divineSphereIndex > 0) put("divineSphereIndex", p.divineSphereIndex)
+            if (p.droneSphereIndex > 0) put("droneSphereIndex", p.droneSphereIndex)
             put("stages", stagesArr)
         }
     }
@@ -269,6 +270,7 @@ class PresetRepository(private val context: Context) {
             .getOrDefault(DefaultAmbientSound.CELESTIAL_PAD)
         val crossfade = obj.optDouble("defaultCrossfade", 0.0).toFloat().coerceIn(-1f, 1f)
         val divineSphereIndex = obj.optInt("divineSphereIndex", 0).coerceIn(0, 36)
+        val droneSphereIndex = obj.optInt("droneSphereIndex", 0).coerceIn(0, 23)
         val stagesArr = obj.optJSONArray("stages") ?: return null
         val stages = buildList {
             for (i in 0 until stagesArr.length()) {
@@ -300,7 +302,8 @@ class PresetRepository(private val context: Context) {
             stages = stages,
             defaultAmbientSound = ambient,
             defaultCrossfade = crossfade,
-            divineSphereIndex = divineSphereIndex
+            divineSphereIndex = divineSphereIndex,
+            droneSphereIndex = droneSphereIndex
         )
     }
 }

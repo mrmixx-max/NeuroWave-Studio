@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.audio.AudioEngine
 import com.example.audio.AudioEngineService
 import com.example.audio.AudioExporter
+import com.example.audio.DarkSpaceDroneV5
 import com.example.audio.DivineSphereV6
 import com.example.audio.RecordFormat
 import com.example.audio.DspParams
@@ -511,6 +512,19 @@ class NeuroWaveViewModel(application: Application) : AndroidViewModel(applicatio
         pushToEngine()
     }
 
+    /** Wählt eine der 23 Dark Space Drones (Vol. 5) aus (0 = Aus, 1..23). */
+    fun setDroneSphere(oneBasedIndex: Int) {
+        val clamped = oneBasedIndex.coerceIn(0, DarkSpaceDroneV5.ALL.size)
+        _uiState.update { state ->
+            state.copy(
+                ambientLayers = state.ambientLayers.copy(droneSphereIndex = clamped),
+                activeSceneId = null,
+                mixer = if (clamped > 0) state.mixer.copy(ambientMuted = false) else state.mixer
+            )
+        }
+        pushToEngine()
+    }
+
     /** Wählt eine der 36 Göttlichen Klangsphären (Vol. 6) aus (0 = Aus, 1..36). */
     fun setDivineSphere(oneBasedIndex: Int) {
         val clamped = oneBasedIndex.coerceIn(0, DivineSphereV6.COUNT)
@@ -684,6 +698,13 @@ class NeuroWaveViewModel(application: Application) : AndroidViewModel(applicatio
                         templeBowls = 0f,
                         divineSphereIndex = program.divineSphereIndex
                     )
+                } else if (program.droneSphereIndex in 1..DarkSpaceDroneV5.ALL.size) {
+                    AmbientLayers(
+                        ocean = 0f,
+                        celestialPad = 0f,
+                        templeBowls = 0f,
+                        droneSphereIndex = program.droneSphereIndex
+                    )
                 } else {
                     program.defaultAmbientSound.toAmbientLayers()
                 },
@@ -692,6 +713,7 @@ class NeuroWaveViewModel(application: Application) : AndroidViewModel(applicatio
                     crossfader = program.defaultCrossfade,
                     toneMuted = false,
                     ambientMuted = program.divineSphereIndex == 0 &&
+                        program.droneSphereIndex == 0 &&
                         program.defaultAmbientSound == DefaultAmbientSound.NONE
                 ),
                 timerConfig = state.timerConfig.copy(

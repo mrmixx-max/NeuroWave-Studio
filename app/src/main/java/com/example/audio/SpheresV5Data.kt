@@ -41,5 +41,9 @@ enum class DarkSpaceDroneV5(
 
         fun fromId(id: String): DarkSpaceDroneV5? =
             ALL.firstOrNull { it.id == id || it.name == id }
+
+        /** 1-basierter Zugriff wie bei Vol. 6: 0 = aus, 1..23 = Sphäre. */
+        fun fromOneBased(id: Int): DarkSpaceDroneV5? =
+            if (id in 1..ALL.size) ALL[id - 1] else null
     }
 }

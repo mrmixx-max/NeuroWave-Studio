@@ -51,6 +51,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
+import com.example.audio.DarkSpaceDroneV5
 import com.example.audio.DivineSphereV6
 import com.example.model.LunarSightCatalog
 import com.example.model.OscilloscopeSnapshot
@@ -363,6 +364,131 @@ fun MixerAmbientScreen(
                                 fontFamily = JetBrainsMonoFontFamily,
                                 fontSize = 11.sp,
                                 color = if (active) imperialGold else TextMuted
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // 3c. Vol. 5 — Dark Space Drones (23 Klangsphären)
+        item {
+            val droneAccent = Color(0xFF9FD4FF)
+            val activeDrone = DarkSpaceDroneV5.fromOneBased(layers.droneSphereIndex)
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(ObsidianCard)
+                    .border(
+                        width = if (activeDrone != null) 1.5.dp else 1.dp,
+                        color = if (activeDrone != null) droneAccent.copy(alpha = 0.72f) else droneAccent.copy(alpha = 0.28f),
+                        shape = RoundedCornerShape(22.dp)
+                    )
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.GraphicEq,
+                            contentDescription = null,
+                            tint = droneAccent,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Text(
+                            text = "VOL. 5 \u2014 DARK SPACE DRONES",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = droneAccent,
+                            letterSpacing = 1.sp
+                        )
+                    }
+                    if (activeDrone != null) {
+                        Text(
+                            text = "${activeDrone.hz} Hz",
+                            fontFamily = JetBrainsMonoFontFamily,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = droneAccent
+                        )
+                    }
+                }
+                Text(
+                    text = activeDrone?.label(s.isEnglish)
+                        ?: if (s.isEnglish) "Twenty-three dark drones from 125 to 852 Hz."
+                        else "Dreiundzwanzig dunkle Sphären von 125 bis 852 Hz.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (activeDrone != null) TextPrimary else TextSecondary
+                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    val isOff = layers.droneSphereIndex == 0
+                    Column(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(if (isOff) ObsidianBase else ObsidianBase.copy(alpha = 0.45f))
+                            .border(
+                                width = if (isOff) 1.5.dp else 1.dp,
+                                color = if (isOff) TextSecondary else ObsidianBorder,
+                                shape = RoundedCornerShape(14.dp)
+                            )
+                            .clickable { viewModel.setDroneSphere(0) }
+                            .padding(horizontal = 14.dp, vertical = 12.dp)
+                            .testTag("drone_sphere_picker_0")
+                    ) {
+                        Text(
+                            text = s.divineSphereOff,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = if (isOff) TextPrimary else TextMuted,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            text = "0 / 23",
+                            fontFamily = JetBrainsMonoFontFamily,
+                            fontSize = 11.sp,
+                            color = TextMuted
+                        )
+                    }
+                    DarkSpaceDroneV5.ALL.forEach { sphere ->
+                        val oneBased = sphere.ordinal + 1
+                        val active = layers.droneSphereIndex == oneBased
+                        Column(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(
+                                    if (active) droneAccent.copy(alpha = 0.22f) else ObsidianBase.copy(alpha = 0.55f)
+                                )
+                                .border(
+                                    width = if (active) 1.5.dp else 1.dp,
+                                    color = if (active) droneAccent else ObsidianBorder,
+                                    shape = RoundedCornerShape(14.dp)
+                                )
+                                .clickable { viewModel.setDroneSphere(oneBased) }
+                                .padding(horizontal = 14.dp, vertical = 12.dp)
+                                .testTag("drone_sphere_picker_$oneBased")
+                        ) {
+                            Text(
+                                text = "$oneBased. ${sphere.label(s.isEnglish)}",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = if (active) Color.White else TextPrimary,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                text = "${sphere.hz} Hz",
+                                fontFamily = JetBrainsMonoFontFamily,
+                                fontSize = 11.sp,
+                                color = if (active) droneAccent else TextMuted
                             )
                         }
                     }

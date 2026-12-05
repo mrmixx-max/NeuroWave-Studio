@@ -440,6 +440,8 @@ object AudioEngine {
         val ambientPlayer = AmbientSynthesizer(SAMPLE_RATE)
         val divineSpherePlayer = DivineSphereSampleAdapterV6(SAMPLE_RATE)
         divineSpherePlayer.setAmbientMuted(true)
+        val droneSpherePlayer = DarkSpaceSampleAdapterV5(SAMPLE_RATE)
+        droneSpherePlayer.setAmbientMuted(true)
 
         // Dual phase-continuous oscillator accumulators (Oscillator L & Oscillator R)
         var oscPhaseL = 0.0
@@ -516,6 +518,25 @@ object AudioEngine {
                     divineSpherePlayer.setAmbientDb(ambDb)
                 } else {
                     divineSpherePlayer.setAmbientMuted(true)
+                }
+                // Vol. 5 Dark Space Drones (Zero-Allocation Echtzeit-Adapter).
+                // Gleiches Muster wie Vol. 6: der Regler ist linear, die Engine
+                // erwartet Dezibel.
+                val activeDroneSphere = DarkSpaceDroneV5.fromOneBased(p.ambientLayers.droneSphereIndex)
+                if (activeDroneSphere != null) {
+                    droneSpherePlayer.setSphere(activeDroneSphere)
+                    val droneMuted = ambientMutedFlag.get()
+                    val droneLin = Float.fromBits(ambientVolumeBits.get())
+                    val droneDb = if (droneMuted || droneLin <= 0.001f) {
+                        DarkSpaceDroneEngineV5.MIN_DB
+                    } else {
+                        (20.0 * log10(droneLin.toDouble())).toFloat()
+                            .coerceIn(DarkSpaceDroneEngineV5.MIN_DB, 0.0f)
+                    }
+                    droneSpherePlayer.setAmbientMuted(droneMuted)
+                    droneSpherePlayer.setAmbientDb(droneDb)
+                } else {
+                    droneSpherePlayer.setAmbientMuted(true)
                 }
 
                 var sumToneSqL = 0.0
@@ -655,6 +676,11 @@ object AudioEngine {
                         divineSpherePlayer.nextSample()
                         scaledAmbL += divineSpherePlayer.outL.toDouble() * crossGainB * 0.85 * sessionGain
                         scaledAmbR += divineSpherePlayer.outR.toDouble() * crossGainB * 0.85 * sessionGain
+                    }
+                    if (activeDroneSphere != null) {
+                        droneSpherePlayer.nextSample()
+                        scaledAmbL += droneSpherePlayer.outL.toDouble() * crossGainB * 0.85 * sessionGain
+                        scaledAmbR += droneSpherePlayer.outR.toDouble() * crossGainB * 0.85 * sessionGain
                     }
 
                     // Optional Meditation Completion Bell (Tibetan Bowl Resonance)
