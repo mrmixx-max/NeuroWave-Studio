@@ -818,6 +818,87 @@ pub fn divine_presets_v6() -> Vec<DivinePresetV6> {
                 st("Rückkehr zur Erde", "Return to Earth", 5, 7.83, 7.83, 120.375, 0.5, false),
             ],
         },
+        DivinePresetV6 {
+            id: "diamant_logos_resonanz",
+            pillar: 6,
+            title: "Diamant-Logos-Resonanz / Göttlicher Kanal",
+            title_en: "Diamond-Logos Resonance / Divine Channel",
+            tagline: "Tiefe 6-Hz-Stille in 40-Hz-Kronen-Licht über 741-Hz-Shimmer",
+            tagline_en: "Deep 6 Hz stillness to 40 Hz crown light",
+            category: ProgramCategory::Goettlich,
+            description: "Öffnet den weiten kathedralen Raum kontemplativer Klarheit: zwölf Minuten Sinken auf 6 Hz Theta, fünfzehn Minuten leuchtende 40-Hz-Gamma-Kohärenz im Diamant-Logos und geerdete Rückkehr auf 7,83 Hz.",
+            description_en: "Opens the vast cathedral space of contemplative clarity: twelve minutes descending to 6 Hz theta, fifteen minutes of luminous 40 Hz gamma coherence in Diamond Logos, and grounded return at 7.83 Hz.",
+            method: EntrainmentMode::Hybrid,
+            carrier_wave: DivineCarrierWaveV6::HarmonicWarm,
+            sphere: DivineSphereV6::SCHOPFER_KANAL_741,
+            ambient_db: -14.0,
+            stages: vec![
+                st("Öffnung zur Stille", "Opening to Stillness", 8, 10.5, 10.5, 741.0, 0.5, false),
+                st("Theta-Abstieg", "Theta Descent", 15, 5.5, 5.5, 741.0, 0.5, false),
+                st("40-Hz-Kronen-Licht", "40 Hz Crown Light", 10, 40.0, 40.0, 741.0, 0.5, true),
+                st("Schumann-Erdung", "Schumann Grounding", 7, 7.83, 10.0, 741.0, 0.5, false),
+            ],
+        },
+        DivinePresetV6 {
+            id: "aura_solaris_alchemie",
+            pillar: 6,
+            title: "Aura-Solaris-Alchemie / Fülle-Ausrichtung",
+            title_en: "Aura-Solaris Alchemy / Abundance Alignment",
+            tagline: "Monaurale 7,83-Hz-Erdung über 528-Hz-Schöpfer-Licht",
+            tagline_en: "Monaural 7.83 Hz grounding over 528 Hz creator light",
+            category: ProgramCategory::Goettlich,
+            description: "Bringt Lebenswerk und innere Berufung auf eine einzige Achse: im 528-Hz-Aura-Solaris-Shimmer vertieft sich die Frage bei 6,5 Hz Theta, 14 Hz richten den Alltag danach aus.",
+            description_en: "Aligns life's work and deepest calling on a single axis: within 528 Hz Aura Solaris shimmer, 6.5 Hz theta deepens inquiry, 14 Hz orders daily direction.",
+            method: EntrainmentMode::Monaural,
+            carrier_wave: DivineCarrierWaveV6::Sine,
+            sphere: DivineSphereV6::FULLE_RESONANZ_528,
+            ambient_db: -13.0,
+            stages: vec![
+                st("Schumann-Anker", "Schumann Anchor", 10, 7.83, 7.83, 528.0, 0.5, false),
+                st("Theta-Suggestibilität", "Theta Suggestibility", 12, 6.5, 6.5, 528.0, 0.5, false),
+                st("Alpha-Verankerung", "Alpha Anchoring", 8, 10.5, 10.5, 528.0, 0.5, false),
+            ],
+        },
+        DivinePresetV6 {
+            id: "andromeda_kammer",
+            pillar: 6,
+            title: "Andromeda-Kammer / Hemisphären-Harmonie",
+            title_en: "Andromeda Chamber / Hemispheric Harmony",
+            tagline: "Bilaterale 3D-Balance auf 432-Hz-Astral-Schachbrett",
+            tagline_en: "Bilateral 3D balance on 432 Hz Astral Chessboard",
+            category: ProgramCategory::Goettlich,
+            description: "Erzeugt spürbare, ruhige Gravitas noch vor dem ersten Wort: bilaterale 3D-Weite auf 432 Hz senkt Nervosität auf 13 Hz, baut souveräne Präsenz auf und hebt die Ausstrahlung in wache Führungenergie.",
+            description_en: "Cultivates unmistakable calm gravitas before a single word is spoken: bilateral 3D width on 432 Hz eases tension to 13 Hz, builds steady presence, and elevates radiance into alert command.",
+            method: EntrainmentMode::Bilateral,
+            carrier_wave: DivineCarrierWaveV6::HarmonicWarm,
+            sphere: DivineSphereV6::HEMISPHAEREN_KLANG_432,
+            ambient_db: -14.0,
+            stages: vec![
+                st("SMR-Zentrierung", "SMR Centering", 10, 13.0, 13.0, 432.0, 0.5, false),
+                st("Theta-Schwelle", "Theta Threshold", 12, 4.0, 4.0, 432.0, 0.5, false),
+                st("Alpha-Integration", "Alpha Integration", 8, 10.5, 10.5, 432.0, 0.5, false),
+            ],
+        },
+        DivinePresetV6 {
+            id: "obsidian_nebel_schlaf",
+            pillar: 6,
+            title: "Obsidian-Nebel-Schlaf / Erebus-Regeneration",
+            title_en: "Obsidian-Nebula Sleep / Erebus Regeneration",
+            tagline: "Isochroner 1,5-Hz-Delta-Abstieg auf 174-Hz-Eisernen Thron",
+            tagline_en: "Isochronic 1.5 Hz delta descent on 174 Hz Iron Throne",
+            category: ProgramCategory::Goettlich,
+            description: "Geleitet den Geist behutsam in tiefsten, traumlosen Erholungsschlaf: von 10 Hz Alpha über 1,5 Hz Delta bis in zwölf Minuten samtige 0,3-Hz-Tiefstfrequenz unter warmem 174-Hz-Drone.",
+            description_en: "Escorts the mind smoothly into profound, restorative deep sleep: descending from 10 Hz alpha via 1.5 Hz delta into twelve minutes of velvety 0.3 Hz slow-wave stillness under a warm 174 Hz drone.",
+            method: EntrainmentMode::Isochronic,
+            carrier_wave: DivineCarrierWaveV6::Triangle,
+            sphere: DivineSphereV6::EREBUS_SCHATTEN_174,
+            ambient_db: -14.0,
+            stages: vec![
+                st("Alpha-Einstieg", "Alpha Entry", 8, 10.0, 10.0, 174.0, 0.5, false),
+                st("Delta-Abstieg", "Delta Descent", 20, 1.5, 1.5, 174.0, 0.5, false),
+                st("Epsilon-Stille", "Epsilon Stillness", 12, 0.3, 0.3, 174.0, 0.5, false),
+            ],
+        },
     ]
 }
 
@@ -827,11 +908,11 @@ mod tests {
     use std::collections::HashSet;
 
     #[test]
-    fn genau_36_goettliche_presets_und_1_zu_1_sphaeren() {
+    fn genau_40_goettliche_presets_und_1_zu_1_sphaeren() {
         let all = divine_presets_v6();
-        assert_eq!(all.len(), 36);
+        assert_eq!(all.len(), 40);
         let ids: HashSet<_> = all.iter().map(|p| p.id).collect();
-        assert_eq!(ids.len(), 36);
+        assert_eq!(ids.len(), 40);
         for (idx, p) in all.iter().enumerate() {
             assert_eq!(p.sphere, DivineSphereV6::ALL[idx]);
             assert_eq!(p.category, ProgramCategory::Goettlich);

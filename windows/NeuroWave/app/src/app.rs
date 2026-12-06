@@ -248,7 +248,11 @@ impl NeuroWaveApp {
         let fout = self.settings.timer.fade_out_seconds.max(1) as f32;
         let mut gain = 1.0f32;
         if self.playing {
-            if self.elapsed < fin {
+            // Direkt nach dem Start (elapsed == 0) sofort volle Lautstärke,
+            // kein stummer Fade-In-Anfang mehr.
+            if self.elapsed <= 0.0 {
+                gain = 1.0;
+            } else if self.elapsed < fin {
                 gain = (self.elapsed / fin).clamp(0.0, 1.0);
             }
             if !self.settings.timer.infinite {
@@ -383,6 +387,10 @@ impl NeuroWaveApp {
             self.bell_env = 0.0;
             let name = p.name(self.lang()).to_string();
             self.status = format!("{}: {}", self.tr().st_program_loaded, name);
+            // Automatisch starten, sobald ein Preset geladen wird (sofern nicht schon laufend)
+            if !self.playing {
+                self.toggle_play();
+            }
         }
     }
 
@@ -1417,6 +1425,7 @@ impl NeuroWaveApp {
         ui.add_space(6.0);
 
         let mut load: Option<String> = None;
+        let mut do_toggle: Option<String> = None;
         egui::ScrollArea::vertical()
             .auto_shrink([false, false])
             .show(ui, |ui| {
@@ -1436,6 +1445,25 @@ impl NeuroWaveApp {
                                 .color(if is_active { accent } else { theme::TEXT_PRIMARY });
                             if ui.button(title).clicked() {
                                 load = Some(p.id.clone());
+                            }
+                            // Direkter Play-Button neben jedem Preset: lädt und startet sofort
+                            let already_playing_this = self.playing
+                                && self.active_program.as_deref() == Some(p.id.as_str());
+                            let play_label = if already_playing_this { "⏸ Pause" } else { "▶ Start" };
+                            let play_btn = egui::Button::new(
+                                RichText::new(play_label)
+                                    .size(13.0)
+                                    .color(if already_playing_this { Color32::ORANGE } else { accent }),
+                            )
+                            .min_size(egui::vec2(70.0, 32.0));
+                            if ui.add(play_btn).clicked() {
+                                if already_playing_this {
+                                    // Dieses Preset spielt bereits → nur pausieren/fortsetzen, nicht neu laden
+                                    do_toggle = Some(p.id.clone());
+                                } else {
+                                    load = Some(p.id.clone());
+                                    // load_program startet die Wiedergabe automatisch (siehe Fix oben)
+                                }
                             }
                             ui.with_layout(
                                 egui::Layout::right_to_left(egui::Align::Center),
@@ -1513,6 +1541,10 @@ impl NeuroWaveApp {
                     ui.add_space(4.0);
                 }
             });
+
+        if let Some(id) = do_toggle {
+            self.toggle_play();
+        }
 
         if let Some(id) = load {
             self.load_program(&id);
@@ -1782,6 +1814,7 @@ impl eframe::App for NeuroWaveApp {
     }
 
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
+        self.engine.shutdown();
         self.save_settings();
     }
 }

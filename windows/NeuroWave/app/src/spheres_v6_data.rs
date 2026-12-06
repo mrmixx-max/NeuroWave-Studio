@@ -43,12 +43,15 @@ pub enum DivineSphereV6 {
     MONOLITH_GLOCKEN_852 = 33,
     ASTRAL_TEMPEL_852 = 34,
     EWIGE_ACHSE_136 = 35,
-}
+    SCHOPFER_KANAL_741 = 36,
+    FULLE_RESONANZ_528 = 37,
+    HEMISPHAEREN_KLANG_432 = 38,
+    EREBUS_SCHATTEN_174 = 39,}
 
 impl DivineSphereV6 {
-    pub const COUNT: usize = 36;
+    pub const COUNT: usize = 40;
 
-    pub const ALL: [DivineSphereV6; 36] = [
+    pub const ALL: [DivineSphereV6; 40] = [
         Self::ASTRAL_SCHACHBRETT_432,
         Self::OMNISCIENCE_HALO_741,
         Self::DIAMANT_LOGOS_741,
@@ -85,6 +88,10 @@ impl DivineSphereV6 {
         Self::MONOLITH_GLOCKEN_852,
         Self::ASTRAL_TEMPEL_852,
         Self::EWIGE_ACHSE_136,
+        Self::SCHOPFER_KANAL_741,
+        Self::FULLE_RESONANZ_528,
+        Self::HEMISPHAEREN_KLANG_432,
+        Self::EREBUS_SCHATTEN_174,
     ];
 
     pub const fn index(self) -> usize {
@@ -137,6 +144,10 @@ impl DivineSphereV6 {
             Self::MONOLITH_GLOCKEN_852 => 6,
             Self::ASTRAL_TEMPEL_852 => 6,
             Self::EWIGE_ACHSE_136 => 6,
+            Self::SCHOPFER_KANAL_741 => 6,
+            Self::FULLE_RESONANZ_528 => 6,
+            Self::HEMISPHAEREN_KLANG_432 => 6,
+            Self::EREBUS_SCHATTEN_174 => 6,
         }
     }
 
@@ -178,6 +189,10 @@ impl DivineSphereV6 {
             Self::MONOLITH_GLOCKEN_852 => 852.0,
             Self::ASTRAL_TEMPEL_852 => 852.0,
             Self::EWIGE_ACHSE_136 => 136.1,
+            Self::SCHOPFER_KANAL_741 => 741.0,
+            Self::FULLE_RESONANZ_528 => 528.0,
+            Self::HEMISPHAEREN_KLANG_432 => 432.0,
+            Self::EREBUS_SCHATTEN_174 => 174.0,
         }
     }
 
@@ -219,6 +234,10 @@ impl DivineSphereV6 {
             Self::MONOLITH_GLOCKEN_852 => "Monolith-Glocken 852",
             Self::ASTRAL_TEMPEL_852 => "Astral-Tempel 852",
             Self::EWIGE_ACHSE_136 => "Ewige Achse 136",
+            Self::SCHOPFER_KANAL_741 => "Schöpfer-Kanal 741",
+            Self::FULLE_RESONANZ_528 => "Fülle-Resonanz 528",
+            Self::HEMISPHAEREN_KLANG_432 => "Hemisphären-Klang 432",
+            Self::EREBUS_SCHATTEN_174 => "Erebus-Schatten 174",
         }
     }
 
@@ -260,6 +279,10 @@ impl DivineSphereV6 {
             Self::MONOLITH_GLOCKEN_852 => "Monolith Bells 852",
             Self::ASTRAL_TEMPEL_852 => "Astral Temple 852",
             Self::EWIGE_ACHSE_136 => "Eternal Axis 136",
+            Self::SCHOPFER_KANAL_741 => "Creator Channel 741",
+            Self::FULLE_RESONANZ_528 => "Abundance Resonance 528",
+            Self::HEMISPHAEREN_KLANG_432 => "Hemispheric Sound 432",
+            Self::EREBUS_SCHATTEN_174 => "Erebus Shadow 174",
         }
     }
 
@@ -305,6 +328,10 @@ impl DivineSphereV6 {
             Self::MONOLITH_GLOCKEN_852 => "tibetan_singing_bowl_modal_12s_decay_852",
             Self::ASTRAL_TEMPEL_852 => "ultra_slow_stereo_phase_mist_852",
             Self::EWIGE_ACHSE_136 => "cosmic_deep_axis_epsilon_infinity_136",
+            Self::SCHOPFER_KANAL_741 => "precision_bandpass_breath_002hz_741_pillar6",
+            Self::FULLE_RESONANZ_528 => "glass_harmonica_6s_swell_528_pillar6",
+            Self::HEMISPHAEREN_KLANG_432 => "just_intonation_5_harmonics_cathedral_fdn_432_pillar6",
+            Self::EREBUS_SCHATTEN_174 => "monumental_sub_drone_700hz_analog_lp_174_pillar6",
         }
     }
 
@@ -346,6 +373,10 @@ impl DivineSphereV6 {
             Self::MONOLITH_GLOCKEN_852 => "Prozedurale tibetische Klangschalen (SingingBowlModal auf 213/426/852 Hz) mit 12 s Ausklang.",
             Self::ASTRAL_TEMPEL_852 => "106,5 / 213 / 426 / 852 Hz umhüllt von extrem langsamem Stereo-Phasen-Nebel.",
             Self::EWIGE_ACHSE_136 => "34,025 / 68,05 / 136,1 Hz kosmische Tiefen-Achse für die Stille der Epsilon-Unendlichkeit.",
+            Self::SCHOPFER_KANAL_741 => "185,25 / 370,5 / 741 Hz mit kühlem, präzisem Bandpass-Atmen bei 0,02 Hz in Säule VI.",
+            Self::FULLE_RESONANZ_528 => "132 / 264 / 528 Hz getragen von seidigen Glasharmonika-Wellen mit 6-Sekunden-Swell für Säule VI.",
+            Self::HEMISPHAEREN_KLANG_432 => "54 / 108 / 216 / 432 / 648 Hz im kristallklaren Kathedral-FDN-Hall für Säule VI.",
+            Self::EREBUS_SCHATTEN_174 => "Monumentaler Sub-Drone (43,5 / 87 / 174 / 261 Hz) mit warmem 700-Hz-Analog-Lowpass für Säule VI.",
         }
     }
 
@@ -387,6 +418,10 @@ impl DivineSphereV6 {
             Self::MONOLITH_GLOCKEN_852 => "Procedural Tibetan singing bowls (SingingBowlModal on 213/426/852 Hz) with a 12 s decay.",
             Self::ASTRAL_TEMPEL_852 => "106.5 / 213 / 426 / 852 Hz enveloped in an ultra-slow stereo phase mist.",
             Self::EWIGE_ACHSE_136 => "34.025 / 68.05 / 136.1 Hz cosmic deep axis built for Epsilon infinity stillness.",
+            Self::SCHOPFER_KANAL_741 => "185.25 / 370.5 / 741 Hz with crisp, precision bandpass breathing at 0.02 Hz in Pillar VI.",
+            Self::FULLE_RESONANZ_528 => "132 / 264 / 528 Hz carried by silky glass harmonica waves with a 6-second swell for Pillar VI.",
+            Self::HEMISPHAEREN_KLANG_432 => "Pure just-intonation sphere (54/108/216/432/648 Hz) inside a crystal-clear cathedral FDN for Pillar VI.",
+            Self::EREBUS_SCHATTEN_174 => "Monumental sub-drone (43.5 / 87 / 174 / 261 Hz) sculpted by a warm 700 Hz analog lowpass for Pillar VI.",
         }
     }
 

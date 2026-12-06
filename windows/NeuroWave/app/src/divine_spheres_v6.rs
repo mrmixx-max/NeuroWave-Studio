@@ -1152,6 +1152,34 @@ impl SphereVoice {
                 let (wl, wr) = self.fdn.process(dl * 0.48, dr * 0.48, 0.82, 0.18, 0.06);
                 ((dl * 0.56 + wl * 0.48) * axis, (dr * 0.56 + wr * 0.48) * axis)
             }
+            S::SCHOPFER_KANAL_741 => {
+                let breath = 0.5 + 0.5 * self.adv_lfo(0, 0.02);
+                let (dl, dr) = self.stack_harmonics(&[185.25, 370.5, 741.0], &[0.18, 0.28, 0.30], 0.16);
+                let (wl, wr) = self.fdn.process(dl * 0.55, dr * 0.55, 0.78, 0.24, 0.18);
+                ((dl * 0.55 + wl * 0.52) * breath, (dr * 0.55 + wr * 0.52) * breath)
+            }
+            S::FULLE_RESONANZ_528 => {
+                let swell = 0.6 + 0.4 * self.adv_lfo(0, 0.167);
+                let (dl, dr) = self.stack_harmonics(&[132.0, 264.0, 528.0], &[0.20, 0.30, 0.35], 0.14);
+                let (wl, wr) = self.fdn.process(dl * 0.50 * swell, dr * 0.50 * swell, 0.80, 0.22, 0.12);
+                (dl * 0.60 + wl * 0.45, dr * 0.60 + wr * 0.45)
+            }
+            S::HEMISPHAEREN_KLANG_432 => {
+                let b = 0.85 + 0.15 * self.adv_lfo(0, 0.024);
+                let (dl, dr) = self.stack_harmonics(
+                    &[54.0, 108.0, 216.0, 432.0, 648.0],
+                    &[0.18, 0.28, 0.30, 0.20, 0.10],
+                    0.16,
+                );
+                let (wl, wr) = self.fdn.process(dl * 0.55, dr * 0.55, 0.78, 0.24, 0.18);
+                ((dl * 0.55 + wl * 0.52) * b, (dr * 0.55 + wr * 0.52) * b)
+            }
+            S::EREBUS_SCHATTEN_174 => {
+                let pulse = 0.7 + 0.3 * self.adv_lfo(0, 0.04);
+                let (dl, dr) = self.stack_harmonics(&[43.5, 87.0, 174.0, 261.0], &[0.25, 0.35, 0.30, 0.15], 0.12);
+                let (wl, wr) = self.fdn.process(dl * 0.45, dr * 0.45, 0.85, 0.15, 0.08);
+                ((dl * 0.50 + wl * 0.55) * pulse, (dr * 0.50 + wr * 0.55) * pulse)
+            }
         }
     }
 }
@@ -1377,12 +1405,12 @@ mod tests {
     use super::*;
 
     #[test]
-    fn alle_36_goettlichen_sphaeren_definiert_und_eindeutig() {
-        assert_eq!(DivineSphereV6::ALL.len(), 36);
+    fn alle_40_goettlichen_sphaeren_definiert_und_eindeutig() {
+        assert_eq!(DivineSphereV6::ALL.len(), 40);
         let mut topos: Vec<&str> = DivineSphereV6::ALL.iter().map(|s| s.topology()).collect();
         topos.sort_unstable();
         topos.dedup();
-        assert_eq!(topos.len(), 36, "Alle 36 Topologien müssen eindeutig sein");
+        assert_eq!(topos.len(), 40, "Alle 40 Topologien müssen eindeutig sein");
     }
 
     #[test]

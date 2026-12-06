@@ -640,21 +640,22 @@ fn v6_sphere_to_scene(s: crate::spheres_v6_data::DivineSphereV6) -> crate::model
     use crate::spheres_v6_data::DivineSphereV6 as S;
     match s {
         S::ASTRAL_SCHACHBRETT_432 | S::MAJESTAET_FEUER_396 | S::MATERIE_VERDICHTUNG_417
-        | S::KUNDALINI_STROM_963 => A::HarmonicDrone,
+        | S::KUNDALINI_STROM_963 | S::HEMISPHAEREN_KLANG_432 => A::HarmonicDrone,
         S::OMNISCIENCE_HALO_741 | S::SEELEN_SPIEGEL_852 | S::VENUS_DIPLOMATIE_639
         | S::AURA_SOLARIS_528 | S::SCHOEPFER_LICHT_528 | S::PHI_SYNCHRONIZITAET_414
         | S::PULSAR_REGENERATION_285 => A::CelestialPad,
         S::DIAMANT_LOGOS_741 | S::AKASHA_ARCHIV_528 | S::SCHWERT_DER_KLARHEIT_528
-        | S::EWIGE_JUGEND_528 => A::Crystal,
+        | S::EWIGE_JUGEND_528 | S::SCHOPFER_KANAL_741 => A::Crystal,
         S::PARADOX_AETHER_417 | S::NULLPUNKT_STILLE_963 | S::HERMETISCHE_LEERE_963
         | S::ASTRAL_TEMPEL_852 => A::SpaceDrone,
         S::ORAKEL_STERN_852 | S::GOLDENER_CHOR_528 | S::ZELL_NEKTAR_285 => A::Choir,
-        S::EISERNER_THRON_174 | S::URKRAFT_VITAL_174 | S::EWIGE_ACHSE_136 => A::DeepGong,
+        S::EISERNER_THRON_174 | S::URKRAFT_VITAL_174 | S::EWIGE_ACHSE_136
+        | S::EREBUS_SCHATTEN_174 => A::DeepGong,
         S::DIAMANT_BASTION_174 | S::KOENIGSNACHT_DELTA_136 => A::BrownNoise,
         S::KRONE_DER_EINSAMKEIT_136 => A::Monochord,
         S::IMPERIAL_SAMT_174 | S::SZEPTER_MACHT_396 | S::GOETTLICHE_BERUFUNG_963
         | S::KRONEN_SINGULARITAET_963 => A::CathedralOrgan,
-        S::FUELLE_TEMPEL_528 | S::GENESIS_HARFE_639 => A::AetherHarp,
+        S::FUELLE_TEMPEL_528 | S::GENESIS_HARFE_639 | S::FULLE_RESONANZ_528 => A::AetherHarp,
         S::GAIA_VAGUS_125 => A::Ocean,
         S::MONOLITH_GLOCKEN_852 => A::TempleBowls,
     }
@@ -665,10 +666,10 @@ mod tests {
     use super::*;
     use std::collections::HashSet;
 
-    /// Die App muss genau 189 Programme ausliefern: 26 + 38 + 23 + 30 + 30 + 36 + 6.
+    /// Die App muss genau 193 Programme ausliefern: 26 + 38 + 23 + 30 + 30 + 40 + 6.
     /// Entspricht der Android-Fassung (BuiltInBrainwavePrograms.all).
     #[test]
-    fn genau_189_programme() {
+    fn genau_193_programme() {
         let alle = builtin_programs();
         let ids: HashSet<_> = alle.iter().map(|p| p.id.clone()).collect();
         assert_eq!(
@@ -676,12 +677,12 @@ mod tests {
             alle.len(),
             "doppelte Kennungen in builtin_programs()"
         );
-        assert_eq!(alle.len(), 189, "erwartet 189 Programme, gefunden {}", alle.len());
+        assert_eq!(alle.len(), 193, "erwartet 193 Programme, gefunden {}", alle.len());
     }
 
-    /// 26 klassische Programme + 38 Expansion Packs + 23 Vol. 3 + 30 Vol. 4 + 30 Vol. 5 + 36 Vol. 6 + 6 Hermetische Sechs.
+    /// 26 klassische Programme + 38 Expansion Packs + 23 Vol. 3 + 30 Vol. 4 + 30 Vol. 5 + 40 Vol. 6 + 6 Hermetische Sechs.
     #[test]
-    fn aufteilung_26_plus_38_plus_23_plus_30_plus_30_plus_36_plus_6() {
+    fn aufteilung_26_plus_38_plus_23_plus_30_plus_30_plus_40_plus_6() {
         let packs = crate::packs::expansion_packs();
         assert_eq!(packs.len(), 38, "Expansion Packs");
         let v3 = crate::presets_v3_data::neuro_presets_v3();
@@ -691,7 +692,7 @@ mod tests {
         let v5 = crate::presets_v5_data::master_presets_v5();
         assert_eq!(v5.len(), 30, "Vol. 5");
         let v6 = crate::presets_divine_v6::divine_presets_v6();
-        assert_eq!(v6.len(), 36, "Vol. 6");
+        assert_eq!(v6.len(), 40, "Vol. 6");
         let hermetic = crate::presets_hermetic_v1::hermetic_presets_v1();
         assert_eq!(hermetic.len(), 6, "Hermetische Sechs");
         assert_eq!(

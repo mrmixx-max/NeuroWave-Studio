@@ -834,10 +834,10 @@ impl Synth {
         }
 
         // ---- Vol.-6-Göttliche-Sphäre (Zero-Allocation Block-to-Sample-Adapter) ----
-        // `sphere_v6` ist 1-basiert (0 = aus, 1..=36 = DivineSphereV6::ALL[i-1]).
+        // `sphere_v6` ist 1-basiert (0 = aus, 1..=40 = DivineSphereV6::ALL[i-1]).
         if a.sphere_v6 > 0 {
             if (self.sphere_v6.current() as u8) + 1 != a.sphere_v6 {
-                let idx = (a.sphere_v6 - 1).min(35) as usize;
+                let idx = (a.sphere_v6 - 1).min(39) as usize;
                 self.sphere_v6.set_sphere(DivineSphereV6::ALL[idx]);
             }
             self.sphere_v6.set_muted(p.mixer.ambient_muted);
@@ -1126,5 +1126,14 @@ impl AudioEngine {
 
     pub fn is_ok(&self) -> bool {
         self.error.is_none()
+    }
+
+    /// Schliesst den Audio-Stream sauber, bevor die App beendet wird.
+    /// Vermeidet haengende Streams, die Treiber/Bluesscreen-Probleme verursachen koennten.
+    pub fn shutdown(&mut self) {
+        if let Some(stream) = self._stream.take() {
+            // cpal::Stream wird durch Drop geschlossen, take() enthaelt das Eigentum.
+            drop(stream);
+        }
     }
 }
