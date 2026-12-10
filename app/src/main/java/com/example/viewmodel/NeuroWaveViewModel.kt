@@ -82,9 +82,11 @@ data class NeuroWaveUiState(
     val carrierHz: Float = 200f,
     val beatHz: Float = 7.83f,
     val mode: EntrainmentMode = EntrainmentMode.BINAURAL,
+    val lockUserMode: Boolean = false,
     val waveform: CarrierWaveform = CarrierWaveform.SINE,
     val isochronicSoftness: Float = 0.45f,
     val isochronicDutyCycle: Float = 0.50f,
+    val manualDutyOverride: Boolean = false,
     val ambientLayers: AmbientLayers = AmbientLayers(),
     val activeSceneId: String? = "scene_deep_ocean",
     val mixer: MixerState = MixerState(),
@@ -236,12 +238,18 @@ class NeuroWaveViewModel(application: Application) : AndroidViewModel(applicatio
             val initial = prefsRepo.preferencesFlow.first()
             val mode = runCatching { EntrainmentMode.valueOf(initial.modeName) }
                 .getOrDefault(EntrainmentMode.BINAURAL)
+            val waveform = runCatching { CarrierWaveform.valueOf(initial.waveformName) }
+                .getOrDefault(CarrierWaveform.SINE)
             _uiState.update { state ->
                 val shouldAutoShowGuide = !initial.onboardingCompleted && !launchedViaDeepLink
                 state.copy(
                     beatHz = initial.beatHz.coerceIn(0.1f, 100f),
                     carrierHz = initial.carrierHz.coerceIn(40f, 963f),
                     mode = mode,
+                    lockUserMode = initial.lockUserMode,
+                    waveform = waveform,
+                    isochronicSoftness = initial.isochronicSoftness.coerceIn(0f, 1f),
+                    isochronicDutyCycle = initial.isochronicDutyCycle.coerceIn(0.2f, 0.8f),
                     mixer = state.mixer.copy(
                         toneVolume = initial.toneVolume.coerceIn(0f, 1f),
                         ambientVolume = initial.ambientVolume.coerceIn(0f, 1f),
@@ -267,7 +275,8 @@ class NeuroWaveViewModel(application: Application) : AndroidViewModel(applicatio
                             favoriteIds = prefs.favoriteIds,
                             customSinglePresets = prefs.customPresets,
                             language = Lang.fromCode(prefs.languageName),
-                            onboardingCompleted = prefs.onboardingCompleted
+                            onboardingCompleted = prefs.onboardingCompleted,
+                            lockUserMode = prefs.lockUserMode
                         )
                     }
                     WidgetStateStore.get(getApplication()).setLanguage(Lang.fromCode(prefs.languageName))
@@ -443,25 +452,50 @@ class NeuroWaveViewModel(application: Application) : AndroidViewModel(applicatio
         scheduleSave()
     }
 
+    fun setLockUserMode(locked: Boolean) {
+        _uiState.update { it.copy(lockUserMode = locked) }
+        viewModelScope.launch { prefsRepo.setLockUserMode(locked) }
+    }
+
+    fun toggleLockUserMode() {
+        setLockUserMode(!_uiState.value.lockUserMode)
+    }
+
+    fun resetModeToProgramDefault() {
+        val defaultMode = _uiState.value.activeProgram?.mode ?: return
+        _uiState.update { it.copy(mode = defaultMode, manualDutyOverride = false) }
+        pushToEngine()
+        scheduleSave()
+    }
+
     fun setCarrierWaveform(waveform: CarrierWaveform) {
         _uiState.update { it.copy(waveform = waveform) }
         pushToEngine()
+        scheduleSave()
     }
 
     fun setIsochronicSoftness(value: Float) {
         _uiState.update { it.copy(isochronicSoftness = value.coerceIn(0f, 1f)) }
         pushToEngine()
+        scheduleSave()
     }
 
     fun setIsochronicDutyCycle(value: Float) {
-        _uiState.update { it.copy(isochronicDutyCycle = value.coerceIn(0.2f, 0.8f)) }
+        _uiState.update {
+            it.copy(
+                isochronicDutyCycle = value.coerceIn(0.2f, 0.8f),
+                manualDutyOverride = true
+            )
+        }
         pushToEngine()
+        scheduleSave()
     }
 
     fun clearActiveProgram() {
         _uiState.update {
             it.copy(
                 activeProgram = null,
+                manualDutyOverride = false,
                 activePresetName = "Individuell (${it.activeBand.displayName})"
             )
         }
@@ -697,13 +731,15 @@ class NeuroWaveViewModel(application: Application) : AndroidViewModel(applicatio
             val firstStage = program.stages.firstOrNull()
         val isSleep = program.category == ProgramCategory.SLEEP
         _uiState.update { state ->
+            val effectiveMode = if (state.lockUserMode) state.mode else program.mode
             state.copy(
                 activeProgram = program,
-                activePresetName = program.name,
+                activePresetName = program.name(state.language),
                 beatHz = firstStage?.startBeatHz ?: state.beatHz,
                 carrierHz = firstStage?.carrierHz ?: state.carrierHz,
-                mode = program.mode,
+                mode = effectiveMode,
                 isochronicDutyCycle = firstStage?.isochronicDutyCycle ?: state.isochronicDutyCycle,
+                manualDutyOverride = false,
                 ambientLayers = if (program.divineSphereIndex in 1..DivineSphereV6.COUNT) {
                     AmbientLayers(
                         ocean = 0f,
@@ -1084,9 +1120,10 @@ class NeuroWaveViewModel(application: Application) : AndroidViewModel(applicatio
         _uiState.update {
             it.copy(
                 activeProgram = null,
+                manualDutyOverride = false,
                 beatHz = preset.beatHz,
                 carrierHz = preset.recommendedCarrierHz,
-                mode = preset.recommendedMode,
+                mode = if (it.lockUserMode) it.mode else preset.recommendedMode,
                 activePresetName = preset.name,
                 selectedTab = AppTab.STUDIO
             )
@@ -1139,11 +1176,12 @@ class NeuroWaveViewModel(application: Application) : AndroidViewModel(applicatio
                 waveform = s.waveform,
                 isochronicSoftness = s.isochronicSoftness,
                 isochronicDutyCycle = s.isochronicDutyCycle,
+                overrideStageDutyCycle = s.manualDutyOverride,
                 ambientLayers = s.ambientLayers,
                 mixer = s.mixer,
                 timerConfig = s.timerConfig,
                 activeStages = s.activeProgram?.stages.orEmpty(),
-                activeProgramName = s.activeProgram?.name,
+                activeProgramName = s.activeProgram?.name(s.language),
                 isEnglish = s.language.isEnglish
             )
         )
@@ -1158,6 +1196,9 @@ class NeuroWaveViewModel(application: Application) : AndroidViewModel(applicatio
                 beatHz = s.beatHz,
                 carrierHz = s.carrierHz,
                 mode = s.mode,
+                waveform = s.waveform,
+                isochronicSoftness = s.isochronicSoftness,
+                isochronicDutyCycle = s.isochronicDutyCycle,
                 toneVolume = s.mixer.toneVolume,
                 ambientVolume = s.mixer.ambientVolume,
                 crossfader = s.mixer.crossfader,

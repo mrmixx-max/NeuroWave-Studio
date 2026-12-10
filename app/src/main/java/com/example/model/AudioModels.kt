@@ -17,7 +17,9 @@ enum class BrainwaveBand(
     val defaultBeatHz: Float,
     val defaultCarrierHz: Float,
     val shortEffect: String,
-    val color: Color
+    val color: Color,
+    val rangeLabelEn: String = rangeLabel,
+    val shortEffectEn: String = shortEffect
 ) {
     EPSILON(
         displayName = "Epsilon",
@@ -27,7 +29,9 @@ enum class BrainwaveBand(
         defaultBeatHz = 0.3f,
         defaultCarrierHz = 136.1f,
         shortEffect = "Tiefe Stille, ekstatische Meditation & Bewusstseinsweite",
-        color = BandEpsilonColor
+        color = BandEpsilonColor,
+        rangeLabelEn = "0.1 – 0.5 Hz",
+        shortEffectEn = "Deep stillness, meditative immersion & spacious awareness"
     ),
     DELTA(
         displayName = "Delta",
@@ -37,7 +41,9 @@ enum class BrainwaveBand(
         defaultBeatHz = 2.5f,
         defaultCarrierHz = 174f,
         shortEffect = "Tiefschlaf, körperliche Regeneration & Tiefenentspannung",
-        color = BandDeltaColor
+        color = BandDeltaColor,
+        rangeLabelEn = "0.5 – 4.0 Hz",
+        shortEffectEn = "Deep sleep, physical recovery & profound rest"
     ),
     THETA(
         displayName = "Theta",
@@ -47,7 +53,9 @@ enum class BrainwaveBand(
         defaultBeatHz = 6.3f,
         defaultCarrierHz = 210f,
         shortEffect = "Tiefe Meditation, Intuition, Kreativität & Traumzustand",
-        color = BandThetaColor
+        color = BandThetaColor,
+        rangeLabelEn = "4.0 – 8.0 Hz",
+        shortEffectEn = "Deep meditation, intuition, creativity & dreamlike calm"
     ),
     ALPHA(
         displayName = "Alpha",
@@ -57,7 +65,9 @@ enum class BrainwaveBand(
         defaultBeatHz = 10.0f,
         defaultCarrierHz = 256f,
         shortEffect = "Wache Entspannung, Stressabbau, Flow & Lernbereitschaft",
-        color = BandAlphaColor
+        color = BandAlphaColor,
+        rangeLabelEn = "8.0 – 13.0 Hz",
+        shortEffectEn = "Relaxed alertness, stress relief, flow & receptive learning"
     ),
     BETA(
         displayName = "Beta",
@@ -67,7 +77,9 @@ enum class BrainwaveBand(
         defaultBeatHz = 18.0f,
         defaultCarrierHz = 320f,
         shortEffect = "Analytischer Fokus, Wachheit, Konzentration & Energie",
-        color = BandBetaColor
+        color = BandBetaColor,
+        rangeLabelEn = "13.0 – 30.0 Hz",
+        shortEffectEn = "Analytical focus, alertness, concentration & active drive"
     ),
     GAMMA(
         displayName = "Gamma",
@@ -77,8 +89,13 @@ enum class BrainwaveBand(
         defaultBeatHz = 40.0f,
         defaultCarrierHz = 432f,
         shortEffect = "Höchstleistung, kognitive Synthese & neuronale Kohärenz",
-        color = BandGammaColor
+        color = BandGammaColor,
+        rangeLabelEn = "30.0 – 100 Hz",
+        shortEffectEn = "Peak clarity, cognitive synthesis & neural coherence"
     );
+
+    fun range(lang: Lang): String = if (lang.isEnglish) rangeLabelEn else rangeLabel
+    fun effect(lang: Lang): String = if (lang.isEnglish) shortEffectEn else shortEffect
 
     companion object {
         fun fromBeatHz(hz: Float): BrainwaveBand = when {
@@ -96,48 +113,95 @@ enum class EntrainmentMode(
     val displayName: String,
     val shortName: String,
     val description: String,
-    val requiresHeadphones: Boolean
+    val requiresHeadphones: Boolean,
+    val displayNameEn: String = displayName,
+    val shortNameEn: String = shortName,
+    val descriptionEn: String = description
 ) {
     BINAURAL(
         displayName = "Binaurale Beats",
         shortName = "Binaural",
         description = "Zwei leicht versetzte Frequenzen (L & R) erzeugen eine sanfte mentale Schwebung im Gehirn.",
-        requiresHeadphones = true
+        requiresHeadphones = true,
+        displayNameEn = "Binaural Beats",
+        shortNameEn = "Binaural",
+        descriptionEn = "Two slightly offset frequencies (L & R) create a gentle internal beat perception with headphones."
     ),
     ISOCHRONIC(
         displayName = "Isochrone Töne",
         shortName = "Isochron",
         description = "Präzise rhythmische Amplituden-Pulse in der Zielfrequenz — besonders stark und ohne Kopfhörer wirksam.",
-        requiresHeadphones = false
+        requiresHeadphones = false,
+        displayNameEn = "Isochronic Tones",
+        shortNameEn = "Isochronic",
+        descriptionEn = "Crisp rhythmic amplitude pulses at the target frequency — clear and effective even without headphones."
     ),
     MONAURAL(
         displayName = "Monaurale Beats",
         shortName = "Monaural",
         description = "Beide Sinuswellen werden akustisch auf beiden Kanälen überlagert für eine klare physische Schwebung.",
-        requiresHeadphones = false
+        requiresHeadphones = false,
+        displayNameEn = "Monaural Beats",
+        shortNameEn = "Monaural",
+        descriptionEn = "Both sine tones are summed acoustically on both channels for a warm physical beat without headphones."
     ),
     BILATERAL(
         displayName = "Bilateral 3D-Pan",
         shortName = "Bilateral",
         description = "Sanfte räumliche Links-Rechts-Bewegung im Rhythmus der Gehirnwellenfrequenz für tiefe Balance.",
-        requiresHeadphones = true
+        requiresHeadphones = true,
+        displayNameEn = "Bilateral 3D Pan",
+        shortNameEn = "Bilateral",
+        descriptionEn = "Smooth spatial left-right panning in sync with the target frequency for soothing balance."
     ),
     HYBRID(
         displayName = "Kombiniert (Binaural + Isochron)",
         shortName = "Kombiniert",
         description = "Kombiniert binaurale Phasenverschiebung mit sanften isochronen Pulsen für maximale Tiefenwirkung.",
-        requiresHeadphones = true
-    )
+        requiresHeadphones = true,
+        displayNameEn = "Combined (Binaural + Isochronic)",
+        shortNameEn = "Combined",
+        descriptionEn = "Blends binaural phase offset with soft isochronic pulses for deep, enveloping entrainment."
+    );
+
+    fun name(lang: Lang): String = if (lang.isEnglish) displayNameEn else displayName
+    fun short(lang: Lang): String = if (lang.isEnglish) shortNameEn else shortName
+    fun description(lang: Lang): String = if (lang.isEnglish) descriptionEn else description
 }
 
 enum class CarrierWaveform(
     val displayName: String,
-    val description: String
+    val description: String,
+    val displayNameEn: String = displayName,
+    val descriptionEn: String = description
 ) {
-    SINE("Reiner Sinus", "Kristallklar ohne Obertöne"),
-    WARM_SINE("Warm-Sinus", "Sanfte analoge Oberton-Wärme"),
-    TRIANGLE("Weiches Dreieck", "Sanfte ungerade Harmonische"),
-    SINGING_BOWL("Klangschale", "Tibetische Oberton-Teiltöne")
+    SINE(
+        displayName = "Reiner Sinus",
+        description = "Kristallklar ohne Obertöne",
+        displayNameEn = "Pure Sine",
+        descriptionEn = "Crystal clear without overtones"
+    ),
+    WARM_SINE(
+        displayName = "Warm-Sinus",
+        description = "Sanfte analoge Oberton-Wärme",
+        displayNameEn = "Warm Sine",
+        descriptionEn = "Gentle analogue overtone warmth"
+    ),
+    TRIANGLE(
+        displayName = "Weiches Dreieck",
+        description = "Sanfte ungerade Harmonische",
+        displayNameEn = "Soft Triangle",
+        descriptionEn = "Soft odd harmonics"
+    ),
+    SINGING_BOWL(
+        displayName = "Klangschale",
+        description = "Tibetische Oberton-Teiltöne",
+        displayNameEn = "Singing Bowl",
+        descriptionEn = "Tibetan overtone partials"
+    );
+
+    fun name(lang: Lang): String = if (lang.isEnglish) displayNameEn else displayName
+    fun description(lang: Lang): String = if (lang.isEnglish) descriptionEn else description
 }
 
 enum class OscilloscopeMode(
@@ -167,7 +231,7 @@ enum class PresetCategory(val label: String) {
 }
 
 /**
- * 6 curated thematic categories for multi-stage BrainwavePreset programs.
+ * Curated thematic categories for multi-stage BrainwavePreset programs.
  */
 enum class ProgramCategory(
     val displayName: String,
@@ -188,6 +252,10 @@ enum class ProgramCategory(
         "Sleep & Deep Regeneration", "Sleep"),
     MOOD("Stimmung & Balance", "Balance", BandAlphaColor,
         "Mood & Balance", "Balance"),
+    HEALTH("Gesundheit & Regeneration", "Gesundheit", Color(0xFF22D3A6),
+        "Health & Vitality", "Health"),
+    DIGITAL_DETOX("Digital Detox & Reiz-Pause", "Digital Detox", Color(0xFF38BDF8),
+        "Digital Detox & Unplug", "Digital Detox"),
 
     // --- Kategorien der Expansion Packs (identisch zur Windows-Fassung) ---
     LEADERSHIP("Führung & Verantwortung", "Führung", Color(0xFF9C6ADE),

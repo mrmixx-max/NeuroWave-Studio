@@ -26,6 +26,7 @@ pub struct EngineParams {
     pub mode: EntrainmentMode,
     pub waveform: CarrierWaveform,
     pub duty: f32,
+    pub softness: f32,
     pub gamma_overlay: bool,
     pub ambient: AmbientLayers,
     pub mixer: MixerState,
@@ -46,6 +47,7 @@ impl Default for EngineParams {
             mode: EntrainmentMode::Binaural,
             waveform: CarrierWaveform::Sine,
             duty: 0.5,
+            softness: 0.45,
             gamma_overlay: false,
             ambient: AmbientLayers::default(),
             mixer: MixerState::default(),
@@ -192,6 +194,15 @@ struct Synth {
     sphere: DarkSpaceSampleAdapter,
     /// Vol.-6-Göttliche-Sphären-Adapter (48 kHz / Device-SR, Zero-Alloc).
     sphere_v6: DivineSphereSampleAdapter,
+
+    // Sanftes Umschalten von Modus, Wellenform, Duty-Cycle & Puls-Weichheit (click-frei)
+    last_mode: EntrainmentMode,
+    last_waveform: CarrierWaveform,
+    mode_switch_fade: f32,
+    last_tone_l: f32,
+    last_tone_r: f32,
+    sm_duty: f32,
+    sm_softness: f32,
 }
 
 /// Naiver Sägezahn aus einer Phase im Bereich 0..TAU, Ausgabe -1..1.
@@ -273,6 +284,13 @@ impl Synth {
             cp_bell_timer: 1.5,
             sphere: DarkSpaceSampleAdapter::new(),
             sphere_v6: DivineSphereSampleAdapter::with_sample_rate(sr.round() as usize),
+            last_mode: EntrainmentMode::Binaural,
+            last_waveform: CarrierWaveform::Sine,
+            mode_switch_fade: 1.0,
+            last_tone_l: 0.0,
+            last_tone_r: 0.0,
+            sm_duty: 0.5,
+            sm_softness: 0.45,
         }
     }
 
@@ -349,14 +367,21 @@ impl Synth {
         }
     }
 
-    /// Sanfter isochroner Puls (click-frei) aus der Beat-Phase.
+    /// Sanfter isochroner Puls (click-frei) mit einstellbarer Weichheit & Duty-Cycle.
     #[inline]
-    fn iso_envelope(phase: f32, duty: f32) -> f32 {
+    fn iso_envelope(phase: f32, softness: f32, duty: f32) -> f32 {
         let p = phase.rem_euclid(TAU) / TAU;
-        let duty = duty.clamp(0.15, 0.9);
-        if p < duty {
-            let x = p / duty;
-            0.5 - 0.5 * (TAU * x).cos()
+        let duty = duty.clamp(0.2, 0.8);
+        let soft = softness.clamp(0.0, 1.0);
+        let ramp = (0.04 + soft * 0.42).min(duty.min(1.0 - duty) * 0.9);
+        if p < ramp {
+            let u = p / ramp.max(0.001);
+            0.5 - 0.5 * (std::f32::consts::PI * u).cos()
+        } else if p < duty - ramp {
+            1.0
+        } else if p < duty {
+            let u = (duty - p) / ramp.max(0.001);
+            0.5 - 0.5 * (std::f32::consts::PI * u).cos()
         } else {
             0.0
         }
@@ -366,6 +391,14 @@ impl Synth {
         let dt = 1.0 / self.sr;
         let beat = p.beat_hz.clamp(0.05, 120.0);
         let carrier = p.carrier_hz.clamp(30.0, 1000.0);
+
+        if p.mode != self.last_mode || p.waveform != self.last_waveform {
+            self.last_mode = p.mode;
+            self.last_waveform = p.waveform;
+            self.mode_switch_fade = 0.0;
+        }
+        self.sm_duty += (p.duty.clamp(0.2, 0.8) - self.sm_duty) * 0.0014;
+        self.sm_softness += (p.softness.clamp(0.0, 1.0) - self.sm_softness) * 0.0014;
 
         // ---- Kanal-Frequenzen je Modus ----
         let (f_l, f_r) = match p.mode {
@@ -403,7 +436,8 @@ impl Synth {
         }
         let w_mono2 = self.wave(self.phase_mono2, p.waveform);
 
-        let iso_env = Synth::iso_envelope(self.phase_iso, p.duty);
+        let iso_env = Synth::iso_envelope(self.phase_iso, self.sm_softness, self.sm_duty);
+        let hybrid_env = Synth::iso_envelope(self.phase_iso, self.sm_softness.max(0.5), self.sm_duty);
         let bilateral = 0.5 + 0.5 * (self.phase_iso).sin();
 
         let (mut t_l, mut t_r) = match p.mode {
@@ -418,11 +452,21 @@ impl Synth {
                 (mono * (0.25 + 0.75 * bilateral), mono * (0.25 + 0.75 * (1.0 - bilateral)))
             }
             EntrainmentMode::Hybrid => {
-                let l = wl * (0.45 + 0.55 * iso_env);
-                let r = wr * (0.45 + 0.55 * iso_env);
+                let l = wl * (0.45 + 0.55 * hybrid_env);
+                let r = wr * (0.45 + 0.55 * hybrid_env);
                 (l, r)
             }
         };
+
+        // Click-freier ~15 ms Uebergang bei Live-Wechsel von Modus oder Wellenform
+        if self.mode_switch_fade < 1.0 {
+            self.mode_switch_fade = (self.mode_switch_fade + 0.0014).min(1.0);
+            let b = self.mode_switch_fade;
+            t_l = self.last_tone_l * (1.0 - b) + t_l * b;
+            t_r = self.last_tone_r * (1.0 - b) + t_r * b;
+        }
+        self.last_tone_l = t_l;
+        self.last_tone_r = t_r;
 
         // Dezentes 40-Hz-Gamma-Overlay
         if p.gamma_overlay {

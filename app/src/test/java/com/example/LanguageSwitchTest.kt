@@ -133,7 +133,8 @@ class LanguageSwitchTest {
     }
 
     @Test
-    fun `alle 13 Kategorien haben englische Beschriftungen`() {
+    fun `alle 17 Kategorien haben englische Beschriftungen`() {
+        assertEquals(17, ProgramCategory.entries.size)
         for (k in ProgramCategory.entries) {
             assertTrue("${k.name}: englischer Name fehlt", k.label(Lang.EN).isNotBlank())
             assertTrue("${k.name}: englische Kurzform fehlt", k.short(Lang.EN).isNotBlank())
@@ -142,6 +143,31 @@ class LanguageSwitchTest {
             ProgramCategory.SLEEP.short(Lang.DE),
             ProgramCategory.SLEEP.short(Lang.EN)
         )
+        assertNotEquals(
+            ProgramCategory.HEALTH.short(Lang.DE),
+            ProgramCategory.HEALTH.short(Lang.EN)
+        )
+    }
+
+    @Test
+    fun `Modi Wellenformen und Baender sind zweisprachig`() {
+        for (m in com.example.model.EntrainmentMode.entries) {
+            assertTrue(m.name(Lang.EN).isNotBlank())
+            assertTrue(m.short(Lang.EN).isNotBlank())
+            assertTrue(m.description(Lang.EN).isNotBlank())
+            assertNotEquals(m.description(Lang.DE), m.description(Lang.EN))
+        }
+        for (w in com.example.model.CarrierWaveform.entries) {
+            assertTrue(w.name(Lang.EN).isNotBlank())
+            assertTrue(w.description(Lang.EN).isNotBlank())
+            assertNotEquals(w.description(Lang.DE), w.description(Lang.EN))
+        }
+        for (b in com.example.model.BrainwaveBand.entries) {
+            assertTrue(b.displayName.isNotBlank())
+            assertTrue(b.range(Lang.EN).isNotBlank())
+            assertTrue(b.effect(Lang.EN).isNotBlank())
+            assertNotEquals(b.effect(Lang.DE), b.effect(Lang.EN))
+        }
     }
 
     @Test

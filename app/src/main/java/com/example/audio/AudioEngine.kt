@@ -38,6 +38,8 @@ data class DspParams(
     val waveform: CarrierWaveform = CarrierWaveform.SINE,
     val isochronicSoftness: Float = 0.45f,
     val isochronicDutyCycle: Float = 0.5f,
+    /** When true, user-adjusted duty cycle overrides the stage default live during multi-stage playback. */
+    val overrideStageDutyCycle: Boolean = false,
     val ambientLayers: AmbientLayers = AmbientLayers(),
     val mixer: MixerState = MixerState(),
     val timerConfig: SessionTimerConfig = SessionTimerConfig(),
@@ -461,6 +463,12 @@ object AudioEngine {
         var smCrossfader = Float.fromBits(crossfaderBits.get()).toDouble()
         var smMasterVol = Float.fromBits(masterVolumeBits.get()).toDouble()
         var smBalance = Float.fromBits(stereoBalanceBits.get()).toDouble()
+        var smSoftness = initP.isochronicSoftness.toDouble()
+        var lastMode = initP.mode
+        var lastWaveform = initP.waveform
+        var modeSwitchFade = 1.0
+        var lastToneL = 0.0
+        var lastToneR = 0.0
         var pauseFade = 1.0
         var uiThrottleCounter = 0
 
@@ -469,6 +477,11 @@ object AudioEngine {
 
             while (running.get()) {
                 val p = paramsRef.get()
+                if (p.mode != lastMode || p.waveform != lastWaveform) {
+                    lastMode = p.mode
+                    lastWaveform = p.waveform
+                    modeSwitchFade = 0.0
+                }
                 val timer = p.timerConfig
                 val hasStages = p.activeStages.isNotEmpty()
                 val isInf = timer.isInfinite && !hasStages
@@ -545,11 +558,19 @@ object AudioEngine {
                 var sumAmbSqR = 0.0
                 var latestBeatEnv = 0.5
 
+                val effectiveTargetDuty = if (p.overrideStageDutyCycle) {
+                    p.isochronicDutyCycle.toDouble()
+                } else {
+                    stageRes.dutyCycle
+                }
+                val targetSoftness = p.isochronicSoftness.toDouble()
+
                 for (i in 0 until CHUNK_FRAMES) {
                     // Exponential slew-rate smoothing prevents clicks during live slider/crossfader tweaks
                     smCarrier += (stageRes.carrierHz - smCarrier) * 0.0014
                     smBeat += (stageRes.beatHz - smBeat) * 0.0014
-                    smDuty += (stageRes.dutyCycle - smDuty) * 0.0014
+                    smDuty += (effectiveTargetDuty - smDuty) * 0.0014
+                    smSoftness += (targetSoftness - smSoftness) * 0.0014
                     smToneVol += (targetToneVol - smToneVol) * 0.0022
                     smAmbientVol += (targetAmbVol - smAmbientVol) * 0.0022
                     smCrossfader += (targetCross - smCrossfader) * 0.0022
@@ -601,7 +622,7 @@ object AudioEngine {
                             oscPhaseL += TWO_PI * smCarrier * INV_SR
                             val env = computeIsochronicEnvelope(
                                 beatPhase,
-                                p.isochronicSoftness.toDouble(),
+                                smSoftness,
                                 smDuty
                             )
                             val carrierVal = sampleWaveform(oscPhaseL, p.waveform) * env
@@ -638,7 +659,7 @@ object AudioEngine {
                             oscPhaseR += TWO_PI * freqR * INV_SR
                             val isoEnv = 0.35 + 0.65 * computeIsochronicEnvelope(
                                 beatPhase,
-                                p.isochronicSoftness.toDouble().coerceAtLeast(0.5),
+                                smSoftness.coerceAtLeast(0.5),
                                 smDuty
                             )
                             toneL = sampleWaveform(oscPhaseL, p.waveform) * isoEnv
@@ -646,6 +667,16 @@ object AudioEngine {
                             latestBeatEnv = isoEnv
                         }
                     }
+
+                    // Click-free 16 ms crossfade blend whenever mode or waveform switches live
+                    if (modeSwitchFade < 1.0) {
+                        modeSwitchFade = (modeSwitchFade + 0.0014).coerceAtMost(1.0)
+                        val blend = modeSwitchFade
+                        toneL = lastToneL * (1.0 - blend) + toneL * blend
+                        toneR = lastToneR * (1.0 - blend) + toneR * blend
+                    }
+                    lastToneL = toneL
+                    lastToneR = toneR
 
                     // Optional periodic 40 Hz Gamma lucidity impulse overlay
                     if (stageRes.gammaOverlay) {

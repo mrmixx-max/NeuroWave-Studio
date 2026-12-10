@@ -298,6 +298,11 @@ class Strings(
     val jsonFileErrorPrefix: String = extra.jsonFileErrorPrefix
     val jsonShareChooserTitle: String = extra.jsonShareChooserTitle
     val zipExportOwnAction: String = extra.zipExportOwnAction
+    val modeKeepLabel: String = extra.modeKeepLabel
+    val modeKeepHint: String = extra.modeKeepHint
+    val modeLiveOverride: String = extra.modeLiveOverride
+    val modeResetDefault: String = extra.modeResetDefault
+    val mixerQuickModeLabel: String = extra.mixerQuickModeLabel
 
     companion object {
         /** Wählt die passende Fassung. */
@@ -714,7 +719,12 @@ data class GuideAndTransferStrings(
     val jsonSavedFileSuccess: String,
     val jsonFileErrorPrefix: String,
     val jsonShareChooserTitle: String,
-    val zipExportOwnAction: String
+    val zipExportOwnAction: String,
+    val modeKeepLabel: String,
+    val modeKeepHint: String,
+    val modeLiveOverride: String,
+    val modeResetDefault: String,
+    val mixerQuickModeLabel: String
 ) {
     companion object {
         val DE = GuideAndTransferStrings(
@@ -738,7 +748,7 @@ data class GuideAndTransferStrings(
             guideCrossfaderBody = "Der Crossfader blendet stufenlos zwischen reiner Gehirnwellen-Spur (-100 %) und reiner Ambient-Spur (+100 %) über — dank Equal-Power-Kurve ohne Lautstärkeloch in der 50/50-Mitte.",
             guideCrossfaderHint = "Ziehe den Regler direkt hier, um die Balance zwischen Frequenz und Klangwelt live zu spüren.",
             guideReadyTitle = "Klangsphären & eigene Presets teilen",
-            guideReadyBody = "Kombiniere Naturklänge, 36 Göttliche Klangsphären (Vol. 6) und 189 fertige Programme — oder erstelle eigene Mehrphasen-Sessions im Editor und teile sie als .json-Datei über den Dateimanager.",
+            guideReadyBody = "Kombiniere Naturklänge, 36 Göttliche Klangsphären (Vol. 6) und 261 fertige Programme inkl. Göttlich, Executive, Digital Detox, Gesundheit, Studium, Kreativität & Schlaf — oder erstelle eigene Mehrphasen-Sessions im Editor und teile sie als .json-Datei über den Dateimanager.",
             guideReadyHighlight = "Du kannst diesen Guide jederzeit über das Fragezeichen (?) oben rechts erneut öffnen.",
             jsonImportFileAction = "JSON importieren",
             jsonExportOwnAction = "Eigene als JSON",
@@ -755,7 +765,12 @@ data class GuideAndTransferStrings(
             jsonSavedFileSuccess = "JSON-Datei erfolgreich gespeichert",
             jsonFileErrorPrefix = "Datei-Fehler",
             jsonShareChooserTitle = "Brainwave-Preset (.json) teilen",
-            zipExportOwnAction = "Eigene als ZIP"
+            zipExportOwnAction = "Eigene als ZIP",
+            modeKeepLabel = "Modus behalten",
+            modeKeepHint = "Behält deine Wahl (z. B. Isochron ohne Kopfhörer) auch beim Laden neuer Presets",
+            modeLiveOverride = "Live angepasst",
+            modeResetDefault = "Preset-Standard",
+            mixerQuickModeLabel = "LIVE-MODUS (JEDERZEIT UMSCHALTBAR)"
         )
 
         val EN = GuideAndTransferStrings(
@@ -779,7 +794,7 @@ data class GuideAndTransferStrings(
             guideCrossfaderBody = "The crossfader blends smoothly between pure brainwave tone (-100%) and pure ambient soundscape (+100%) — using an equal-power curve so the 50/50 center never drops in volume.",
             guideCrossfaderHint = "Drag the slider right here to feel the balance between frequency and soundscape live.",
             guideReadyTitle = "Sound Spheres & Preset Sharing",
-            guideReadyBody = "Combine nature layers, 36 Divine Spheres (Vol. 6), and 189 built-in programs — or craft your own multi-stage sessions in the Editor and share them as .json files through your file manager.",
+            guideReadyBody = "Combine nature layers, 36 Divine Spheres (Vol. 6), and 261 built-in programs including Divine, Executive, Digital Detox, Health, Study, Creativity & Sleep — or craft your own multi-stage sessions in the Editor and share them as .json files through your file manager.",
             guideReadyHighlight = "You can reopen this guide anytime via the question mark (?) button in the top bar.",
             jsonImportFileAction = "Import JSON",
             jsonExportOwnAction = "Own as JSON",
@@ -796,7 +811,12 @@ data class GuideAndTransferStrings(
             jsonSavedFileSuccess = "JSON file saved successfully",
             jsonFileErrorPrefix = "File error",
             jsonShareChooserTitle = "Share brainwave preset (.json)",
-            zipExportOwnAction = "Own as ZIP"
+            zipExportOwnAction = "Own as ZIP",
+            modeKeepLabel = "Keep my mode",
+            modeKeepHint = "Keeps your chosen mode (e.g. Isochronic without headphones) even when loading new presets",
+            modeLiveOverride = "Live override",
+            modeResetDefault = "Preset default",
+            mixerQuickModeLabel = "LIVE MODE (SWITCHABLE ANYTIME)"
         )
     }
 }

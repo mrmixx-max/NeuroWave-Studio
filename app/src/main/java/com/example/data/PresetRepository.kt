@@ -8,11 +8,14 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.model.BrainwavePreset
 import com.example.model.DefaultAmbientSound
+import com.example.model.DivineAndExecutivePresetsV9
 import com.example.model.EntrainmentMode
 import com.example.model.HermeticPresetsV1
+import com.example.model.EverydayMasteryPresetsV8
 import com.example.model.FrequencyStage
 import com.example.model.PackPrograms
 import com.example.model.ProgramCategory
+import com.example.model.WellnessAndSignaturePresetsV7
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import org.json.JSONArray
@@ -746,6 +749,11 @@ object BuiltInBrainwavePrograms {
         )
     )
 
-    /** 26 klassische Programme + 38 Expansion Packs = 64. */
-    val all: List<BrainwavePreset> = classic + PackPrograms.ALL + HermeticPresetsV1.all
+    /** 26 klassische + 157 Packs/Vol. 3-6 + 6 Hermetische + 24 Vol. 7 + 32 Vol. 8 + 16 Vol. 9 = 261. */
+    val all: List<BrainwavePreset> = classic +
+        PackPrograms.ALL +
+        HermeticPresetsV1.all +
+        WellnessAndSignaturePresetsV7.all +
+        EverydayMasteryPresetsV8.all +
+        DivineAndExecutivePresetsV9.all
 }

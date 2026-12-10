@@ -96,6 +96,8 @@ pub struct NeuroWaveApp {
     pub status: String,
     pub preset_group: String,
     pub program_filter: usize,
+    pub program_search: String,
+    pub manual_duty_override: bool,
     /// Umschalter im Presets-Bereich: Programme oder Frequenzen.
     pub preset_view: PresetView,
 
@@ -155,6 +157,8 @@ impl NeuroWaveApp {
             status,
             preset_group: String::new(),
             program_filter: 99,
+            program_search: String::new(),
+            manual_duty_override: false,
             preset_view: PresetView::Programs,
             recorder: None,
             rec_format: Format::Wav,
@@ -198,10 +202,9 @@ impl NeuroWaveApp {
         let lang = self.settings.lang;
         let t = lang.ui();
 
-        let (mut target_beat, mut target_carrier, mut duty, mut stage_label, mut gamma) = (
+        let (mut target_beat, mut target_carrier, mut stage_label, mut gamma) = (
             self.settings.beat_hz,
             self.settings.carrier_hz,
-            self.settings.duty,
             t.manual.to_string(),
             false,
         );
@@ -212,24 +215,30 @@ impl NeuroWaveApp {
             .and_then(|id| self.programs.iter().find(|p| &p.id == id))
             .cloned()
         {
-            self.settings.mode = p.mode;
+            // WICHTIG: self.settings.mode wird hier NICHT ueberschrieben, damit
+            // Binaural / Isochron / Monaural / Bilateral / Kombiniert jederzeit
+            // frei live waehrend eines laufenden Programms umgeschaltet werden koennen!
             let stages = p.stages.clone();
             let mut acc = 0.0f32;
             for (i, st) in stages.iter().enumerate() {
                 let dur = st.minutes as f32 * 60.0;
                 if self.elapsed < acc + dur || i == stages.len() - 1 {
                     let local = ((self.elapsed - acc) / dur.max(1.0)).clamp(0.0, 1.0);
-                    target_beat = st.start_hz + (st.end_hz - st.start_hz) * local;
+                    let shaped = st.ramp_curve.shape(local);
+                    target_beat = st.start_hz + (st.end_hz - st.start_hz) * shaped;
                     target_carrier = st.carrier_hz;
-                    duty = st.duty;
                     gamma = st.gamma_overlay;
                     stage_label = format!("{} ({}/{})", st.label(lang), i + 1, stages.len());
-                    self.stage_index = i;
+                    if self.stage_index != i {
+                        self.stage_index = i;
+                        if !self.manual_duty_override {
+                            self.settings.duty = st.duty;
+                        }
+                    }
                     break;
                 }
                 acc += dur;
             }
-            self.settings.duty = duty;
             self.gamma_overlay = gamma;
         } else if self.settings.timer.ramp_enabled {
             let total = self.session_total();
@@ -300,6 +309,7 @@ impl NeuroWaveApp {
             mode: self.settings.mode,
             waveform: self.settings.waveform,
             duty: self.settings.duty,
+            softness: self.settings.softness,
             gamma_overlay: self.gamma_overlay,
             ambient: self.settings.ambient,
             mixer: self.settings.mixer,
@@ -373,7 +383,11 @@ impl NeuroWaveApp {
     fn load_program(&mut self, id: &str) {
         if let Some(p) = self.programs.iter().find(|p| p.id == id).cloned() {
             self.active_program = Some(p.id.clone());
-            self.settings.mode = p.mode;
+            if !self.settings.lock_user_mode {
+                self.settings.mode = p.mode;
+            }
+            self.manual_duty_override = false;
+            self.settings.duty = p.stages.first().map(|s| s.duty).unwrap_or(0.5);
             self.settings.ambient = p.ambient.layers();
             self.settings.ambient.sphere_v5 = p.sphere_v5;
             self.settings.ambient.sphere_v6 = p.sphere_v6;
@@ -398,9 +412,12 @@ impl NeuroWaveApp {
         let lang = self.lang();
         if let Some(f) = self.presets.iter().find(|p| p.name == name).cloned() {
             self.active_program = None;
+            self.manual_duty_override = false;
             self.settings.beat_hz = f.beat_hz;
             self.settings.carrier_hz = f.carrier_hz;
-            self.settings.mode = f.mode;
+            if !self.settings.lock_user_mode {
+                self.settings.mode = f.mode;
+            }
             self.current_beat = f.beat_hz;
             self.current_carrier = f.carrier_hz;
             self.settings.active_preset = Some(f.name.clone());
@@ -897,43 +914,95 @@ impl NeuroWaveApp {
             ui.label(RichText::new(t.generator).size(10.0).color(theme::TEXT_MUTED));
             ui.add_space(4.0);
 
-            let bound = self.active_program.is_some();
-            let mut beat = self.settings.beat_hz;
-            ui.add_enabled_ui(!bound, |ui| {
-                if ui
-                    .add(
-                        egui::Slider::new(&mut beat, 0.1..=100.0)
-                            .logarithmic(true)
-                            .text(t.beat_freq),
-                    )
-                    .changed()
-                {
-                    self.settings.beat_hz = beat;
-                    self.current_beat = beat;
-                    self.active_program = None;
-                }
-            });
+            // Aktives Programm-Banner mit direktem Ausstieg in den manuellen Modus
+            let active_prog_info = self
+                .active_program
+                .as_ref()
+                .and_then(|id| self.programs.iter().find(|p| &p.id == id))
+                .map(|p| (p.name(lang).to_string(), p.mode, p.category.accent()));
+            if let Some((prog_name, prog_default_mode, prog_accent)) = active_prog_info {
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(
+                        RichText::new(format!("{}: {}", t.active_program_label, prog_name))
+                            .strong()
+                            .size(11.5)
+                            .color(prog_accent),
+                    );
+                    if self.settings.mode != prog_default_mode {
+                        ui.label(
+                            RichText::new(format!("({})", t.live_override))
+                                .size(10.5)
+                                .color(band.accent()),
+                        );
+                        if ui
+                            .small_button(format!(
+                                "{}: {}",
+                                t.reset_mode_default,
+                                prog_default_mode.short(lang)
+                            ))
+                            .clicked()
+                        {
+                            self.settings.mode = prog_default_mode;
+                            self.manual_duty_override = false;
+                            self.status = format!("{}: {}", t.st_method, prog_default_mode.name(lang));
+                        }
+                    }
+                    if ui.small_button(t.exit_program).clicked() {
+                        self.active_program = None;
+                        self.manual_duty_override = false;
+                        self.settings.beat_hz = self.current_beat;
+                        self.settings.carrier_hz = self.current_carrier;
+                    }
+                });
+                ui.add_space(4.0);
+            }
 
-            let mut carrier = self.settings.carrier_hz;
-            ui.add_enabled_ui(!bound, |ui| {
-                if ui
-                    .add(
-                        egui::Slider::new(&mut carrier, 40.0..=963.0)
-                            .logarithmic(true)
-                            .text(t.carrier_freq),
-                    )
-                    .changed()
-                {
-                    self.settings.carrier_hz = carrier;
-                    self.current_carrier = carrier;
-                }
-            });
+            // Beat- und Traegerfrequenz jederzeit frei anpassbar (uebernimmt sofort live)
+            let mut beat = if self.active_program.is_some() {
+                self.current_beat
+            } else {
+                self.settings.beat_hz
+            };
+            if ui
+                .add(
+                    egui::Slider::new(&mut beat, 0.1..=100.0)
+                        .logarithmic(true)
+                        .text(t.beat_freq),
+                )
+                .changed()
+            {
+                self.settings.beat_hz = beat;
+                self.current_beat = beat;
+                self.active_program = None;
+            }
+
+            let mut carrier = if self.active_program.is_some() {
+                self.current_carrier
+            } else {
+                self.settings.carrier_hz
+            };
+            if ui
+                .add(
+                    egui::Slider::new(&mut carrier, 40.0..=963.0)
+                        .logarithmic(true)
+                        .text(t.carrier_freq),
+                )
+                .changed()
+            {
+                self.settings.carrier_hz = carrier;
+                self.current_carrier = carrier;
+                self.active_program = None;
+            }
 
             ui.add_space(6.0);
 
-            // Methode: alle fünf direkt anklickbar (vorher Dropdown, das sich
-            // nicht sichtbar öffnete)
-            ui.label(RichText::new(t.method).size(12.0).color(theme::TEXT_SECONDARY));
+            // Methode: alle fuenf jederzeit frei live umschaltbar + "Modus behalten"-Schalter
+            ui.horizontal_wrapped(|ui| {
+                ui.label(RichText::new(t.method).size(12.0).color(theme::TEXT_SECONDARY));
+                ui.add_space(10.0);
+                ui.checkbox(&mut self.settings.lock_user_mode, t.keep_mode)
+                    .on_hover_text(t.keep_mode_hint);
+            });
             ui.horizontal_wrapped(|ui| {
                 for m in EntrainmentMode::ALL {
                     let on = self.settings.mode == m;
@@ -998,7 +1067,15 @@ impl NeuroWaveApp {
                 self.settings.mode,
                 EntrainmentMode::Isochronic | EntrainmentMode::Hybrid
             ) {
-                ui.add(egui::Slider::new(&mut self.settings.duty, 0.2..=0.8).text(t.duty_cycle));
+                ui.add(
+                    egui::Slider::new(&mut self.settings.softness, 0.0..=1.0).text(t.softness),
+                );
+                if ui
+                    .add(egui::Slider::new(&mut self.settings.duty, 0.2..=0.8).text(t.duty_cycle))
+                    .changed()
+                {
+                    self.manual_duty_override = true;
+                }
             }
 
             ui.add_space(8.0);
@@ -1034,7 +1111,31 @@ impl NeuroWaveApp {
 
     fn screen_mixer(&mut self, ui: &mut egui::Ui, _scope: &ScopeData) {
         let lang = self.lang();
+        let band = BrainwaveBand::from_beat(self.current_beat);
         let t = lang.ui();
+
+        // Schnell-Umschalter fuer die Stimulations-Methode direkt im Mixer
+        theme::card(ui, theme::CARD, |ui| {
+            ui.horizontal_wrapped(|ui| {
+                ui.label(RichText::new(t.method).size(10.5).strong().color(band.accent()));
+                for m in EntrainmentMode::ALL {
+                    let on = self.settings.mode == m;
+                    let col = if on { Color32::BLACK } else { theme::TEXT_SECONDARY };
+                    let fill = if on { band.accent() } else { theme::SURFACE };
+                    if ui
+                        .add(egui::Button::new(RichText::new(m.short(lang)).size(11.0).color(col)).fill(fill))
+                        .clicked()
+                    {
+                        self.settings.mode = m;
+                        self.status = format!("{}: {}", t.st_method, m.name(lang));
+                    }
+                }
+                ui.checkbox(&mut self.settings.lock_user_mode, t.keep_mode)
+                    .on_hover_text(t.keep_mode_hint);
+            });
+        });
+
+        ui.add_space(8.0);
 
         theme::card(ui, theme::CARD, |ui| {
             ui.label(RichText::new(t.mixing_console).size(10.0).color(theme::TEXT_MUTED));
@@ -1356,42 +1457,10 @@ impl NeuroWaveApp {
     }
 
     fn screen_editor(&mut self, ui: &mut egui::Ui) {
-        let lang = self.lang();
-        let t = lang.ui();
-
-        theme::card(ui, theme::CARD, |ui| {
-            ui.label(RichText::new(t.program_studio).size(10.0).color(theme::TEXT_MUTED));
-            ui.label(
-                RichText::new(format!("{} {}", self.programs.len(), t.program_studio_sub))
-                    .size(12.0)
-                    .color(theme::TEXT_SECONDARY),
-            );
-            ui.add_space(4.0);
-            ui.horizontal_wrapped(|ui| {
-                if ui
-                    .selectable_label(self.program_filter == 99, t.all)
-                    .clicked()
-                {
-                    self.program_filter = 99;
-                }
-                for (i, c) in ProgramCategory::ALL.iter().enumerate() {
-                    if ui
-                        .selectable_label(self.program_filter == i, c.short(lang))
-                        .clicked()
-                    {
-                        self.program_filter = i;
-                    }
-                }
-            });
-        });
-
         self.draw_program_list(ui);
     }
 
-    /// Liste der 64 Programme mit Kategorie-Filter.
-    ///
-    /// Aus dem Editor herausgeloest, damit auch der Presets-Bereich sie
-    /// anzeigen kann - vorher waren die Programme dort gar nicht erreichbar.
+    /// Liste aller eingebauten Programme mit Suchfeld und Kategorie-Filter.
     fn draw_program_list(&mut self, ui: &mut egui::Ui) {
         let lang = self.lang();
         let t = lang.ui();
@@ -1404,16 +1473,28 @@ impl NeuroWaveApp {
                     .color(theme::TEXT_SECONDARY),
             );
             ui.add_space(4.0);
+            ui.horizontal(|ui| {
+                ui.add(
+                    egui::TextEdit::singleline(&mut self.program_search)
+                        .hint_text(t.search_programs)
+                        .desired_width(340.0),
+                );
+                if !self.program_search.is_empty() && ui.small_button("×").clicked() {
+                    self.program_search.clear();
+                }
+            });
+            ui.add_space(4.0);
             ui.horizontal_wrapped(|ui| {
                 if ui
-                    .selectable_label(self.program_filter == 99, t.all)
+                    .selectable_label(self.program_filter == 99, format!("{} ({})", t.all, self.programs.len()))
                     .clicked()
                 {
                     self.program_filter = 99;
                 }
                 for (i, c) in ProgramCategory::ALL.iter().enumerate() {
+                    let count = self.programs.iter().filter(|p| p.category == *c).count();
                     if ui
-                        .selectable_label(self.program_filter == i, c.short(lang))
+                        .selectable_label(self.program_filter == i, format!("{} ({})", c.short(lang), count))
                         .clicked()
                     {
                         self.program_filter = i;
@@ -1424,6 +1505,7 @@ impl NeuroWaveApp {
 
         ui.add_space(6.0);
 
+        let query = self.program_search.trim().to_lowercase();
         let mut load: Option<String> = None;
         let mut do_toggle: Option<String> = None;
         egui::ScrollArea::vertical()
@@ -1434,6 +1516,17 @@ impl NeuroWaveApp {
                         && p.category != ProgramCategory::ALL[self.program_filter]
                     {
                         continue;
+                    }
+                    if !query.is_empty() {
+                        let hay_match = p.name.to_lowercase().contains(&query)
+                            || p.name_en.to_lowercase().contains(&query)
+                            || p.description.to_lowercase().contains(&query)
+                            || p.description_en.to_lowercase().contains(&query)
+                            || p.category.short(lang).to_lowercase().contains(&query)
+                            || p.frequency_summary(lang).to_lowercase().contains(&query);
+                        if !hay_match {
+                            continue;
+                        }
                     }
                     let accent = p.category.accent();
                     theme::accent_card(ui, accent, |ui| {

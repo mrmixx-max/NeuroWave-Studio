@@ -169,7 +169,7 @@ fun PresetsLibraryScreen(
                 ) {
                     Column {
                         Text(
-                            text = "PRESET-BIBLIOTHEK",
+                            text = s.libraryKicker,
                             style = MaterialTheme.typography.labelMedium,
                             color = AccentPrimary,
                             letterSpacing = 1.2.sp

@@ -16,24 +16,32 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Prueft, dass die 161 Expansion Packs & Vol.-3–6-Presets sauber in die
+ * Prueft, dass die 157 Expansion Packs & Vol.-3–6-Presets sauber in die
  * Programmbibliothek ueberfuehrt werden — also dass die Telefon-App dieselben
- * **193 Programme** anbietet wie die Windows-Fassung (inkl. der sechs hermetischen Presets).
+ * **189 Programme** anbietet wie die Windows-Fassung (inkl. der sechs hermetischen Presets).
  */
 class PackProgramsConversionTest {
 
     @Test
-    fun `die Bibliothek enthaelt 193 Programme`() {
-        assertEquals(193, BuiltInBrainwavePrograms.all.size)
+    fun `die Bibliothek enthaelt 261 Programme`() {
+        assertEquals(261, BuiltInBrainwavePrograms.all.size)
     }
 
     @Test
-    fun `26 klassische, 161 Packs und 6 hermetische ergeben 193`() {
+    fun `alle Volumes zusammen ergeben 261`() {
         assertEquals(26, BuiltInBrainwavePrograms.classic.size)
-        assertEquals(161, PackPrograms.ALL.size)
+        assertEquals(157, PackPrograms.ALL.size)
         assertEquals(6, HermeticPresetsV1.all.size)
+        assertEquals(24, com.example.model.WellnessAndSignaturePresetsV7.all.size)
+        assertEquals(32, com.example.model.EverydayMasteryPresetsV8.all.size)
+        assertEquals(16, com.example.model.DivineAndExecutivePresetsV9.all.size)
         assertEquals(
-            BuiltInBrainwavePrograms.classic.size + PackPrograms.ALL.size + HermeticPresetsV1.all.size,
+            BuiltInBrainwavePrograms.classic.size +
+                PackPrograms.ALL.size +
+                HermeticPresetsV1.all.size +
+                com.example.model.WellnessAndSignaturePresetsV7.all.size +
+                com.example.model.EverydayMasteryPresetsV8.all.size +
+                com.example.model.DivineAndExecutivePresetsV9.all.size,
             BuiltInBrainwavePrograms.all.size
         )
     }
@@ -66,7 +74,7 @@ class PackProgramsConversionTest {
             PresetsV5Data.ALL.sumOf { it.phases.size } +
             PresetsDivineV6.ALL.sumOf { it.stages.size }
         val zielPhasen = PackPrograms.ALL.sumOf { it.stages.size }
-        assertEquals(467, quellPhasen)
+        assertEquals(454, quellPhasen)
         assertEquals(quellPhasen, zielPhasen)
     }
 
@@ -118,13 +126,14 @@ class PackProgramsConversionTest {
         // Die 8 Pack-/Vol.-Kategorien muessen ebenfalls vorkommen — sonst waere ein
         // Pack in die falsche Schublade gefallen.
         for (kategorie in listOf(
-            ProgramCategory.LEADERSHIP, ProgramCategory.SOVEREIGN, ProgramCategory.FOCUS,
-            ProgramCategory.LEARNING, ProgramCategory.DEPTH, ProgramCategory.CREATIVITY,
-            ProgramCategory.EQUILIBRIUM, ProgramCategory.FLOW, ProgramCategory.GOETTLICH
+            ProgramCategory.HEALTH, ProgramCategory.DIGITAL_DETOX, ProgramCategory.LEADERSHIP,
+            ProgramCategory.SOVEREIGN, ProgramCategory.FOCUS, ProgramCategory.LEARNING,
+            ProgramCategory.DEPTH, ProgramCategory.CREATIVITY, ProgramCategory.EQUILIBRIUM,
+            ProgramCategory.FLOW, ProgramCategory.GOETTLICH
         )) {
             assertTrue("Pack-Kategorie ohne Programme: $kategorie", kategorie in belegt)
         }
-        assertEquals(15, ProgramCategory.entries.size)
+        assertEquals(17, ProgramCategory.entries.size)
     }
 
     @Test

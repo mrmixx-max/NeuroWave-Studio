@@ -23,6 +23,8 @@ import androidx.compose.material.icons.filled.Air
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.LocalFireDepartment
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.WaterDrop
@@ -53,6 +55,7 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.audio.DarkSpaceDroneV5
 import com.example.audio.DivineSphereV6
+import com.example.model.EntrainmentMode
 import com.example.model.LunarSightCatalog
 import com.example.model.OscilloscopeSnapshot
 import com.example.ui.components.DualTrackMixingConsole
@@ -137,6 +140,94 @@ fun MixerAmbientScreen(
                         style = MaterialTheme.typography.titleLarge,
                         color = TextPrimary
                     )
+                }
+            }
+        }
+
+        // 1b. Quick Live Entrainment Mode Switcher (switchable anytime directly from Mixer)
+        item {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(ObsidianCard)
+                    .border(1.dp, ObsidianBorder, RoundedCornerShape(18.dp))
+                    .padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = s.mixerQuickModeLabel,
+                        fontFamily = JetBrainsMonoFontFamily,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = bandColor,
+                        letterSpacing = 0.9.sp
+                    )
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(if (uiState.lockUserMode) bandColor.copy(alpha = 0.2f) else ObsidianBase)
+                            .border(
+                                1.dp,
+                                if (uiState.lockUserMode) bandColor else ObsidianBorder,
+                                RoundedCornerShape(8.dp)
+                            )
+                            .clickable { viewModel.toggleLockUserMode() }
+                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                            .testTag("mixer_mode_lock_toggle"),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Icon(
+                            imageVector = if (uiState.lockUserMode) Icons.Filled.Lock else Icons.Filled.LockOpen,
+                            contentDescription = s.modeKeepLabel,
+                            tint = if (uiState.lockUserMode) bandColor else TextSecondary,
+                            modifier = Modifier.size(12.dp)
+                        )
+                        Text(
+                            text = s.modeKeepLabel,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (uiState.lockUserMode) bandColor else TextSecondary
+                        )
+                    }
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    EntrainmentMode.entries.forEach { mode ->
+                        val selected = uiState.mode == mode
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(if (selected) bandColor.copy(alpha = 0.22f) else ObsidianBase)
+                                .border(
+                                    1.dp,
+                                    if (selected) bandColor else ObsidianBorder,
+                                    RoundedCornerShape(10.dp)
+                                )
+                                .clickable { viewModel.setEntrainmentMode(mode) }
+                                .padding(horizontal = 10.dp, vertical = 8.dp)
+                                .testTag("mixer_mode_pill_${mode.name.lowercase()}")
+                        ) {
+                            Text(
+                                text = when (mode) {
+                                    EntrainmentMode.HYBRID -> s.studioCombo
+                                    else -> mode.short(uiState.language)
+                                },
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                color = if (selected) bandColor else TextSecondary
+                            )
+                        }
+                    }
                 }
             }
         }

@@ -338,6 +338,10 @@ pub enum ProgramCategory {
     Meditation,
     Sleep,
     Mood,
+    /// Gesundheit & Regeneration (Vol. 7 — Vitalität & Balance).
+    Health,
+    /// Digital Detox & Reiz-Pause (Vol. 8 — Abstand von Bildschirm- & Alltagshektik).
+    DigitalDetox,
     // --- Expansion Packs (Vol. 2 + Executive/Leadership/Sovereign) ---
     Leadership,
     Sovereign,
@@ -353,13 +357,15 @@ pub enum ProgramCategory {
 }
 
 impl ProgramCategory {
-    pub const ALL: [ProgramCategory; 15] = [
+    pub const ALL: [ProgramCategory; 17] = [
         ProgramCategory::Executive,
         ProgramCategory::Cognition,
         ProgramCategory::Energy,
         ProgramCategory::Meditation,
         ProgramCategory::Sleep,
         ProgramCategory::Mood,
+        ProgramCategory::Health,
+        ProgramCategory::DigitalDetox,
         ProgramCategory::Leadership,
         ProgramCategory::Sovereign,
         ProgramCategory::Focus,
@@ -380,6 +386,8 @@ impl ProgramCategory {
                 ProgramCategory::Meditation => "Meditation",
                 ProgramCategory::Sleep => "Schlaf",
                 ProgramCategory::Mood => "Balance",
+                ProgramCategory::Health => "Gesundheit",
+                ProgramCategory::DigitalDetox => "Digital Detox",
                 ProgramCategory::Leadership => "Leadership",
                 ProgramCategory::Sovereign => "Souverän",
                 ProgramCategory::Focus => "Fokus",
@@ -397,6 +405,8 @@ impl ProgramCategory {
                 ProgramCategory::Meditation => "Meditation",
                 ProgramCategory::Sleep => "Sleep",
                 ProgramCategory::Mood => "Balance",
+                ProgramCategory::Health => "Health",
+                ProgramCategory::DigitalDetox => "Digital Detox",
                 ProgramCategory::Leadership => "Leadership",
                 ProgramCategory::Sovereign => "Sovereign",
                 ProgramCategory::Focus => "Focus",
@@ -418,6 +428,8 @@ impl ProgramCategory {
             ProgramCategory::Meditation => Color32::from_rgb(0x1E, 0xE3, 0xCF),
             ProgramCategory::Sleep => Color32::from_rgb(0x5E, 0x8B, 0xFF),
             ProgramCategory::Mood => Color32::from_rgb(0x3E, 0xF0, 0x8B),
+            ProgramCategory::Health => Color32::from_rgb(0x22, 0xD3, 0xA6),
+            ProgramCategory::DigitalDetox => Color32::from_rgb(0x38, 0xBD, 0xF8),
             ProgramCategory::Leadership => Color32::from_rgb(0x3E, 0xF0, 0x8B),
             ProgramCategory::Sovereign => Color32::from_rgb(0xA9, 0x70, 0xFF),
             ProgramCategory::Focus => Color32::from_rgb(0xFF, 0x5E, 0x99),
@@ -1081,6 +1093,9 @@ pub struct Settings {
     pub waveform: CarrierWaveform,
     pub scope_mode: ScopeMode,
     pub duty: f32,
+    pub softness: f32,
+    /// Wenn aktiv, bleibt der gewaehlte Stimulations-Modus (z. B. Isochron) auch beim Laden neuer Presets erhalten.
+    pub lock_user_mode: bool,
     pub ambient: AmbientLayers,
     pub mixer: MixerState,
     pub timer: TimerConfig,
@@ -1102,6 +1117,8 @@ impl Default for Settings {
             waveform: CarrierWaveform::Sine,
             scope_mode: ScopeMode::Superposition,
             duty: 0.5,
+            softness: 0.45,
+            lock_user_mode: false,
             ambient: AmbientLayers::default(),
             mixer: MixerState::default(),
             timer: TimerConfig::default(),

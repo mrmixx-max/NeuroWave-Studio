@@ -26,6 +26,10 @@ data class StoredPreferences(
     val beatHz: Float = 7.83f,
     val carrierHz: Float = 200f,
     val modeName: String = EntrainmentMode.BINAURAL.name,
+    val waveformName: String = com.example.model.CarrierWaveform.SINE.name,
+    val isochronicSoftness: Float = 0.45f,
+    val isochronicDutyCycle: Float = 0.50f,
+    val lockUserMode: Boolean = false,
     val toneVolume: Float = 0.72f,
     val ambientVolume: Float = 0.68f,
     val crossfader: Float = 0.0f,
@@ -42,6 +46,10 @@ class PreferencesRepository(private val context: Context) {
         val BEAT_HZ = floatPreferencesKey("beat_hz")
         val CARRIER_HZ = floatPreferencesKey("carrier_hz")
         val MODE = stringPreferencesKey("entrainment_mode")
+        val WAVEFORM = stringPreferencesKey("carrier_waveform")
+        val ISO_SOFTNESS = floatPreferencesKey("iso_softness")
+        val ISO_DUTY = floatPreferencesKey("iso_duty")
+        val LOCK_USER_MODE = booleanPreferencesKey("lock_user_mode")
         val TONE_VOL = floatPreferencesKey("tone_vol")
         val AMBIENT_VOL = floatPreferencesKey("ambient_vol")
         val CROSSFADER = floatPreferencesKey("crossfader")
@@ -59,6 +67,10 @@ class PreferencesRepository(private val context: Context) {
             beatHz = prefs[Keys.BEAT_HZ] ?: 7.83f,
             carrierHz = prefs[Keys.CARRIER_HZ] ?: 200f,
             modeName = prefs[Keys.MODE] ?: EntrainmentMode.BINAURAL.name,
+            waveformName = prefs[Keys.WAVEFORM] ?: com.example.model.CarrierWaveform.SINE.name,
+            isochronicSoftness = prefs[Keys.ISO_SOFTNESS] ?: 0.45f,
+            isochronicDutyCycle = prefs[Keys.ISO_DUTY] ?: 0.50f,
+            lockUserMode = prefs[Keys.LOCK_USER_MODE] ?: false,
             toneVolume = prefs[Keys.TONE_VOL] ?: 0.72f,
             ambientVolume = prefs[Keys.AMBIENT_VOL] ?: 0.68f,
             crossfader = prefs[Keys.CROSSFADER] ?: 0.0f,
@@ -77,6 +89,13 @@ class PreferencesRepository(private val context: Context) {
         }
     }
 
+    /** Speichert, ob der gewählte Stimulations-Modus bei Preset-Wechseln erhalten bleibt. */
+    suspend fun setLockUserMode(locked: Boolean) {
+        context.neuroWaveDataStore.edit { prefs ->
+            prefs[Keys.LOCK_USER_MODE] = locked
+        }
+    }
+
     /** Speichert die gewählte Sprache dauerhaft. */
     suspend fun saveLanguage(lang: Lang) {
         context.neuroWaveDataStore.edit { prefs ->
@@ -88,6 +107,9 @@ class PreferencesRepository(private val context: Context) {
         beatHz: Float,
         carrierHz: Float,
         mode: EntrainmentMode,
+        waveform: com.example.model.CarrierWaveform = com.example.model.CarrierWaveform.SINE,
+        isochronicSoftness: Float = 0.45f,
+        isochronicDutyCycle: Float = 0.50f,
         toneVolume: Float,
         ambientVolume: Float,
         crossfader: Float,
@@ -97,6 +119,9 @@ class PreferencesRepository(private val context: Context) {
             prefs[Keys.BEAT_HZ] = beatHz
             prefs[Keys.CARRIER_HZ] = carrierHz
             prefs[Keys.MODE] = mode.name
+            prefs[Keys.WAVEFORM] = waveform.name
+            prefs[Keys.ISO_SOFTNESS] = isochronicSoftness
+            prefs[Keys.ISO_DUTY] = isochronicDutyCycle
             prefs[Keys.TONE_VOL] = toneVolume
             prefs[Keys.AMBIENT_VOL] = ambientVolume
             prefs[Keys.CROSSFADER] = crossfader

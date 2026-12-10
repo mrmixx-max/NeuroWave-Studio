@@ -27,8 +27,11 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.automirrored.filled.CompareArrows
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Headphones
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Speaker
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Waves
@@ -112,7 +115,7 @@ fun StudioScreen(
                         letterSpacing = 1.4.sp
                     )
                     Text(
-                        text = uiState.activePresetName,
+                        text = uiState.activeProgram?.name(uiState.language) ?: uiState.activePresetName,
                         style = MaterialTheme.typography.titleLarge,
                         color = TextPrimary,
                         maxLines = 1,
@@ -154,10 +157,14 @@ fun StudioScreen(
             ProminentModeSwitcherCard(
                 lang = uiState.language,
                 selectedMode = uiState.mode,
+                programDefaultMode = uiState.activeProgram?.mode,
+                lockUserMode = uiState.lockUserMode,
                 accentColor = activeBand.color,
                 isochronicSoftness = uiState.isochronicSoftness,
                 isochronicDutyCycle = uiState.isochronicDutyCycle,
                 onSelectMode = viewModel::setEntrainmentMode,
+                onToggleLockMode = viewModel::toggleLockUserMode,
+                onResetModeDefault = viewModel::resetModeToProgramDefault,
                 onSoftnessChange = viewModel::setIsochronicSoftness,
                 onDutyChange = viewModel::setIsochronicDutyCycle
             )
@@ -252,7 +259,7 @@ fun StudioScreen(
                             )
                         }
                         Text(
-                            text = "${activeBand.displayName} · ${uiState.mode.shortName} · ${if (s.isEnglish) "carrier" else "Träger"} ${String.format(s.locale, "%.0f Hz", activeCarrierHz)}",
+                            text = "${activeBand.displayName} · ${uiState.mode.short(uiState.language)} · ${if (s.isEnglish) "carrier" else "Träger"} ${String.format(s.locale, "%.0f Hz", activeCarrierHz)}",
                             style = MaterialTheme.typography.bodySmall,
                             color = TextSecondary
                         )
@@ -415,7 +422,7 @@ fun StudioScreen(
                                 color = if (selected) band.color else TextPrimary
                             )
                             Text(
-                                text = band.rangeLabel,
+                                text = band.range(uiState.language),
                                 fontFamily = JetBrainsMonoFontFamily,
                                 fontSize = 10.sp,
                                 color = if (selected) TextPrimary else TextMuted
@@ -424,7 +431,7 @@ fun StudioScreen(
                     }
                 }
                 Text(
-                    text = activeBand.shortEffect,
+                    text = activeBand.effect(uiState.language),
                     style = MaterialTheme.typography.bodySmall,
                     color = TextSecondary
                 )
@@ -477,7 +484,8 @@ fun StudioScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    listOf(-1.0f to "-1", -0.1f to "-0,1", -0.01f to "-0,01", 0.01f to "+0,01", 0.1f to "+0,1", 1.0f to "+1")
+                    val sep = if (s.isEnglish) "." else ","
+                    listOf(-1.0f to "-1", -0.1f to "-0${sep}1", -0.01f to "-0${sep}01", 0.01f to "+0${sep}01", 0.1f to "+0${sep}1", 1.0f to "+1")
                         .forEach { (delta, label) ->
                             Box(
                                 modifier = Modifier
@@ -597,7 +605,7 @@ fun StudioScreen(
                         color = TextSecondary
                     )
                     Text(
-                        text = uiState.waveform.description,
+                        text = uiState.waveform.description(uiState.language),
                         style = MaterialTheme.typography.bodySmall,
                         color = TextMuted
                     )
@@ -625,7 +633,7 @@ fun StudioScreen(
                                 .testTag("waveform_chip_${wf.name.lowercase()}")
                         ) {
                             Text(
-                                text = wf.displayName,
+                                text = wf.name(uiState.language),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = if (selected) activeBand.color else TextSecondary,
                                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
@@ -646,14 +654,19 @@ fun StudioScreen(
 private fun ProminentModeSwitcherCard(
     lang: Lang,
     selectedMode: EntrainmentMode,
+    programDefaultMode: EntrainmentMode?,
+    lockUserMode: Boolean,
     accentColor: Color,
     isochronicSoftness: Float,
     isochronicDutyCycle: Float,
     onSelectMode: (EntrainmentMode) -> Unit,
+    onToggleLockMode: () -> Unit,
+    onResetModeDefault: () -> Unit,
     onSoftnessChange: (Float) -> Unit,
     onDutyChange: (Float) -> Unit
 ) {
     val s = Strings.of(lang)
+    val isLiveOverride = programDefaultMode != null && programDefaultMode != selectedMode
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -672,22 +685,56 @@ private fun ProminentModeSwitcherCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = s.studioModeSection,
-                fontFamily = JetBrainsMonoFontFamily,
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Bold,
-                color = accentColor,
-                letterSpacing = 1.1.sp
-            )
-            Text(
-                text = selectedMode.displayName,
-                style = MaterialTheme.typography.labelMedium,
-                color = TextPrimary
-            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = s.studioModeSection,
+                    fontFamily = JetBrainsMonoFontFamily,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = accentColor,
+                    letterSpacing = 1.1.sp
+                )
+                Text(
+                    text = selectedMode.name(lang),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = TextPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            // Lock/Keep Mode Toggle Chip (keeps Binaural/Isochronic/etc. across preset switches)
+            Row(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(if (lockUserMode) accentColor.copy(alpha = 0.22f) else ObsidianBase)
+                    .border(
+                        1.dp,
+                        if (lockUserMode) accentColor else ObsidianBorder,
+                        RoundedCornerShape(10.dp)
+                    )
+                    .clickable { onToggleLockMode() }
+                    .padding(horizontal = 9.dp, vertical = 6.dp)
+                    .testTag("mode_lock_toggle"),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Icon(
+                    imageVector = if (lockUserMode) Icons.Filled.Lock else Icons.Filled.LockOpen,
+                    contentDescription = s.modeKeepLabel,
+                    tint = if (lockUserMode) accentColor else TextSecondary,
+                    modifier = Modifier.size(13.dp)
+                )
+                Text(
+                    text = s.modeKeepLabel,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (lockUserMode) accentColor else TextSecondary,
+                    fontWeight = if (lockUserMode) FontWeight.SemiBold else FontWeight.Normal
+                )
+            }
         }
 
-        // 5-Way Tactile Mode Switcher Grid (always visible without scrolling!)
+        // 5-Way Tactile Mode Switcher Grid (always visible & live-switchable anytime!)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -723,14 +770,14 @@ private fun ProminentModeSwitcherCard(
                 ) {
                     Icon(
                         imageVector = icon,
-                        contentDescription = mode.displayName,
+                        contentDescription = mode.name(lang),
                         tint = if (isSelected) ObsidianBase else TextSecondary,
                         modifier = Modifier.size(18.dp)
                     )
                     Text(
                         text = when (mode) {
                             EntrainmentMode.HYBRID -> s.studioCombo
-                            else -> mode.shortName
+                            else -> mode.short(lang)
                         },
                         style = MaterialTheme.typography.labelSmall,
                         fontSize = 9.5.sp,
@@ -744,10 +791,53 @@ private fun ProminentModeSwitcherCard(
         }
 
         Text(
-            text = selectedMode.description,
+            text = selectedMode.description(lang),
             style = MaterialTheme.typography.bodySmall,
             color = TextSecondary
         )
+
+        if (isLiveOverride && programDefaultMode != null) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(ObsidianBase.copy(alpha = 0.7f))
+                    .border(1.dp, accentColor.copy(alpha = 0.35f), RoundedCornerShape(10.dp))
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "${s.modeLiveOverride} · ${s.modeResetDefault}: ${programDefaultMode.short(lang)}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = TextSecondary,
+                    modifier = Modifier.weight(1f)
+                )
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(accentColor.copy(alpha = 0.16f))
+                        .clickable { onResetModeDefault() }
+                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                        .testTag("mode_reset_preset_default"),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Refresh,
+                        contentDescription = s.modeResetDefault,
+                        tint = accentColor,
+                        modifier = Modifier.size(12.dp)
+                    )
+                    Text(
+                        text = programDefaultMode.short(lang),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = accentColor,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+        }
 
         // Expandable Isochronic Pulse-Shaping controls right inside switcher when Isochron / Kombiniert is selected
         AnimatedVisibility(

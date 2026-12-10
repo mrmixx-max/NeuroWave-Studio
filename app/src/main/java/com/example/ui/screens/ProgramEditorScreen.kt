@@ -589,7 +589,7 @@ fun ProgramEditorScreen(
                                 .padding(horizontal = 10.dp, vertical = 7.dp)
                         ) {
                             Text(
-                                text = cat.shortLabel,
+                                text = cat.short(uiState.language),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = if (selected) cat.accentColor else TextSecondary
                             )
@@ -616,7 +616,7 @@ fun ProgramEditorScreen(
                                 .padding(horizontal = 10.dp, vertical = 7.dp)
                         ) {
                             Text(
-                                text = mode.shortName,
+                                text = mode.short(uiState.language),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = if (selected) AccentPrimary else TextSecondary
                             )
