@@ -23,25 +23,27 @@ import org.junit.Test
 class PackProgramsConversionTest {
 
     @Test
-    fun `die Bibliothek enthaelt 261 Programme`() {
-        assertEquals(261, BuiltInBrainwavePrograms.all.size)
+    fun `die Bibliothek enthaelt 301 Programme`() {
+        assertEquals(301, BuiltInBrainwavePrograms.all.size)
     }
 
     @Test
-    fun `alle Volumes zusammen ergeben 261`() {
+    fun `alle Volumes zusammen ergeben 301`() {
         assertEquals(26, BuiltInBrainwavePrograms.classic.size)
-        assertEquals(157, PackPrograms.ALL.size)
+        assertEquals(161, PackPrograms.ALL.size)
         assertEquals(6, HermeticPresetsV1.all.size)
         assertEquals(24, com.example.model.WellnessAndSignaturePresetsV7.all.size)
         assertEquals(32, com.example.model.EverydayMasteryPresetsV8.all.size)
         assertEquals(16, com.example.model.DivineAndExecutivePresetsV9.all.size)
+        assertEquals(36, com.example.model.FrontierMasteryPresetsV10.all.size)
         assertEquals(
             BuiltInBrainwavePrograms.classic.size +
                 PackPrograms.ALL.size +
                 HermeticPresetsV1.all.size +
                 com.example.model.WellnessAndSignaturePresetsV7.all.size +
                 com.example.model.EverydayMasteryPresetsV8.all.size +
-                com.example.model.DivineAndExecutivePresetsV9.all.size,
+                com.example.model.DivineAndExecutivePresetsV9.all.size +
+                com.example.model.FrontierMasteryPresetsV10.all.size,
             BuiltInBrainwavePrograms.all.size
         )
     }
@@ -74,7 +76,7 @@ class PackProgramsConversionTest {
             PresetsV5Data.ALL.sumOf { it.phases.size } +
             PresetsDivineV6.ALL.sumOf { it.stages.size }
         val zielPhasen = PackPrograms.ALL.sumOf { it.stages.size }
-        assertEquals(454, quellPhasen)
+        assertEquals(467, quellPhasen)
         assertEquals(quellPhasen, zielPhasen)
     }
 
@@ -129,11 +131,11 @@ class PackProgramsConversionTest {
             ProgramCategory.HEALTH, ProgramCategory.DIGITAL_DETOX, ProgramCategory.LEADERSHIP,
             ProgramCategory.SOVEREIGN, ProgramCategory.FOCUS, ProgramCategory.LEARNING,
             ProgramCategory.DEPTH, ProgramCategory.CREATIVITY, ProgramCategory.EQUILIBRIUM,
-            ProgramCategory.FLOW, ProgramCategory.GOETTLICH
+            ProgramCategory.FLOW, ProgramCategory.GOETTLICH, ProgramCategory.FRONTIER
         )) {
             assertTrue("Pack-Kategorie ohne Programme: $kategorie", kategorie in belegt)
         }
-        assertEquals(17, ProgramCategory.entries.size)
+        assertEquals(18, ProgramCategory.entries.size)
     }
 
     @Test

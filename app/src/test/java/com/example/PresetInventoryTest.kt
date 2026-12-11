@@ -2,6 +2,7 @@ package com.example
 
 import com.example.model.DivineAndExecutivePresetsV9
 import com.example.model.EverydayMasteryPresetsV8
+import com.example.model.FrontierMasteryPresetsV10
 import com.example.model.HermeticPresetsV1
 import com.example.model.ProgramCategory
 import com.example.model.WellnessAndSignaturePresetsV7
@@ -38,10 +39,10 @@ import org.robolectric.annotation.Config
 class PresetInventoryTest {
 
     @Test
-    fun `die Bibliothek fuehrt alle 261 Programme`() {
-        assertEquals(261, BuiltInBrainwavePrograms.all.size)
+    fun `die Bibliothek fuehrt alle 301 Programme`() {
+        assertEquals(301, BuiltInBrainwavePrograms.all.size)
         assertEquals(26, BuiltInBrainwavePrograms.classic.size)
-        assertEquals(157, PackPrograms.ALL.size)
+        assertEquals(161, PackPrograms.ALL.size)
         assertEquals(6, HermeticPresetsV1.all.size)
         assertEquals(24, WellnessAndSignaturePresetsV7.all.size)
         assertEquals(14, WellnessAndSignaturePresetsV7.all.count { it.category == ProgramCategory.HEALTH })
@@ -51,6 +52,8 @@ class PresetInventoryTest {
         assertEquals(16, DivineAndExecutivePresetsV9.all.size)
         assertEquals(8, DivineAndExecutivePresetsV9.all.count { it.category == ProgramCategory.GOETTLICH })
         assertEquals(8, DivineAndExecutivePresetsV9.all.count { it.category == ProgramCategory.EXECUTIVE })
+        assertEquals(36, FrontierMasteryPresetsV10.all.size)
+        assertEquals(24, FrontierMasteryPresetsV10.all.count { it.category == ProgramCategory.FRONTIER })
         // Die Aggregation muss die Summe sein, nicht nur ein Teil
         assertEquals(
             BuiltInBrainwavePrograms.classic.size +
@@ -58,17 +61,18 @@ class PresetInventoryTest {
                 HermeticPresetsV1.all.size +
                 WellnessAndSignaturePresetsV7.all.size +
                 EverydayMasteryPresetsV8.all.size +
-                DivineAndExecutivePresetsV9.all.size,
+                DivineAndExecutivePresetsV9.all.size +
+                FrontierMasteryPresetsV10.all.size,
             BuiltInBrainwavePrograms.all.size
         )
     }
 
     @Test
-    fun `die 157 Packs umfassen Vol 2 bis Vol 6`() {
+    fun `die 161 Packs umfassen Vol 2 bis Vol 6`() {
         assertEquals(15, BrainwavePresetsV2.ALL.size)
         assertEquals(23, ExecutiveLeadershipPresets.ALL.size)
         assertEquals(
-            157,
+            161,
             BrainwavePresetsV2.ALL.size + ExecutiveLeadershipPresets.ALL.size +
                 PresetsV3Data.ALL.size + PresetsV4Data.ALL.size +
                 PresetsV5Data.ALL.size + PresetsDivineV6.ALL.size
@@ -82,8 +86,8 @@ class PresetInventoryTest {
             PresetsV5Data.ALL.map { it.id } + PresetsDivineV6.ALL.map { it.id }
         val fehlend = (klassischeIds + volIds).filter { PackPrograms.byId(it) == null }
         assertEquals("Packs ohne Programm-Abbildung: $fehlend", emptyList<String>(), fehlend)
-        assertEquals(157, klassischeIds.size + volIds.size)
-        assertEquals(157, PackPrograms.ALL.size)
+        assertEquals(161, klassischeIds.size + volIds.size)
+        assertEquals(161, PackPrograms.ALL.size)
     }
 
     @Test
@@ -110,15 +114,16 @@ class PresetInventoryTest {
     }
 
     @Test
-    fun `die 17 Kategorien sind alle belegt`() {
+    fun `die 18 Kategorien sind alle belegt`() {
         val kategorien = BuiltInBrainwavePrograms.all.map { it.category }.toSet()
-        assertEquals("Nicht alle Kategorien haben Programme", 17, kategorien.size)
+        assertEquals("Nicht alle Kategorien haben Programme", 18, kategorien.size)
         assertTrue("Rubrik Gesundheit fehlt", ProgramCategory.HEALTH in kategorien)
         assertTrue("Rubrik Digital Detox fehlt", ProgramCategory.DIGITAL_DETOX in kategorien)
+        assertTrue("Rubrik Frontier fehlt", ProgramCategory.FRONTIER in kategorien)
     }
 
     @Test
-    fun `das ViewModel liefert alle 261 an die Oberflaeche`() {
+    fun `das ViewModel liefert alle 301 an die Oberflaeche`() {
         // Der eigentliche Beweis: nicht was im Code steht, sondern was
         // die Bibliothek tatsächlich zu sehen bekommt.
         val model = NeuroWaveViewModel(
@@ -127,25 +132,26 @@ class PresetInventoryTest {
         val zustand = model.uiState.value
         assertEquals(
             "Die Bibliothek zeigt nicht alle Programme",
-            261, zustand.allPrograms.size
+            301, zustand.allPrograms.size
         )
         assertEquals(
             "Der Filter 'Alle' zeigt nicht alle Programme",
-            261, zustand.filteredPrograms.size
+            301, zustand.filteredPrograms.size
         )
     }
 
     @Test
-    fun `jede der 17 Kategorien hat mindestens ein Programm`() {
+    fun `jede der 18 Kategorien hat mindestens ein Programm`() {
         val jeKategorie = BuiltInBrainwavePrograms.all.groupingBy { it.category }.eachCount()
-        assertEquals(17, jeKategorie.size)
-        assertEquals(14, jeKategorie[ProgramCategory.HEALTH])
+        assertEquals(18, jeKategorie.size)
+        assertEquals(16, jeKategorie[ProgramCategory.HEALTH])
         assertEquals(8, jeKategorie[ProgramCategory.DIGITAL_DETOX])
-        assertEquals(44, jeKategorie[ProgramCategory.GOETTLICH])
+        assertEquals(49, jeKategorie[ProgramCategory.GOETTLICH])
         assertEquals(25, jeKategorie[ProgramCategory.EXECUTIVE])
+        assertEquals(24, jeKategorie[ProgramCategory.FRONTIER])
         val leer = jeKategorie.filterValues { it == 0 }
         assertTrue("Leere Kategorien: $leer", leer.isEmpty())
-        // Und die Summe muss wieder 261 ergeben
-        assertEquals(261, jeKategorie.values.sum())
+        // Und die Summe muss wieder 301 ergeben
+        assertEquals(301, jeKategorie.values.sum())
     }
 }

@@ -244,4 +244,46 @@ class FreeModeSwitchAndWellnessV7Test {
 
         assertEquals("Vol. 9 ID list mismatch between Android and Windows", kotlinIds, rustIds)
     }
+
+    @Test
+    fun `vol 10 presets have 36 Frontier and specialist bilingual programs with 100 percent Rust parity`() {
+        val v10 = com.example.model.FrontierMasteryPresetsV10.all
+        assertEquals(36, v10.size)
+        assertEquals(24, v10.count { it.category == ProgramCategory.FRONTIER })
+        assertEquals(12, v10.count { it.category != ProgramCategory.FRONTIER })
+
+        val builtInIds = BuiltInBrainwavePrograms.all.map { it.id }.toSet()
+        for (preset in v10) {
+            assertTrue("Missing from BuiltInBrainwavePrograms: ${preset.id}", preset.id in builtInIds)
+            assertTrue("DE name blank: ${preset.id}", preset.name(Lang.DE).isNotBlank())
+            assertTrue("EN name blank: ${preset.id}", preset.name(Lang.EN).isNotBlank())
+            assertNotEquals("Name not translated: ${preset.id}", preset.name(Lang.DE), preset.name(Lang.EN))
+            assertTrue("DE desc blank: ${preset.id}", preset.description(Lang.DE).isNotBlank())
+            assertTrue("EN desc blank: ${preset.id}", preset.description(Lang.EN).isNotBlank())
+            assertNotEquals("Desc not translated: ${preset.id}", preset.description(Lang.DE), preset.description(Lang.EN))
+            assertTrue("Stages empty: ${preset.id}", preset.stages.isNotEmpty())
+            assertTrue("Invalid divineSphereIndex in ${preset.id}", preset.divineSphereIndex in 0..40)
+            assertTrue("Invalid droneSphereIndex in ${preset.id}", preset.droneSphereIndex in 0..23)
+            for (st in preset.stages) {
+                assertTrue("Duration <= 0 in ${preset.id}", st.durationMinutes > 0)
+                assertTrue("Carrier out of bounds in ${preset.id}", st.carrierHz in 40f..963f)
+                assertTrue("Start beat out of bounds in ${preset.id}", st.startBeatHz in 0.1f..100f)
+                assertTrue("End beat out of bounds in ${preset.id}", st.endBeatHz in 0.1f..100f)
+                assertTrue("Stage label blank in ${preset.id}", st.label.isNotBlank())
+            }
+        }
+
+        val candidates = listOf(
+            File("windows/NeuroWave/app/src/presets_frontier_v10.rs"),
+            File("../windows/NeuroWave/app/src/presets_frontier_v10.rs")
+        )
+        val rustFile = candidates.firstOrNull { it.exists() }
+        assertNotNull("Could not locate windows/NeuroWave/app/src/presets_frontier_v10.rs", rustFile)
+
+        val rustText = rustFile!!.readText()
+        val rustIds = Regex("""id:\s*"([^"]+)"""").findAll(rustText).map { it.groupValues[1] }.toList()
+        val kotlinIds = v10.map { it.id }
+
+        assertEquals("Vol. 10 ID list mismatch between Android and Windows", kotlinIds, rustIds)
+    }
 }

@@ -13,6 +13,7 @@ import com.example.model.EntrainmentMode
 import com.example.model.HermeticPresetsV1
 import com.example.model.EverydayMasteryPresetsV8
 import com.example.model.FrequencyStage
+import com.example.model.FrontierMasteryPresetsV10
 import com.example.model.PackPrograms
 import com.example.model.ProgramCategory
 import com.example.model.WellnessAndSignaturePresetsV7
@@ -749,11 +750,12 @@ object BuiltInBrainwavePrograms {
         )
     )
 
-    /** 26 klassische + 157 Packs/Vol. 3-6 + 6 Hermetische + 24 Vol. 7 + 32 Vol. 8 + 16 Vol. 9 = 261. */
+    /** 26 klassische + 161 Packs/Vol. 3-6 + 6 Hermetische + 24 Vol. 7 + 32 Vol. 8 + 16 Vol. 9 + 36 Vol. 10 = 301. */
     val all: List<BrainwavePreset> = classic +
         PackPrograms.ALL +
         HermeticPresetsV1.all +
         WellnessAndSignaturePresetsV7.all +
         EverydayMasteryPresetsV8.all +
-        DivineAndExecutivePresetsV9.all
+        DivineAndExecutivePresetsV9.all +
+        FrontierMasteryPresetsV10.all
 }

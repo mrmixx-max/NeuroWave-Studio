@@ -12,6 +12,7 @@ mod model;
 mod packs;
 mod presets;
 mod presets_divine_v6;
+mod presets_frontier_v10;
 mod presets_hermetic_v1;
 mod presets_imperial_v9;
 mod presets_mastery_v8;

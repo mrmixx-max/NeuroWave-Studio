@@ -354,10 +354,12 @@ pub enum ProgramCategory {
     Flow,
     /// Göttlich & Alleinherrscher (Vol. 6 — Imperial Gold).
     Goettlich,
+    /// Neuro-Lab & Frontier (Vol. 10 — Fortschrittlichste Neuroakustik).
+    Frontier,
 }
 
 impl ProgramCategory {
-    pub const ALL: [ProgramCategory; 17] = [
+    pub const ALL: [ProgramCategory; 18] = [
         ProgramCategory::Executive,
         ProgramCategory::Cognition,
         ProgramCategory::Energy,
@@ -375,6 +377,7 @@ impl ProgramCategory {
         ProgramCategory::Equilibrium,
         ProgramCategory::Flow,
         ProgramCategory::Goettlich,
+        ProgramCategory::Frontier,
     ];
 
     pub fn short(self, lang: Lang) -> &'static str {
@@ -397,6 +400,7 @@ impl ProgramCategory {
                 ProgramCategory::Equilibrium => "Ausgleich",
                 ProgramCategory::Flow => "Flow",
                 ProgramCategory::Goettlich => "Göttlich",
+                ProgramCategory::Frontier => "Frontier",
             },
             Lang::En => match self {
                 ProgramCategory::Executive => "Executive",
@@ -416,6 +420,7 @@ impl ProgramCategory {
                 ProgramCategory::Equilibrium => "Equilibrium",
                 ProgramCategory::Flow => "Flow",
                 ProgramCategory::Goettlich => "Divine",
+                ProgramCategory::Frontier => "Frontier",
             },
         }
     }
@@ -439,6 +444,7 @@ impl ProgramCategory {
             ProgramCategory::Equilibrium => Color32::from_rgb(0x3E, 0xF0, 0x8B),
             ProgramCategory::Flow => Color32::from_rgb(0x2E, 0xD4, 0x7A),
             ProgramCategory::Goettlich => Color32::from_rgb(0xF5, 0xC9, 0x7B),
+            ProgramCategory::Frontier => Color32::from_rgb(0x00, 0xE5, 0xFF),
         }
     }
 }

@@ -275,7 +275,9 @@ enum class ProgramCategory(
     FLOW("Flow & mühelose Spitzenleistung", "Flow", Color(0xFF2ED47A),
         "Flow & Effortless Peak", "Flow"),
     GOETTLICH("Göttlich", "Göttlich", Color(0xFFF5C97B),
-        "Divine", "Divine");
+        "Divine", "Divine"),
+    FRONTIER("Neuro-Lab & Frontier", "Frontier", Color(0xFF00E5FF),
+        "Neuro-Lab & Frontier", "Frontier");
 
     /** Anzeigename in der gewählten Sprache. */
     fun label(lang: Lang): String =

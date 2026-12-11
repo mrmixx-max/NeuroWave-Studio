@@ -156,7 +156,7 @@ class PresetsLibraryUiTest {
         // fest zu erwarten. Genau diese Abhaengigkeit machte den Test zuvor
         // von der Reihenfolge der Testklassen abhaengig.
         val zustand = model.uiState.value
-        assertEquals(261, zustand.allPrograms.count { !it.isCustom })
+        assertEquals(301, zustand.allPrograms.count { !it.isCustom })
 
         // assertIsDisplayed() ist fuer nackte Textknoten hier unbrauchbar:
         // Robolectric liefert keine echten Fontmetriken, ein Textknoten wird mit
