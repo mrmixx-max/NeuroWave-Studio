@@ -541,6 +541,9 @@ pub fn builtin_programs() -> Vec<BrainwavePreset> {
     v.extend(crate::presets_mastery_v8::everyday_mastery_presets_v8());
     v.extend(crate::presets_imperial_v9::divine_and_executive_presets_v9());
     v.extend(crate::presets_frontier_v10::frontier_mastery_presets_v10());
+    v.extend(crate::presets_cognition_ideas_v11::cognition_and_ideas_presets_v11());
+    v.extend(crate::presets_chakra_kundalini_v12::chakra_and_kundalini_presets_v12());
+    v.extend(crate::presets_school_study_v13::school_and_study_presets_v13());
 
     v
 }
@@ -670,10 +673,10 @@ mod tests {
     use super::*;
     use std::collections::HashSet;
 
-    /// Die App muss genau 301 Programme ausliefern: 26 + 38 + 23 + 30 + 30 + 40 + 6 + 24 + 32 + 16 + 36.
+    /// Die App muss genau 377 Programme ausliefern: 26 + 38 + 23 + 30 + 30 + 40 + 6 + 24 + 32 + 16 + 36 + 24 + 28 + 24.
     /// Entspricht der Android-Fassung (BuiltInBrainwavePrograms.all).
     #[test]
-    fn genau_301_programme() {
+    fn genau_377_programme() {
         let alle = builtin_programs();
         let ids: HashSet<_> = alle.iter().map(|p| p.id.clone()).collect();
         assert_eq!(
@@ -681,12 +684,12 @@ mod tests {
             alle.len(),
             "doppelte Kennungen in builtin_programs()"
         );
-        assert_eq!(alle.len(), 301, "erwartet 301 Programme, gefunden {}", alle.len());
+        assert_eq!(alle.len(), 377, "erwartet 377 Programme, gefunden {}", alle.len());
     }
 
-    /// 26 klassische + 38 Expansion Packs + 23 Vol. 3 + 30 Vol. 4 + 30 Vol. 5 + 40 Vol. 6 + 6 Hermetische + 24 Vol. 7 + 32 Vol. 8 + 16 Vol. 9 + 36 Vol. 10.
+    /// 26 klassische + 38 Expansion Packs + 23 Vol. 3 + 30 Vol. 4 + 30 Vol. 5 + 40 Vol. 6 + 6 Hermetische + 24 Vol. 7 + 32 Vol. 8 + 16 Vol. 9 + 36 Vol. 10 + 24 Vol. 11 + 28 Vol. 12 + 24 Vol. 13.
     #[test]
-    fn aufteilung_alle_volumes_bis_v10() {
+    fn aufteilung_alle_volumes_bis_v13() {
         let packs = crate::packs::expansion_packs();
         assert_eq!(packs.len(), 38, "Expansion Packs");
         let v3 = crate::presets_v3_data::neuro_presets_v3();
@@ -732,6 +735,32 @@ mod tests {
             24,
             "Vol. 10 Frontier"
         );
+        let v11 = crate::presets_cognition_ideas_v11::cognition_and_ideas_presets_v11();
+        assert_eq!(v11.len(), 24, "Vol. 11 Intelligenz & Neue Gedanken");
+        assert_eq!(
+            v11.iter().filter(|p| p.category == ProgramCategory::Cognition).count(),
+            12,
+            "Vol. 11 Intelligenz / Cognition"
+        );
+        assert_eq!(
+            v11.iter().filter(|p| p.category == ProgramCategory::Creativity).count(),
+            12,
+            "Vol. 11 Neue Gedanken / Creativity"
+        );
+        let v12 = crate::presets_chakra_kundalini_v12::chakra_and_kundalini_presets_v12();
+        assert_eq!(v12.len(), 28, "Vol. 12 Chakren & Kundalini");
+        assert_eq!(
+            v12.iter().filter(|p| p.category == ProgramCategory::Chakra).count(),
+            28,
+            "Vol. 12 Chakra-Kategorie"
+        );
+        let v13 = crate::presets_school_study_v13::school_and_study_presets_v13();
+        assert_eq!(v13.len(), 24, "Vol. 13 Schule & Studium");
+        assert_eq!(
+            v13.iter().filter(|p| p.category == ProgramCategory::Learning).count(),
+            24,
+            "Vol. 13 Lernen / Learning"
+        );
         assert_eq!(
             builtin_programs().len()
                 - packs.len()
@@ -743,7 +772,10 @@ mod tests {
                 - v7.len()
                 - v8.len()
                 - v9.len()
-                - v10.len(),
+                - v10.len()
+                - v11.len()
+                - v12.len()
+                - v13.len(),
             26,
             "klassische Programme"
         );

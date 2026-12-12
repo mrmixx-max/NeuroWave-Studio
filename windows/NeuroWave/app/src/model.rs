@@ -356,10 +356,12 @@ pub enum ProgramCategory {
     Goettlich,
     /// Neuro-Lab & Frontier (Vol. 10 — Fortschrittlichste Neuroakustik).
     Frontier,
+    /// Chakren & Kundalini (Vol. 12 — 7 Haupt-Chakren, Nadis & Energie-Balance).
+    Chakra,
 }
 
 impl ProgramCategory {
-    pub const ALL: [ProgramCategory; 18] = [
+    pub const ALL: [ProgramCategory; 19] = [
         ProgramCategory::Executive,
         ProgramCategory::Cognition,
         ProgramCategory::Energy,
@@ -378,6 +380,7 @@ impl ProgramCategory {
         ProgramCategory::Flow,
         ProgramCategory::Goettlich,
         ProgramCategory::Frontier,
+        ProgramCategory::Chakra,
     ];
 
     pub fn short(self, lang: Lang) -> &'static str {
@@ -401,6 +404,7 @@ impl ProgramCategory {
                 ProgramCategory::Flow => "Flow",
                 ProgramCategory::Goettlich => "Göttlich",
                 ProgramCategory::Frontier => "Frontier",
+                ProgramCategory::Chakra => "Chakren",
             },
             Lang::En => match self {
                 ProgramCategory::Executive => "Executive",
@@ -421,6 +425,7 @@ impl ProgramCategory {
                 ProgramCategory::Flow => "Flow",
                 ProgramCategory::Goettlich => "Divine",
                 ProgramCategory::Frontier => "Frontier",
+                ProgramCategory::Chakra => "Chakras",
             },
         }
     }
@@ -445,6 +450,7 @@ impl ProgramCategory {
             ProgramCategory::Flow => Color32::from_rgb(0x2E, 0xD4, 0x7A),
             ProgramCategory::Goettlich => Color32::from_rgb(0xF5, 0xC9, 0x7B),
             ProgramCategory::Frontier => Color32::from_rgb(0x00, 0xE5, 0xFF),
+            ProgramCategory::Chakra => Color32::from_rgb(0xE0, 0x56, 0xFD),
         }
     }
 }

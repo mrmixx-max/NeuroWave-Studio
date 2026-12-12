@@ -112,9 +112,9 @@ class Vol6ParityTest {
     }
 
     @Test
-    fun `alle 40 Goettlichen Presets sind in der 301-Programm-Bibliothek verankert`() {
+    fun `alle 40 Goettlichen Presets sind in der 377-Programm-Bibliothek verankert`() {
         val allPrograms = BuiltInBrainwavePrograms.all
-        assertEquals(301, allPrograms.size)
+        assertEquals(377, allPrograms.size)
         assertEquals(161, PackPrograms.ALL.size)
 
         val divinePrograms = allPrograms.filter { it.category == ProgramCategory.GOETTLICH }

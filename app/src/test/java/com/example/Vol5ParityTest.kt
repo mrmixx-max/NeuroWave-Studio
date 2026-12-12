@@ -50,7 +50,7 @@ class Vol5ParityTest {
         val ids = BuiltInBrainwavePrograms.all.map { it.id }.toSet()
         for (p in PresetsV5Data.ALL) assertTrue("${p.id} fehlt", "v5_${p.id}" in ids)
         assertEquals(161, PackPrograms.ALL.size)
-        assertEquals(301, BuiltInBrainwavePrograms.all.size)
+        assertEquals(377, BuiltInBrainwavePrograms.all.size)
     }
 
     @Test

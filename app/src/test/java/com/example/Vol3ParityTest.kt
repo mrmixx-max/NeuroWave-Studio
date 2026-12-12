@@ -69,7 +69,7 @@ class Vol3ParityTest {
         // PackPrograms.ALL fasst die Packs + Vol. 3–6 (15 + 23 + 23 + 30 + 30 + 36 = 157).
         // Die Bibliothek BuiltInBrainwavePrograms.all ergaenzt 26 klassische + 6 hermetische + 24 Vol. 7 -> 213.
         assertEquals(161, PackPrograms.ALL.size)
-        assertEquals(301, BuiltInBrainwavePrograms.all.size)
+        assertEquals(377, BuiltInBrainwavePrograms.all.size)
     }
 
     // -----------------------------------------------------------------------

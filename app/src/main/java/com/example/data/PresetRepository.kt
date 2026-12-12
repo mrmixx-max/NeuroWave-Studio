@@ -7,6 +7,8 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.model.BrainwavePreset
+import com.example.model.ChakraAndKundaliniPresetsV12
+import com.example.model.CognitionAndIdeasPresetsV11
 import com.example.model.DefaultAmbientSound
 import com.example.model.DivineAndExecutivePresetsV9
 import com.example.model.EntrainmentMode
@@ -16,6 +18,7 @@ import com.example.model.FrequencyStage
 import com.example.model.FrontierMasteryPresetsV10
 import com.example.model.PackPrograms
 import com.example.model.ProgramCategory
+import com.example.model.SchoolAndStudyPresetsV13
 import com.example.model.WellnessAndSignaturePresetsV7
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -750,12 +753,15 @@ object BuiltInBrainwavePrograms {
         )
     )
 
-    /** 26 klassische + 161 Packs/Vol. 3-6 + 6 Hermetische + 24 Vol. 7 + 32 Vol. 8 + 16 Vol. 9 + 36 Vol. 10 = 301. */
+    /** 26 klassische + 161 Packs/Vol. 3-6 + 6 Hermetische + 24 Vol. 7 + 32 Vol. 8 + 16 Vol. 9 + 36 Vol. 10 + 24 Vol. 11 + 28 Vol. 12 + 24 Vol. 13 = 377. */
     val all: List<BrainwavePreset> = classic +
         PackPrograms.ALL +
         HermeticPresetsV1.all +
         WellnessAndSignaturePresetsV7.all +
         EverydayMasteryPresetsV8.all +
         DivineAndExecutivePresetsV9.all +
-        FrontierMasteryPresetsV10.all
+        FrontierMasteryPresetsV10.all +
+        CognitionAndIdeasPresetsV11.all +
+        ChakraAndKundaliniPresetsV12.all +
+        SchoolAndStudyPresetsV13.all
 }

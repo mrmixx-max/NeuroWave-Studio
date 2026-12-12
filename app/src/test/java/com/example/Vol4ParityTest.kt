@@ -76,7 +76,7 @@ class Vol4ParityTest {
             assertTrue("${p.id} fehlt", "v4_${p.id}" in ids)
         }
         assertEquals(161, PackPrograms.ALL.size)
-        assertEquals(301, BuiltInBrainwavePrograms.all.size)
+        assertEquals(377, BuiltInBrainwavePrograms.all.size)
     }
 
     @Test

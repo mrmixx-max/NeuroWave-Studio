@@ -308,6 +308,8 @@ internal fun categoryFromPack(raw: String): ProgramCategory =
         "energie", "energy" -> ProgramCategory.ENERGY
         "kognition", "cognition" -> ProgramCategory.COGNITION
         "goettlich", "divine" -> ProgramCategory.GOETTLICH
+        "frontier", "neuro-lab", "neurolab" -> ProgramCategory.FRONTIER
+        "chakra", "chakren", "kundalini", "chakren & kundalini", "chakras & kundalini" -> ProgramCategory.CHAKRA
         // Unbekannt: lieber in eine vorhandene Kategorie einsortieren als
         // das Programm verschwinden zu lassen.
         else -> ProgramCategory.MEDITATION

@@ -277,7 +277,9 @@ enum class ProgramCategory(
     GOETTLICH("Göttlich", "Göttlich", Color(0xFFF5C97B),
         "Divine", "Divine"),
     FRONTIER("Neuro-Lab & Frontier", "Frontier", Color(0xFF00E5FF),
-        "Neuro-Lab & Frontier", "Frontier");
+        "Neuro-Lab & Frontier", "Frontier"),
+    CHAKRA("Chakren & Kundalini", "Chakren", Color(0xFFE056FD),
+        "Chakras & Kundalini", "Chakras");
 
     /** Anzeigename in der gewählten Sprache. */
     fun label(lang: Lang): String =
