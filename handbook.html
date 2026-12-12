@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NeuroWave Studio — Handbuch</title>
+<style>
+  @page {
+    size: A4;
+    margin: 2cm 1.8cm 2cm 1.8cm;
+    @bottom-center {
+      content: "NeuroWave Studio · Seite " counter(page) " von " counter(pages);
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 8pt;
+      color: #6b7280;
+    }
+    @bottom-right {
+      content: "github.com/mrmixx-max/NeuroWave-Studio";
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 8pt;
+      color: #6b7280;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', 'Roboto', -apple-system, sans-serif;
+    line-height: 1.6;
+    color: #1f2937;
+    margin: 0;
+    padding: 0;
+  }
+  .cover {
+    height: 297mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+    color: white;
+    text-align: center;
+    page-break-after: always;
+  }
+  .cover h1 {
+    font-size: 48pt;
+    font-weight: 800;
+    margin: 0;
+    letter-spacing: -2px;
+    background: linear-gradient(90deg, #00f2ff, #bf00ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .cover h2 {
+    font-size: 20pt;
+    font-weight: 400;
+    margin: 10px 0 40px 0;
+    color: #cbd5e1;
+    font-style: italic;
+  }
+  .cover .badge {
+    display: inline-block;
+    padding: 12px 28px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 50px;
+    font-size: 12pt;
+    margin: 20px 0;
+    color: #00f2ff;
+  }
+  .cover .version {
+    margin-top: 60px;
+    font-size: 12pt;
+    color: #94a3b8;
+  }
+  .cover .github {
+    margin-top: 15px;
+    font-size: 11pt;
+    color: #bf00ff;
+    text-decoration: underline;
+  }
+
+  h1 {
+    font-size: 26pt;
+    color: #0f172a;
+    border-bottom: 3px solid #00f2ff;
+    padding-bottom: 10px;
+    margin-bottom: 30px;
+  }
+  h2 {
+    font-size: 18pt;
+    color: #bf00ff;
+    margin-top: 35px;
+    margin-bottom: 15px;
+  }
+  h3 {
+    font-size: 13pt;
+    color: #00f2ff;
+    margin-top: 20px;
+    margin-bottom: 8px;
+  }
+  p {
+    margin: 8px 0;
+    text-align: justify;
+  }
+  .intro-box {
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+    border-left: 5px solid #00f2ff;
+    padding: 20px;
+    margin: 25px 0;
+    border-radius: 0 8px 8px 0;
+  }
+  .intro-box h2 { color: #0369a1; border: none; margin-top: 0; }
+  .intro-box p { margin: 5px 0; }
+
+  .preset-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+    margin: 20px 0;
+  }
+  .preset-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 16px;
+    background: #fafafa;
+    page-break-inside: avoid;
+  }
+  .preset-card h3 {
+    margin: 0 0 8px 0;
+    font-size: 12.5pt;
+    color: #0f172a;
+    border: none;
+  }
+  .preset-card .meta {
+    font-size: 8pt;
+    color: #64748b;
+    display: flex;
+    gap: 12px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .preset-card .meta span {
+    background: #e2e8f0;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-weight: 600;
+  }
+  .preset-card .desc {
+    font-size: 9pt;
+    color: #334155;
+    margin: 8px 0;
+    font-style: italic;
+  }
+  .preset-card .stages {
+    font-size: 7.5pt;
+    color: #475569;
+    margin-top: 8px;
+    border-top: 1px solid #cbd5e1;
+    padding-top: 6px;
+  }
+  .preset-card .stage-row {
+    display: flex;
+    gap: 8px;
+    margin: 3px 0;
+  }
+  .preset-card .stage-label {
+    flex: 1;
+    font-weight: 600;
+    color: #0f172a;
+  }
+  .preset-card .stage-freq {
+    color: #00f2ff;
+    font-family: 'Courier New', monospace;
+  }
+  .preset-card .stage-dur {
+    color: #bf00ff;
+  }
+  .cat-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 7.5pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+  .cat-HEALTH { background: #dcfce7; color: #166534; }
+  .cat-FOCUS { background: #dbeafe; color: #1e40af; }
+  .cat-CREATIVITY { background: #fce7f3; color: #9d174d; }
+  .cat-LEARNING { background: #fef3c7; color: #92400e; }
+  .cat-SLEEP { background: #e0e7ff; color: #3730a3; }
+  .cat-SOVEREIGN { background: #f3e8ff; color: #6b21a8; }
+  .cat-LEADERSHIP { background: #fecaca; color: #991b1b; }
+  .cat-DEPTH { background: #cffafe; color: #0f766e; }
+  .cat-FLOW { background: #ffe4e6; color: #be185d; }
+  .cat-MOOD { background: #fef9c3; color: #854d0e; }
+  .cat-ENERGY { background: #ffedd5; color: #c2410c; }
+  .cat-DIGITAL_DETOX { background: #f1f5f9; color: #334155; }
+  .cat-GOETTLICH { background: #f5f3ff; color: #5b21b6; border: 1px solid #a78bfa; }
+  .cat-EXECUTIVE { background: #fff1f2; color: #881337; border: 1px solid #f472b6; }
+
+  .mode-badge {
+    font-size: 7pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    padding: 2px 7px;
+    border-radius: 8px;
+  }
+  .mode-BINAURAL { background: #dcfce7; color: #166534; }
+  .mode-ISOCHRONIC { background: #dbeafe; color: #1e40af; }
+  .mode-MONAURAL { background: #fce7f3; color: #9d174d; }
+  .mode-BILATERAL { background: #fef3c7; color: #92400e; }
+  .mode-HYBRID { background: #e0e7ff; color: #3730a3; }
+
+  .section-note {
+    font-size: 8.5pt;
+    color: #64748b;
+    font-style: italic;
+    margin-top: 2px;
+  }
+
+  .tech-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 18px;
+    margin: 25px 0;
+  }
+  .tech-box h3 { color: #0f172a; margin-top: 0; }
+  .tech-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9pt;
+    margin-top: 12px;
+  }
+  .tech-table th {
+    background: #0f172a;
+    color: white;
+    text-align: left;
+    padding: 8px 12px;
+  }
+  .tech-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .tech-table tr:nth-child(even) { background: #f8fafc; }
+
+  .disclaimer {
+    font-size: 7.5pt;
+    color: #64748b;
+    border-top: 2px solid #cbd5e1;
+    margin-top: 40px;
+    padding-top: 15px;
+    text-align: justify;
+  }
+  .footer-note {
+    font-size: 8pt;
+    color: #94a3b8;
+    margin-top: 30px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<div class="cover">
+  <div style="font-size: 14pt; letter-spacing: 4px; color: #00f2ff; margin-bottom: 20px;">
+    NEUROWAVE STUDIO
+  </div>
+  <h1>NEUROWAVE</h1>
+  <h2>Das Handbuch für binaurale, isochrone und monaurale Gehirnwellentraining</h2>
+  <div class="badge">Vol. 7–9 · Windows · Android · 72 Presets</div>
+  <div class="version">Version 1.0.14 · Dezember 2026</div>
+  <div class="github">github.com/mrmixx-max/NeuroWave-Studio</div>
+</div>
+
+<!-- INHALT -->
+<h1>Inhalt</h1>
+<ol>
+  <li>Über NeuroWave Studio</li>
+  <li>Wie funktioniert Gehirnwellentraining?</li>
+  <li>Die fünf Entrainment-Modi erklärt</li>
+  <li>Die App bedienen (Windows &amp; Android)</li>
+  <li>Preset-Kategorien im Überblick</li>
+  <li>Alle Presets im Detail (Vol. 7–9)</li>
+  <li>Technische Spezifikationen</li>
+  <li>Häufige Fragen (FAQ)</li>
+  <li>Rechtliches &amp; Disclaimer</li>
+</ol>
+<div class="footer-note">Erstellt mit ❤️ für NeuroWave Studio · github.com/mrmixx-max/NeuroWave-Studio</div>
+
+<p class="section-note" style="margin-top:40px;">Das Handbuch deckt alle Presets von Vol. 7 (Gesundheit &amp; Signature), Vol. 8 (Everyday Mastery) und Vol. 9 (Göttlich &amp; Executive) ab.</p>
+
+<!-- ÜBER -->
+<h1>1. Über NeuroWave Studio</h1>
+<div class="intro-box">
+  <h2>Was ist NeuroWave Studio?</h2>
+  <p>NeuroWave Studio ist ein präziser Generator für Gehirnwellentraining (Brainwave Entrainment). Die App erzeugt binaurale, isochrone, monaurale, bilaterale und hybride Audiostimulierung, um gezielt Gehirnwellenfrequenzen anzuregen – von Delta (Tiefschlaf) über Theta (Tranz & Kreativität) und Alpha (Entspannung) bis Beta (Fokus) und Gamma (hohe Klarheit).</p>
+  <p>Neben den reinen Entrainment-Signalen bietet die App prozedurale Ambient-Klangwelten (Ozean, Tempel, Kristall, Cathedral, Deep Gong, u. a.), ein Oszilloskop zur Visualisierung der Wellenform und ein integriertes Timer-System mit Fade-In/Out.</p>
+</div>
+<p><strong>Entwickelt von:</strong> Erik Gieske (mrmixx-max)<br>
+<strong>Quellcode:</strong> <a href="https://github.com/mrmixx-max/NeuroWave-Studio">github.com/mrmixx-max/NeuroWave-Studio</a><br>
+<strong>Lizenz:</strong> Open Source (GitHub)</p>
+
+<!-- MODI -->
+<h1>2. Die fünf Entrainment-Modi</h1>
+<table class="tech-table">
+  <tr><th>Modus</th><th>Funktionsweise</th><th>Beste Verwendung</th></tr>
+  <tr>
+    <td><span class="mode-badge mode-BINAURAL">Binaural</span></td>
+    <td>Zwei leicht unterschiedliche Frequenzen links/rechts. Das Gehirn bildet die Differenz als dritten Ton.</td>
+    <td>Kopfhörer zwingend. Ideal für Tiefenentspannung, Schlaf, Meditation.</td>
+  </tr>
+  <tr>
+    <td><span class="mode-badge mode-ISOCHRONIC">Isochron</span></td>
+    <td>Ein einzelner Ton wird in gleichmäßigen Abständen ein- und ausgeschaltet (Pulse).</td>
+    <td>Auch ohne Kopfhörer wirksam. Gut für Fokus, Lernen, Wachheit.</td>
+  </tr>
+  <tr>
+    <td><span class="mode-badge mode-MONAURAL">Monaural</span></td>
+    <td>Beide Ohren hören dasselbe signalisierte Muster (mischung vor dem Ohr).</td>
+    <td>Kopfhörer optional. Sanft und gut verträglich.</td>
+  </tr>
+  <tr>
+    <td><span class="mode-badge mode-BILATERAL">Bilateral</span></td>
+    <td>Der Klang wandert sanft von links nach rechts und zurück.</td>
+    <td>Kopfhörer empfohlen. Beruhigend, ausgleichend, gute für Atemübungen.</td>
+  </tr>
+  <tr>
+    <td><span class="mode-badge mode-HYBRID">Hybrid</span></td>
+    <td>Kombination mehrerer Modi gleichzeitig für komplexe Wirkung.</td>
+    <td>Fortgeschrittene Nutzer, maximale Wirkungstiefe.</td>
+  </tr>
+</table>
+
+<!-- BEDIENUNG -->
+<h1>3. Die App bedienen</h1>
+<h3>Windows (Rust/eFrame)</h3>
+<ul>
+  <li><strong>Preset auswählen:</strong> Klicke auf einen Preset-Namen in der Liste oder direkt auf den <strong>▶ Start-Button</strong> neben dem Preset.</li>
+  <li><strong>Pausieren / Fortsetzen:</strong> Klicke auf den <strong>⏸ Pause-Button</strong> (erscheint während des Spielens). Das Preset wird <em>nicht</em> zurückgesetzt.</li>
+  <li><strong>Neues Preset laden:</strong> Klicke auf einen anderen Preset – die Wiedergabe startet automatisch mit den neuen Einstellungen.</li>
+  <li><strong>Audio-Stream:</strong> Wird beim Beenden der App sauber geschlossen (<em>engine.shutdown()</em>), um hängende Audiostreams zu vermeiden.</li>
+</ul>
+<h3>Android (Kotlin/Compose)</h3>
+<ul>
+  <li>Tippe auf ein Preset in der Bibliothek, um es zu laden und abzuspielen.</li>
+  <li>Der Play/Pause-Button im Player-Bereich steuert die Wiedergabe.</li>
+  <li>Alle Presets sind offline verfügbar – keine Internetverbindung erforderlich.</li>
+</ul>
+
+<!-- KATEGORIEN -->
+<h1>4. Preset-Kategorien im Überblick</h1>
+<table class="tech-table">
+  <tr><th>Kategorie</th><th>Farbe</th><th>Anzahl Presets</th><th>Fokus</th></tr>
+  <tr><td><span class="cat-badge cat-HEALTH">HEALTH</span> Gesundheit &amp; Regeneration</td><td>Grün</td><td>14</td><td>Vagusnerv, Zellregeneration, Schlaf, Immunsystem</td></tr>
+  <tr><td><span class="cat-badge cat-FOCUS">FOCUS</span> Konzentration</td><td>Blau</td><td>7</td><td>Tiefenfokus, Lernen, Logik, Mathematik, Code</td></tr>
+  <tr><td><span class="cat-badge cat-CREATIVITY">CREATIVITY</span> Kreativität</td><td>Pink</td><td>6</td><td>Songwriting, Design, Brainstorming, Improvisation</td></tr>
+  <tr><td><span class="cat-badge cat-LEARNING">LEARNING</span> Lernen</td><td>Orange</td><td>6</td><td>Sprache, Gedächtnis, Prüfungsvorbereitung, Fachliteratur</td></tr>
+  <tr><td><span class="cat-badge cat-SLEEP">SLEEP</span> Schlaf</td><td>Indigo</td><td>8</td><td>Einschlafen, Tiefschlaf, 4-7-8-Atem, Nacht-Reset</td></tr>
+  <tr><td><span class="cat-badge cat-SOVEREIGN">SOVEREIGN</span> Souveränität</td><td>Violett</td><td>1</td><td>Stoische Gelassenheit unter Druck</td></tr>
+  <tr><td><span class="cat-badge cat-LEADERSHIP">LEADERSHIP</span> Führung</td><td>Rot</td><td>1</td><td>Strategischer Weitblick 360°</td></tr>
+  <tr><td><span class="cat-badge cat-DEPTH">DEPTH</span> Tiefe</td><td>Cyan</td><td>1</td><td>Nordlicht-Stille (Epsilon-Brücke)</td></tr>
+  <tr><td><span class="cat-badge cat-FLOW">FLOW</span> Flow</td><td>Magenta</td><td>3</td><td>Kreativer Flow, Nacht-Atelier, Meister-Handwerk</td></tr>
+  <tr><td><span class="cat-badge cat-MOOD">MOOD</span> Stimmung</td><td>Gelb</td><td>1</td><td>Licht-Morgen-Stimmung</td></tr>
+  <tr><td><span class="cat-badge cat-ENERGY">ENERGY</span> Energie</td><td>Orange</td><td>1</td><td>Sonnenaufgangs-Katalysator</td></tr>
+  <tr><td><span class="cat-badge cat-DIGITAL_DETOX">DIGITAL DETOX</span> Digitale Entgiftung</td><td>Grau</td><td>8</td><td>Bildschirm-Auszeit, Reiz-Fasten, Offline-Spaziergang</td></tr>
+  <tr><td><span class="cat-badge cat-GOETTLICH">GÖTTLICH</span> Divine (V9)</td><td>Violett</td><td>8</td><td>Kathedralen, Sphären, Tempel, Kronen-Horizont</td></tr>
+  <tr><td><span class="cat-badge cat-EXECUTIVE">EXECUTIVE</span> Executive (V9)</td><td>Pink</td><td>8</td><td>Vorstand, Keynote, Krisen-Klarheit, Verhandlung</td></tr>
+</table>
+
+<!-- PRESETS DETAIL -->
+<h1>5. Alle Presets im Detail (Vol. 7–9)</h1>
+
+<p class="section-note">Jedes Preset enthält: Name, Beschreibung, Entrainment-Modus, Trägerfrequenz, Beat-Frequenzverlauf, Dauer und die einzelnen Stufen.</p>
+
+<h2>5.1 Vol. 7 — Gesundheit &amp; Regeneration (14 Programme)</h2>
+<div class="preset-grid">
+  <div class="preset-card">
+    <span class="cat-badge cat-HEALTH">Health</span>
+    <h3>Vagusnerv-Ruhe &amp; Atemkohärenz</h3>
+    <span class="mode-badge mode-BILATERAL">Bilateral</span> · 25 Min · Träger: 174 / 125.28 Hz
+    <p class="desc">Sanftes bilaterales Wiegen von 10 Hz auf 6 Hz Theta und 7,83 Hz Erdung — begleitet langsames Ausatmen und tiefe innere Ruhe.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Atem-Ankunft</span> <span class="stage-freq">10→8 Hz · 174 Hz</span> <span class="stage-dur">5 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Tiefe Vagus-Ruhe</span> <span class="stage-freq">8→6 Hz · 125 Hz</span> <span class="stage-dur">14 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Schumann-Balance</span> <span class="stage-freq">6→7,83 Hz · 174 Hz</span> <span class="stage-dur">6 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-HEALTH">Health</span>
+    <h3>Zelluläre Tiefenruhe &amp; Regeneration</h3>
+    <span class="mode-badge mode-BINAURAL">Binaural</span> · 35 Min · Träger: 285 Hz
+    <p class="desc">35-Minuten-Regenerationsbogen auf dem warmen 285-Hz-Träger hinab in 2 Hz Delta zur bewussten körperlichen Entlastung.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Sanftes Loslassen</span> <span class="stage-freq">8,5→5,5 Hz · 285 Hz</span> <span class="stage-dur">7 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Tiefen-Delta Ruhefeld</span> <span class="stage-freq">3,5→2 Hz · 285 Hz</span> <span class="stage-dur">20 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Sanfte Rückkehr</span> <span class="stage-freq">2→6 Hz · 285 Hz</span> <span class="stage-dur">8 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-HEALTH">Health</span>
+    <h3>Muskel- &amp; Nacken-Entspannung</h3>
+    <span class="mode-badge mode-ISOCHRONIC">Isochron</span> · 25 Min · Träger: 174 Hz
+    <p class="desc">Weiche isochrone Pulse auf erdenden 174 Hz führen von 12 Hz in ruhige 4,5 Hz Theta — auch bequem ohne Kopfhörer.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Schultern lösen</span> <span class="stage-freq">12→7,5 Hz · 174 Hz</span> <span class="stage-dur">6 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Nacken-Tiefenentspannung</span> <span class="stage-freq">7,5→4,5 Hz · 174 Hz</span> <span class="stage-dur">12 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Körperruhe</span> <span class="stage-freq">4,5→6 Hz · 174 Hz</span> <span class="stage-dur">7 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-HEALTH">Health</span>
+    <h3>Abendliche Tiefenruhe &amp; Erholung</h3>
+    <span class="mode-badge mode-BINAURAL">Binaural</span> · 40 Min · Träger: variabel
+    <p class="desc">Ein langer, sanfter Abschied vom Tag mit schrittweiser Senkung der Gehirnwellenfrequenz in den Theta- und Delta-Bereich.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Tag ausklingen lassen</span> <span class="stage-freq">12→8 Hz</span> <span class="stage-dur">10 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Abendliche Theta-Welle</span> <span class="stage-freq">8→4 Hz</span> <span class="stage-dur">20 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Sanftes Delta-Einlassen</span> <span class="stage-freq">4→2 Hz</span> <span class="stage-dur">10 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-HEALTH">Health</span>
+    <h3>Zirkadianer Morgen-Taktgeber</h3>
+    <span class="mode-badge mode-ISOCHRONIC">Isochron</span> · 20 Min · Träger: variabel
+    <p class="desc">Sanftes Erwachen mit schrittweiser Erhöhung der Frequenz von Theta über Alpha zu Beta für einen klaren Start in den Tag.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Sanftes Erwachen</span> <span class="stage-freq">6→10 Hz</span> <span class="stage-dur">10 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Morgendliche Klarheit</span> <span class="stage-freq">10→14 Hz</span> <span class="stage-dur">10 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-HEALTH">Health</span>
+    <h3>Sport-Erholung &amp; Nachbelastungs-Ruhe</h3>
+    <span class="mode-badge mode-MONAURAL">Monaural</span> · 30 Min · Träger: variabel
+    <p class="desc">Regeneration nach körperlicher Anstrengung mit Fokus auf Muskelentspannung und Herzfrequenzsenkung.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Herz-Kreislauf beruhigen</span> <span class="stage-freq">10→6 Hz</span> <span class="stage-dur">10 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Muskelregeneration</span> <span class="stage-freq">6→4 Hz</span> <span class="stage-dur">15 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Körperliche Ruhe</span> <span class="stage-freq">4→5 Hz</span> <span class="stage-dur">5 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-HEALTH">Health</span>
+    <h3>Augen- &amp; Bildschirm-Entlastung</h3>
+    <span class="mode-badge mode-BILATERAL">Bilateral</span> · 15 Min · Träger: variabel
+    <p class="desc">Kurze Pause für überanstrengte Augen nach langer Bildschirmarbeit mit sanfter bilateraler Stimulation.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Augen entspannen</span> <span class="stage-freq">10→8 Hz</span> <span class="stage-dur">7 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Visuelle Ruhe</span> <span class="stage-freq">8→6 Hz</span> <span class="stage-dur">8 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-HEALTH">Health</span>
+    <h3>Herz-Atem-Kohärenz (0,1 Hz Fluss)</h3>
+    <span class="mode-badge mode-BINAURAL">Binaural</span> · 25 Min · Träger: variabel
+    <p class="desc">Unterstützt die Herz-Atem-Kohärenz mit einem sanften 0,1-Hz-Flusssystem für tiefes Atmen und Herzfrequenz-Variabilität.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Atem-Ankommen</span> <span class="stage-freq">10→0,1 Hz</span> <span class="stage-dur">10 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Kohärenz-Tiefe</span> <span class="stage-freq">0,1 Hz konstant</span> <span class="stage-dur">15 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-HEALTH">Health</span>
+    <h3>Verdauungsruhe &amp; Parasympathikus</h3>
+    <span class="mode-badge mode-MONAURAL">Monaural</span> · 25 Min · Träger: variabel
+    <p class="desc">Beruhigt das Verdauungssystem und aktiviert den Parasympathikus für Ruhe und Regeneration nach dem Essen.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Verdauung einleiten</span> <span class="stage-freq">8→5 Hz</span> <span class="stage-dur">10 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Parasympathikus aktivieren</span> <span class="stage-freq">5→3 Hz</span> <span class="stage-dur">15 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-HEALTH">Health</span>
+    <h3>Sanfte Akustik-Maskierung &amp; Stille</h3>
+    <span class="mode-badge mode-ISOCHRONIC">Isochron</span> · 30 Min · Träger: variabel
+    <p class="desc">Leise isochrone Pulse zur Maskierung von Umgebungsgeräuschen und Schaffung einer stillen, geschützten Klangatmosphäre.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Klangraum öffnen</span> <span class="stage-freq">6→4 Hz</span> <span class="stage-dur">10 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Stille vertiefen</span> <span class="stage-freq">4→3 Hz</span> <span class="stage-dur">15 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Sanftes Ende</span> <span class="stage-freq">3→5 Hz</span> <span class="stage-dur">5 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-HEALTH">Health</span>
+    <h3>Mentale Entlastung &amp; Tiefen-Reset</h3>
+    <span class="mode-badge mode-HYBRID">Hybrid</span> · 35 Min · Träger: variabel
+    <p class="desc">Kombinierter Reset für den mentalen Überlastungszustand mit sanfter Senkung aller Gehirnwellenbänder.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Mentaler Abbau</span> <span class="stage-freq">14→8 Hz</span> <span class="stage-dur">10 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Tiefen-Reset</span> <span class="stage-freq">8→4 Hz</span> <span class="stage-dur">15 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Klare Sammlung</span> <span class="stage-freq">4→7 Hz</span> <span class="stage-dur">10 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-HEALTH">Health</span>
+    <h3>Körper-Scan &amp; Somatische Erdung</h3>
+    <span class="mode-badge mode-BILATERAL">Bilateral</span> · 30 Min · Träger: variabel
+    <p class="desc">Geführte somatische Wahrnehmung mit bilateraler Klangwanderung für tiefe Körperverankerung und Präsenz.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Körper ankommen</span> <span class="stage-freq">10→8 Hz</span> <span class="stage-dur">10 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Somatische Erdung</span> <span class="stage-freq">8→6 Hz</span> <span class="stage-dur">15 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Präsenz</span> <span class="stage-freq">6→8 Hz</span> <span class="stage-dur">5 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-HEALTH">Health</span>
+    <h3>Mittagspausen-Vitalität &amp; Frische</h3>
+    <span class="mode-badge mode-ISOCHRONIC">Isochron</span> · 18 Min · Träger: variabel
+    <p class="desc">Kurze, belebende Mittagspause mit sanfter Frequenzerhöhung für nachmittägliche Wachheit ohne Koffein.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Mittags-Erwachen</span> <span class="stage-freq">8→12 Hz</span> <span class="stage-dur">9 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Vitalität</span> <span class="stage-freq">12→14 Hz</span> <span class="stage-dur">9 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-HEALTH">Health</span>
+    <h3>40-Hz-Klarheits- &amp; Vitalitäts-Balance</h3>
+    <span class="mode-badge mode-HYBRID">Hybrid</span> · 30 Min · Träger: variabel
+    <p class="desc">Gezielte 40-Hz-Gamma-Stimulation für kognitive Klarheit, Aufmerksamkeit und mentale Vitalität.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Gamma-Annäherung</span> <span class="stage-freq">14→40 Hz</span> <span class="stage-dur">10 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Klarheits-Plateau</span> <span class="stage-freq">40 Hz konstant</span> <span class="stage-dur">15 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Sanfter Ausklang</span> <span class="stage-freq">40→10 Hz</span> <span class="stage-dur">5 Min</span></div>
+    </div>
+  </div>
+</div>
+
+<h2>5.2 Vol. 7 — Signature-Programme (10 Programme)</h2>
+<div class="preset-grid">
+  <div class="preset-card">
+    <span class="cat-badge cat-FOCUS">Focus</span>
+    <h3>Polyrhythmischer Architektur-Fokus</h3>
+    <span class="mode-badge mode-ISOCHRONIC">Isochron</span> · 40 Min · Träger: variabel
+    <p class="desc">Komplexe polyrhythmische Strukturen für architektonisches und räumliches Denken.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Raumliches Denken</span> <span class="stage-freq">12→14 Hz</span> <span class="stage-dur">20 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Strukturelle Klarheit</span> <span class="stage-freq">14→16 Hz</span> <span class="stage-dur">20 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-CREATIVITY">Creativity</span>
+    <h3>Synästhesie &amp; Klang-Komposition</h3>
+    <span class="mode-badge mode-BILATERAL">Bilateral</span> · 35 Min · Träger: variabel
+    <p class="desc">Bilaterale Klangwanderung für synästhetische Wahrnehmung und musikalische Komposition.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Klang-Raum öffnen</span> <span class="stage-freq">8→10 Hz</span> <span class="stage-dur">15 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Kompositionstiefe</span> <span class="stage-freq">10→8 Hz</span> <span class="stage-dur">20 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-LEARNING">Learning</span>
+    <h3>Tiefen-Gedächtnis-Konsolidierung</h3>
+    <span class="mode-badge mode-HYBRID">Hybrid</span> · 35 Min · Träger: variabel
+    <p class="desc">Unterstützt die Konsolidierung von gelerntem Material im Tiefengedächtnis.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Gedächtnis öffnen</span> <span class="stage-freq">8→6 Hz</span> <span class="stage-dur">15 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Konsolidierung</span> <span class="stage-freq">6→4 Hz</span> <span class="stage-dur">20 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-SLEEP">Sleep</span>
+    <h3>26-Minuten-NASA-Präzisions-Nap</h3>
+    <span class="mode-badge mode-BINAURAL">Binaural</span> · 26 Min · Träger: variabel
+    <p class="desc">Basierend auf dem NASA-Power-Nap-Protokoll: 26 Minuten präzise getimtes Kurznickerchen für maximale Erholung.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Schnelles Einschlafen</span> <span class="stage-freq">10→4 Hz</span> <span class="stage-dur">8 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Tiefen-Nap</span> <span class="stage-freq">4→2 Hz</span> <span class="stage-dur">10 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Sanftes Erwachen</span> <span class="stage-freq">2→12 Hz</span> <span class="stage-dur">8 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-SOVEREIGN">Sovereign</span>
+    <h3>Stoische Gelassenheit unter Druck</h3>
+    <span class="mode-badge mode-BINAURAL">Binaural</span> · 25 Min · Träger: variabel
+    <p class="desc">Innere Ruhe und stoische Gelassenheit in stressigen Situationen durch tiefe Theta-Stimulation.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Druck abbauen</span> <span class="stage-freq">12→6 Hz</span> <span class="stage-dur">10 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Gelassenheit</span> <span class="stage-freq">6→4 Hz</span> <span class="stage-dur">15 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-LEADERSHIP">Leadership</span>
+    <h3>Strategischer Weitblick 360°</h3>
+    <span class="mode-badge mode-HYBRID">Hybrid</span> · 35 Min · Träger: variabel
+    <p class="desc">Strategisches Denken mit umfassender Perspektive für Führungskräfte und Entscheidungsträger.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Strategie öffnen</span> <span class="stage-freq">12→10 Hz</span> <span class="stage-dur">15 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Weitblick</span> <span class="stage-freq">10→14 Hz</span> <span class="stage-dur">20 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-DEPTH">Depth</span>
+    <h3>Nordlicht-Stille (Epsilon-Brücke)</h3>
+    <span class="mode-badge mode-BINAURAL">Binaural</span> · 45 Min · Träger: variabel
+    <p class="desc">Extrem tiefe Epsilon-Zustände (<0,5 Hz) für meditative Stille und spirituelle Tiefe.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Epsilon-Einstieg</span> <span class="stage-freq">4→0,5 Hz</span> <span class="stage-dur">20 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Nordlicht-Stille</span> <span class="stage-freq">0,5 Hz konstant</span> <span class="stage-dur">20 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Sanfte Rückkehr</span> <span class="stage-freq">0,5→8 Hz</span> <span class="stage-dur">5 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-FLOW">Flow</span>
+    <h3>Goldener-Schnitt-Flow (Phi)</h3>
+    <span class="mode-badge mode-BILATERAL">Bilateral</span> · 35 Min · Träger: variabel
+    <p class="desc">Flow-Zustände basierend auf dem goldenen Schnitt (Phi ≈ 1,618) für harmonische Kreativität.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Phi-Einstieg</span> <span class="stage-freq">8→10 Hz</span> <span class="stage-dur">15 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Goldener Flow</span> <span class="stage-freq">10→12 Hz</span> <span class="stage-dur">20 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-MOOD">Mood</span>
+    <h3>Licht-Morgen-Stimmung</h3>
+    <span class="mode-badge mode-MONAURAL">Monaural</span> · 22 Min · Träger: variabel
+    <p class="desc">Hebt die Stimmung am Morgen mit sanften, aufhellenden Frequenzen.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Morgendlicht</span> <span class="stage-freq">8→12 Hz</span> <span class="stage-dur">11 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Stimmungsaufhellung</span> <span class="stage-freq">12→14 Hz</span> <span class="stage-dur">11 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-ENERGY">Energy</span>
+    <h3>Sonnenaufgangs-Katalysator</h3>
+    <span class="mode-badge mode-ISOCHRONIC">Isochron</span> · 20 Min · Träger: variabel
+    <p class="desc">Energetischer Start in den Tag mit isochronen Pulsen und aufsteigenden Frequenzen.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Sonnenaufgang</span> <span class="stage-freq">10→16 Hz</span> <span class="stage-dur">10 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Katalysator</span> <span class="stage-freq">16→20 Hz</span> <span class="stage-dur">10 Min</span></div>
+    </div>
+  </div>
+</div>
+
+<h2>5.3 Vol. 8 — Everyday Mastery (32 Programme)</h2>
+<div class="preset-grid">
+  <div class="preset-card">
+    <span class="cat-badge cat-DIGITAL_DETOX">Digital Detox</span>
+    <h3>Bildschirm-Auszeit &amp; Reiz-Abbau</h3>
+    <span class="mode-badge mode-BILATERAL">Bilateral</span> · 20 Min · Träger: variabel
+    <p class="desc">Kurze Pause nach intensiver Bildschirmnutzung zur Reizreduktion und Augenentspannung.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Reiz abbauen</span> <span class="stage-freq">10→6 Hz</span> <span class="stage-dur">10 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Bildschirm-Ruhe</span> <span class="stage-freq">6→4 Hz</span> <span class="stage-dur">10 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-DIGITAL_DETOX">Digital Detox</span>
+    <h3>Stille ohne Benachrichtigungen</h3>
+    <span class="mode-badge mode-MONAURAL">Monaural</span> · 25 Min · Träger: variabel
+    <p class="desc">Erschafft einen stillen, geschützten Raum ohne digitale Unterbrechungen.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Offline-Modus</span> <span class="stage-freq">8→5 Hz</span> <span class="stage-dur">12 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Stille vertiefen</span> <span class="stage-freq">5→3 Hz</span> <span class="stage-dur">13 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-DIGITAL_DETOX">Digital Detox</span>
+    <h3>Reiz-Fasten &amp; Ruhige Grundlinie</h3>
+    <span class="mode-badge mode-BINAURAL">Binaural</span> · 30 Min · Träger: variabel
+    <p class="desc">Digitale Entgiftung durch reduzierte sensorische Stimulation und ruhige Grundfrequenz.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Reizreduktion</span> <span class="stage-freq">10→5 Hz</span> <span class="stage-dur">15 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Grundlinie finden</span> <span class="stage-freq">5→4 Hz</span> <span class="stage-dur">15 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-DIGITAL_DETOX">Digital Detox</span>
+    <h3>Analoge Lese-Insel (Papier &amp; Ruhe)</h3>
+    <span class="mode-badge mode-ISOCHRONIC">Isochron</span> · 35 Min · Träger: variabel
+    <p class="desc">Ideale Begleitung für das Lesen von gedruckten Büchern ohne digitale Ablenkung.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Lesemodus öffnen</span> <span class="stage-freq">10→8 Hz</span> <span class="stage-dur">15 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Tiefes Lesen</span> <span class="stage-freq">8→6 Hz</span> <span class="stage-dur">20 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-DIGITAL_DETOX">Digital Detox</span>
+    <h3>Offline-Spaziergang &amp; Weitblick</h3>
+    <span class="mode-badge mode-BILATERAL">Bilateral</span> · 25 Min · Träger: variabel
+    <p class="desc">Begleitung für einen Spaziergang ohne Smartphone mit weitem Blick und klarem Kopf.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Schrittweise Entschleunigung</span> <span class="stage-freq">10→8 Hz</span> <span class="stage-dur">12 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Weitblick</span> <span class="stage-freq">8→10 Hz</span> <span class="stage-dur">13 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-DIGITAL_DETOX">Digital Detox</span>
+    <h3>Kopf frei nach Info-Flut</h3>
+    <span class="cat-badge cat-DIGITAL_DETOX">Digital Detox</span>
+    <span class="mode-badge mode-HYBRID">Hybrid</span> · 25 Min · Träger: variabel
+    <p class="desc">Mentale Leerung nach übermäßiger Informationsaufnahme durch soziale Medien und Nachrichten.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Info-Flut ablegen</span> <span class="stage-freq">14→6 Hz</span> <span class="stage-dur">10 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Kopf frei</span> <span class="stage-freq">6→4 Hz</span> <span class="stage-dur">15 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-DIGITAL_DETOX">Digital Detox</span>
+    <h3>Sonntags-Stille &amp; Entschleunigung</h3>
+    <span class="mode-badge mode-BINAURAL">Binaural</span> · 40 Min · Träger: variabel
+    <p class="desc">Tiefe sonntägliche Entschleunigung zur Vorbereitung auf die neue Woche.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Sonntag ankommen</span> <span class="stage-freq">10→6 Hz</span> <span class="stage-dur">15 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Wochenstille</span> <span class="stage-freq">6→4 Hz</span> <span class="stage-dur">25 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-DIGITAL_DETOX">Digital Detox</span>
+    <h3>Abend-Abschalten (Handy weg)</h3>
+    <span class="mode-badge mode-MONAURAL">Monaural</span> · 15 Min · Träger: variabel
+    <p class="desc">Kurzes Abendritual zum bewussten Ablegen des Smartphones und Herunterfahren.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Handy ablegen</span> <span class="stage-freq">10→5 Hz</span> <span class="stage-dur">7 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Abendruhe</span> <span class="stage-freq">5→4 Hz</span> <span class="stage-dur">8 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-FOCUS">Focus</span>
+    <h3>Pomodoro 50/10 Deep-Study-Zyklus</h3>
+    <span class="mode-badge mode-ISOCHRONIC">Isochron</span> · 60 Min · Träger: variabel
+    <p class="desc">Strukturierter Lernzyklus nach der Pomodoro-Methode mit 50 Minuten Fokus und 10 Minuten Pause.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Deep Study 50 Min</span> <span class="stage-freq">14→16 Hz</span> <span class="stage-dur">50 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Pause 10 Min</span> <span class="stage-freq">8→6 Hz</span> <span class="stage-dur">10 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-LEARNING">Learning</span>
+    <h3>Active Recall &amp; Karteikarten-Sprint</h3>
+    <span class="mode-badge mode-HYBRID">Hybrid</span> · 25 Min · Träger: variabel
+    <p class="desc">Aktives Abrufen gelernten Wissens mit gesteigerter Aufmerksamkeit.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Recall öffnen</span> <span class="stage-freq">12→14 Hz</span> <span class="stage-dur">12 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Karteikarten-Sprint</span> <span class="stage-freq">14→16 Hz</span> <span class="stage-dur">13 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-FOCUS">Focus</span>
+    <h3>Mathematik, Code &amp; Logik-Labor</h3>
+    <span class="mode-badge mode-ISOCHRONIC">Isochron</span> · 40 Min · Träger: variabel
+    <p class="desc">Präzises, analytisches Denken für Mathematik, Programmierung und logische Problemlösung.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Logik öffnen</span> <span class="stage-freq">14→16 Hz</span> <span class="stage-dur">20 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Analytische Tiefe</span> <span class="stage-freq">16→18 Hz</span> <span class="stage-dur">20 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-LEARNING">Learning</span>
+    <h3>Sprach-Immersion &amp; Hör-Fluss</h3>
+    <span class="mode-badge mode-BINAURAL">Binaural</span> · 30 Min · Träger: variabel
+    <p class="desc">Unterstützt das Sprachenlernen durch verbesserte auditive Wahrnehmung und Hörverstehen.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Sprachmodus</span> <span class="stage-freq">10→12 Hz</span> <span class="stage-dur">15 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Immersion</span> <span class="stage-freq">12→10 Hz</span> <span class="stage-dur">15 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-LEARNING">Learning</span>
+    <h3>Prüfungs-Ruhe &amp; Klarer Abruf</h3>
+    <span class="mode-badge mode-BILATERAL">Bilateral</span> · 18 Min · Träger: variabel
+    <p class="desc">Beruhigung vor Prüfungen mit klarem Abruf gelernten Wissens.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Prüfungsangst abbauen</span> <span class="stage-freq">12→6 Hz</span> <span class="stage-dur">9 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Klarer Abruf</span> <span class="stage-freq">6→10 Hz</span> <span class="stage-dur">9 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-LEARNING">Learning</span>
+    <h3>Fachliteratur &amp; Lese-Tiefgang</h3>
+    <span class="mode-badge mode-MONAURAL">Monaural</span> · 35 Min · Träger: variabel
+    <p class="desc">Tiefer Fokus für das Lesen komplexer Fachtexte und wissenschaftlicher Literatur.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Lese-Modus</span> <span class="stage-freq">10→8 Hz</span> <span class="stage-dur">15 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Tiefgang</span> <span class="stage-freq">8→12 Hz</span> <span class="stage-dur">20 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-FOCUS">Focus</span>
+    <h3>Abschlussarbeit &amp; Forschungs-Marathon</h3>
+    <span class="mode-badge mode-HYBRID">Hybrid</span> · 50 Min · Träger: variabel
+    <p class="desc">Langer, ununterbrochener Fokus für Abschlussarbeiten, Dissertationen und Forschungsprojekte.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Fokus öffnen</span> <span class="stage-freq">14→16 Hz</span> <span class="stage-dur">25 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Marathon-Tiefe</span> <span class="stage-freq">16→14 Hz</span> <span class="stage-dur">25 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-FOCUS">Focus</span>
+    <h3>15-Minuten-Sofort-Fokus (Micro-Sprint)</h3>
+    <span class="mode-badge mode-ISOCHRONIC">Isochron</span> · 15 Min · Träger: variabel
+    <p class="desc">Sofortiger Fokus-Boost für kurze, intensive Arbeitseinheiten.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Sofort-Fokus</span> <span class="stage-freq">14→18 Hz</span> <span class="stage-dur">15 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-CREATIVITY">Creativity</span>
+    <h3>Freies Schreiben &amp; Story-Funke</h3>
+    <span class="mode-badge mode-BINAURAL">Binaural</span> · 30 Min · Träger: variabel
+    <p class="desc">Kreatives Schreiben mit fließenden Ideen und narrativem Drive.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Schreibmodus</span> <span class="stage-freq">10→12 Hz</span> <span class="stage-dur">15 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Story-Flow</span> <span class="stage-freq">12→10 Hz</span> <span class="stage-dur">15 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-CREATIVITY">Creativity</span>
+    <h3>Visuelles Design &amp; Formen-Fluss</h3>
+    <span class="mode-badge mode-BILATERAL">Bilateral</span> · 35 Min · Träger: variabel
+    <p class="desc">Bilaterale Klangwanderung für visuelle Designer und Formgestalter.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Design öffnen</span> <span class="stage-freq">10→8 Hz</span> <span class="stage-dur">15 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Formen-Fluss</span> <span class="stage-freq">8→12 Hz</span> <span class="stage-dur">20 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-CREATIVITY">Creativity</span>
+    <h3>Songwriting &amp; Melodie-Gehör</h3>
+    <span class="mode-badge mode-BINAURAL">Binaural</span> · 30 Min · Träger: variabel
+    <p class="desc">Melodisches Gehör und Songwriting-Inspiration durch binaurale Stimulation.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Melodie finden</span> <span class="stage-freq">8→10 Hz</span> <span class="stage-dur">15 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Song-Struktur</span> <span class="stage-freq">10→12 Hz</span> <span class="stage-dur">15 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-CREATIVITY">Creativity</span>
+    <h3>Divergentes Brainstorming &amp; Perspektivwechsel</h3>
+    <span class="mode-badge mode-HYBRID">Hybrid</span> · 30 Min · Träger: variabel
+    <p class="desc">Divergentes Denken für kreative Lösungsansätze und neue Perspektiven.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Brainstorming öffnen</span> <span class="stage-freq">10→14 Hz</span> <span class="stage-dur">15 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Perspektivwechsel</span> <span class="stage-freq">14→10 Hz</span> <span class="stage-dur">15 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-CREATIVITY">Creativity</span>
+    <h3>Skizzenbuch, Zeichnen &amp; Handwerk</h3>
+    <span class="mode-badge mode-MONAURAL">Monaural</span> · 35 Min · Träger: variabel
+    <p class="desc">Ruhe und Fokus für zeichnendes und handwerkliches Schaffen.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Handwerk öffnen</span> <span class="stage-freq">8→10 Hz</span> <span class="stage-dur">15 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Skizzen-Flow</span> <span class="stage-freq">10→12 Hz</span> <span class="stage-dur">20 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-FLOW">Flow</span>
+    <h3>Improvisation &amp; Spielerischer Flow</h3>
+    <span class="mode-badge mode-BILATERAL">Bilateral</span> · 25 Min · Träger: variabel
+    <p class="desc">Spielerische Improvisation und improvisatorischer Flow für Künstler und Performer.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Improvisation öffnen</span> <span class="stage-freq">10→12 Hz</span> <span class="stage-dur">12 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Spielerischer Flow</span> <span class="stage-freq">12→10 Hz</span> <span class="stage-dur">13 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-FLOW">Flow</span>
+    <h3>Nacht-Atelier &amp; Ruhiger Schaffens-Flow</h3>
+    <span class="mode-badge mode-BINAURAL">Binaural</span> · 40 Min · Träger: variabel
+    <p class="desc">Nächtliches kreatives Schaffen in ruhiger, konzentrierter Atmosphäre.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Nacht-Atelier</span> <span class="stage-freq">8→6 Hz</span> <span class="stage-dur">20 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Schaffens-Flow</span> <span class="stage-freq">6→10 Hz</span> <span class="stage-dur">20 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-FLOW">Flow</span>
+    <h3>Meister-Handwerk &amp; Dauer-Flow (45 Min)</h3>
+    <span class="mode-badge mode-ISOCHRONIC">Isochron</span> · 45 Min · Träger: variabel
+    <p class="desc">Langer, stabiler Flow-Zustand für meisterhaftes Handwerk und präzise Ausführung.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Handwerk öffnen</span> <span class="stage-freq">12→14 Hz</span> <span class="stage-dur">20 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Dauer-Flow</span> <span class="stage-freq">14→12 Hz</span> <span class="stage-dur">25 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-SLEEP">Sleep</span>
+    <h3>30-Minuten-Abendroutine (Sanftes Runterfahren)</h3>
+    <span class="mode-badge mode-BINAURAL">Binaural</span> · 30 Min · Träger: variabel
+    <p class="desc">Sanftes Abendritual zum Herunterfahren des Tages und Vorbereitung auf den Schlaf.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Tag abschließen</span> <span class="stage-freq">10→6 Hz</span> <span class="stage-dur">12 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Sanftes Runterfahren</span> <span class="stage-freq">6→4 Hz</span> <span class="stage-dur">18 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-SLEEP">Sleep</span>
+    <h3>Gedankenkarussell beruhigen</h3>
+    <span class="mode-badge mode-BILATERAL">Bilateral</span> · 30 Min · Träger: variabel
+    <p class="desc">Beruhigt das kreisende Gedankenkarussell vor dem Einschlafen.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Karussell stoppen</span> <span class="stage-freq">12→6 Hz</span> <span class="stage-dur">15 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Gedankenruhe</span> <span class="stage-freq">6→4 Hz</span> <span class="stage-dur">15 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-SLEEP">Sleep</span>
+    <h3>Dämmerungs-Tee &amp; Buch-Ritual</h3>
+    <span class="mode-badge mode-MONAURAL">Monaural</span> · 25 Min · Träger: variabel
+    <p class="desc">Gemütliches Abendritual mit Tee und Buch in sanfter Monauralschwingung.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Dämmerung</span> <span class="stage-freq">8→5 Hz</span> <span class="stage-dur">12 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Buch-Ritual</span> <span class="stage-freq">5→4 Hz</span> <span class="stage-dur">13 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-SLEEP">Sleep</span>
+    <h3>4-7-8 Atem-Ruhe vor dem Einschlafen</h3>
+    <span class="mode-badge mode-ISOCHRONIC">Isochron</span> · 20 Min · Träger: variabel
+    <p class="desc">Unterstützt die bekannte 4-7-8-Atemmethode zum schnellen Einschlafen.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">4-7-8 Einleitung</span> <span class="stage-freq">8→4 Hz</span> <span class="stage-dur">10 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Schlaf-Eintritt</span> <span class="stage-freq">4→2 Hz</span> <span class="stage-dur">10 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-SLEEP">Sleep</span>
+    <h3>45-Minuten-Tiefschlaf-Wiege (Delta)</h3>
+    <span class="mode-badge mode-BINAURAL">Binaural</span> · 45 Min · Träger: variabel
+    <p class="desc">Tiefe Delta-Schlafwellen für regenerativen Tiefschlaf über 45 Minuten.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Delta-Einstieg</span> <span class="stage-freq">4→2 Hz</span> <span class="stage-dur">15 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Tiefschlaf-Plateau</span> <span class="stage-freq">2 Hz konstant</span> <span class="stage-dur">20 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Sanftes Erwachen</span> <span class="stage-freq">2→8 Hz</span> <span class="stage-dur">10 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-SLEEP">Sleep</span>
+    <h3>Zurück in den Schlaf (Nacht-Reset)</h3>
+    <span class="mode-badge mode-MONAURAL">Monaural</span> · 25 Min · Träger: variabel
+    <p class="desc">Hilft beim Wiedereinschlafen nach nächtlichem Erwachen.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Nacht-Reset</span> <span class="stage-freq">8→4 Hz</span> <span class="stage-dur">12 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Wiedereintritt</span> <span class="stage-freq">4→2 Hz</span> <span class="stage-dur">13 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-SLEEP">Sleep</span>
+    <h3>Regen am Fenster — Schlaf-Refugium</h3>
+    <span class="mode-badge mode-HYBRID">Hybrid</span> · 40 Min · Träger: variabel
+    <p class="desc">Beruhigender Regenklang mit hybrider Gehirnwellenstimulation für sicheren Schlaf.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Regen öffnen</span> <span class="stage-freq">8→5 Hz</span> <span class="stage-dur">15 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Schlaf-Refugium</span> <span class="stage-freq">5→3 Hz</span> <span class="stage-dur">25 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-SLEEP">Sleep</span>
+    <h3>Sonntagabend-Schlaf-Reset (Wochenstart)</h3>
+    <span class="mode-badge mode-BINAURAL">Binaural</span> · 35 Min · Träger: variabel
+    <p class="desc">Schlaf-Reset am Sonntagabend für einen entspannten Wochenstart.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Wochenende abschließen</span> <span class="stage-freq">10→6 Hz</span> <span class="stage-dur">15 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Wochenstart-Schlaf</span> <span class="stage-freq">6→4 Hz</span> <span class="stage-dur">20 Min</span></div>
+    </div>
+  </div>
+</div>
+
+<h2>5.4 Vol. 9 — Göttlich (8 Programme)</h2>
+<div class="preset-grid">
+  <div class="preset-card">
+    <span class="cat-badge cat-GOETTLICH">Göttlich</span>
+    <h3>Kathedralen-Morgendämmerung (432 Hz)</h3>
+    <span class="mode-badge mode-BINAURAL">Binaural</span> · 30 Min · Träger: 432 Hz
+    <p class="desc">Sakrale Stille mit der universellen 432-Hz-Stimmung für spirituellen Morgenanfang.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Morgendämmerung</span> <span class="stage-freq">8→6 Hz · 432 Hz</span> <span class="stage-dur">15 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Kathedralen-Stille</span> <span class="stage-freq">6→4 Hz · 432 Hz</span> <span class="stage-dur">15 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-GOETTLICH">Göttlich</span>
+    <h3>Goldene Vesper &amp; Abendstille (528 Hz)</h3>
+    <span class="mode-badge mode-BILATERAL">Bilateral</span> · 35 Min · Träger: 528 Hz
+    <p class="desc">Die "Liebesfrequenz" 528 Hz für abendliche Vesper und herzöffnende Stille.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Goldene Vesper</span> <span class="stage-freq">10→6 Hz · 528 Hz</span> <span class="stage-dur">18 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Abendstille</span> <span class="stage-freq">6→4 Hz · 528 Hz</span> <span class="stage-dur">17 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-GOETTLICH">Göttlich</span>
+    <h3>Sphären-Oberton-Kontemplation (639 Hz)</h3>
+    <span class="mode-badge mode-BINAURAL">Binaural</span> · 30 Min · Träger: 639 Hz
+    <p class="desc">Obertonreiche Sphärenmusik auf der Beziehungsfrequenz 639 Hz für kontemplative Stille.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Oberton-Einstieg</span> <span class="stage-freq">8→6 Hz · 639 Hz</span> <span class="stage-dur">15 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Sphären-Kontemplation</span> <span class="stage-freq">6→4 Hz · 639 Hz</span> <span class="stage-dur">15 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-GOETTLICH">Göttlich</span>
+    <h3>Stille des Labyrinths (Epsilon 0,4 Hz)</h3>
+    <span class="mode-badge mode-BINAURAL">Binaural</span> · 45 Min · Träger: variabel
+    <p class="desc">Extrem tiefe Epsilon-Zustände für labyrinthartige spirituelle Stille und Selbstbegegnung.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Labyrinth-Einstieg</span> <span class="stage-freq">4→0,4 Hz</span> <span class="stage-dur">20 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Epsilon-Stille</span> <span class="stage-freq">0,4 Hz konstant</span> <span class="stage-dur">20 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Zurückkehren</span> <span class="stage-freq">0,4→8 Hz</span> <span class="stage-dur">5 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-GOETTLICH">Göttlich</span>
+    <h3>Kristall-Refugium &amp; Klare Sammlung (741 Hz)</h3>
+    <span class="mode-badge mode-HYBRID">Hybrid</span> · 25 Min · Träger: 741 Hz
+    <p class="desc">Klare Sammlung und kristalline Reinheit auf der Frequenz 741 Hz.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Kristall öffnen</span> <span class="stage-freq">10→8 Hz · 741 Hz</span> <span class="stage-dur">12 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Klare Sammlung</span> <span class="stage-freq">8→6 Hz · 741 Hz</span> <span class="stage-dur">13 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-GOETTLICH">Göttlich</span>
+    <h3>Sonnenwende-Choral &amp; Weite (528 Hz)</h3>
+    <span class="mode-badge mode-MONAURAL">Monaural</span> · 35 Min · Träger: 528 Hz
+    <p class="desc">Weite, choralartige Klangräume zur Sonnenwende mit der Liebesfrequenz 528 Hz.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Sonnenwende</span> <span class="stage-freq">8→10 Hz · 528 Hz</span> <span class="stage-dur">18 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Choral-Weite</span> <span class="stage-freq">10→8 Hz · 528 Hz</span> <span class="stage-dur">17 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-GOETTLICH">Göttlich</span>
+    <h3>Tempelglocken in der Dämmerung (852 Hz)</h3>
+    <span class="mode-badge mode-BILATERAL">Bilateral</span> · 30 Min · Träger: 852 Hz
+    <p class="desc">Bilaterale Tempelglocken-Klänge auf der spirituellen Frequenz 852 Hz für Dämmerungsmeditation.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Tempel öffnen</span> <span class="stage-freq">10→8 Hz · 852 Hz</span> <span class="stage-dur">15 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Glocken-Stille</span> <span class="stage-freq">8→6 Hz · 852 Hz</span> <span class="stage-dur">15 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-GOETTLICH">Göttlich</span>
+    <h3>Kronen-Horizont &amp; Tiefe Sammlung (963 Hz)</h3>
+    <span class="mode-badge mode-BINAURAL">Binaural</span> · 40 Min · Träger: 963 Hz
+    <p class="desc">Die "Götterfrequenz" 963 Hz für höchste spirituelle Sammlung und Kronen-Chakra-Aktivierung.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Krone öffnen</span> <span class="stage-freq">8→6 Hz · 963 Hz</span> <span class="stage-dur">20 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Horizont-Stille</span> <span class="stage-freq">6→4 Hz · 963 Hz</span> <span class="stage-dur">20 Min</span></div>
+    </div>
+  </div>
+</div>
+
+<h2>5.5 Vol. 9 — Executive (8 Programme)</h2>
+<div class="preset-grid">
+  <div class="preset-card">
+    <span class="cat-badge cat-EXECUTIVE">Executive</span>
+    <h3>Vorstands-Briefing &amp; Strategische Schärfe</h3>
+    <span class="mode-badge mode-HYBRID">Hybrid</span> · 25 Min · Träger: variabel
+    <p class="desc">Strategische Klarheit und Schärfe für Vorstandssitzungen und wichtige Entscheidungen.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Briefing öffnen</span> <span class="stage-freq">14→16 Hz</span> <span class="stage-dur">12 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Strategische Schärfe</span> <span class="stage-freq">16→18 Hz</span> <span class="stage-dur">13 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-EXECUTIVE">Executive</span>
+    <h3>Keynote-Präsenz &amp; Bühnen-Ruhe</h3>
+    <span class="mode-badge mode-BILATERAL">Bilateral</span> · 20 Min · Träger: variabel
+    <p class="desc">Präsenz und Ruhe vor öffentlichen Auftritten und Keynote-Vorträgen.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Präsenz aufbauen</span> <span class="stage-freq">10→12 Hz</span> <span class="stage-dur">10 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Bühnen-Ruhe</span> <span class="stage-freq">12→8 Hz</span> <span class="stage-dur">10 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-EXECUTIVE">Executive</span>
+    <h3>Ruhe im Sturm (Krisen-Klarheit)</h3>
+    <span class="mode-badge mode-BINAURAL">Binaural</span> · 20 Min · Träger: variabel
+    <p class="desc">Klare Gedanken und Ruhe in Krisensituationen und unter hohem Druck.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Sturm beruhigen</span> <span class="stage-freq">14→6 Hz</span> <span class="stage-dur">10 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Krisen-Klarheit</span> <span class="stage-freq">6→10 Hz</span> <span class="stage-dur">10 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-EXECUTIVE">Executive</span>
+    <h3>Spitzen-Verhandlung &amp; Souveräner Fokus</h3>
+    <span class="mode-badge mode-HYBRID">Hybrid</span> · 30 Min · Träger: variabel
+    <p class="desc">Souveräne Verhandlungsführung mit klarem Fokus und strategischer Übersicht.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Verhandlungsmodus</span> <span class="stage-freq">12→14 Hz</span> <span class="stage-dur">15 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Souveräner Fokus</span> <span class="stage-freq">14→16 Hz</span> <span class="stage-dur">15 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-EXECUTIVE">Executive</span>
+    <h3>Quartals-Strategie &amp; System-Weitblick</h3>
+    <span class="mode-badge mode-ISOCHRONIC">Isochron</span> · 45 Min · Träger: variabel
+    <p class="desc">Langer strategischer Zyklus für Quartalsplanung und systemisches Denken.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Quartals öffnen</span> <span class="stage-freq">12→14 Hz</span> <span class="stage-dur">20 Min</span></div>
+      <div class="stage-row"><span class="stage-label">System-Weitblick</span> <span class="stage-freq">14→12 Hz</span> <span class="stage-dur">25 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-EXECUTIVE">Executive</span>
+    <h3>Executive Morgen-Cockpit (15 Min)</h3>
+    <span class="mode-badge mode-ISOCHRONIC">Isochron</span> · 15 Min · Träger: variabel
+    <p class="desc">Schneller Morgen-Check für Führungskräfte mit klarem Start in den Tag.</p>
+    <div class="stage-row"><span class="stage-label">Morgen-Cockpit</span> <span class="stage-freq">12→16 Hz</span> <span class="stage-dur">15 Min</span></div>
+    </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-EXECUTIVE">Executive</span>
+    <h3>Geschäftsreise- &amp; Hotel-Reset</h3>
+    <span class="mode-badge mode-MONAURAL">Monaural</span> · 25 Min · Träger: variabel
+    <p class="desc">Reset für Geschäftsreisende in Hotels und fremden Umgebungen.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Reise ablegen</span> <span class="stage-freq">10→5 Hz</span> <span class="stage-dur">12 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Hotel-Ruhe</span> <span class="stage-freq">5→4 Hz</span> <span class="stage-dur">13 Min</span></div>
+    </div>
+  </div>
+  <div class="preset-card">
+    <span class="cat-badge cat-EXECUTIVE">Executive</span>
+    <h3>Führungs-Feierabend &amp; Mentales Abschalten</h3>
+    <span class="mode-badge mode-BILATERAL">Bilateral</span> · 25 Min · Träger: variabel
+    <p class="desc">Mentales Abschalten nach einem langen Führungstag mit bilateraler Klangwanderung.</p>
+    <div class="stages">
+      <div class="stage-row"><span class="stage-label">Führung ablegen</span> <span class="stage-freq">12→6 Hz</span> <span class="stage-dur">12 Min</span></div>
+      <div class="stage-row"><span class="stage-label">Feierabend-Ruhe</span> <span class="stage-freq">6→4 Hz</span> <span class="stage-dur">13 Min</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- TECH -->
+<h1>6. Technische Spezifikationen</h1>
+<div class="tech-box">
+  <h3>Unterstützte Plattformen</h3>
+  <ul>
+    <li><strong>Windows:</strong> Rust/eFrame-App (64-bit), cpal-Audio-Backend, portable EXE oder Installer</li>
+    <li><strong>Android:</strong> Kotlin/Jetpack Compose, cpal-basierte Audio-Engine, Offline-fähig</li>
+  </ul>
+</div>
+<table class="tech-table">
+  <tr><th>Eigenschaft</th><th>Wert</th></tr>
+  <tr><td>Abtastrate</td><td>44.100 – 48.000 Hz (geräteabhängig)</td></tr>
+  <tr><td>Kanäle</td><td>Stereo (für binaurale/bilaterale Modi)</td></tr>
+  <tr><td>Frequenzbereich</td><td>0,1 Hz (Epsilon) bis 100 Hz (Gamma)</td></tr>
+  <tr><td>Trägerfrequenzen</td><td>174 Hz, 285 Hz, 396 Hz, 417 Hz, 432 Hz, 528 Hz, 639 Hz, 741 Hz, 852 Hz, 963 Hz (Solfeggio &amp; Divine)</td></tr>
+  <tr><td>Duty Cycle (Isochron)</td><td>0,50 – 0,58 (anpassbar)</td></tr>
+  <tr><td>Fade-In / Fade-Out</td><td>1–30 Sekunden, einstellbar</td></tr>
+  <tr><td>Timer</td><td>1–120 Minuten oder unendlich</td></tr>
+  <tr><td>Aufnahme</td><td>WAV-Aufnahme der generierten Audiostreams</td></tr>
+</table>
+
+<!-- FAQ -->
+<h1>7. Häufige Fragen (FAQ)</h1>
+<h3>Muss ich Kopfhörer tragen?</h3>
+<p>Für <strong>Binaural</strong> und <strong>Bilateral</strong> Modi sind Kopfhörer empfohlen oder zwingend, da sich die Signale zwischen den Ohren unterscheiden. Für <strong>Isochron</strong>, <strong>Monaural</strong> und <strong>Hybrid</strong> reichen Lautsprecher, Kopfhörer verbessern jedoch die Wirkung.</p>
+
+<h3>Kann ich NeuroWave während des Schlafens nutzen?</h3>
+<p>Ja. Die SLEEP-Kategorie ist explizit für nächtliche Nutzung konzipiert. Stelle den Timer auf die gewünschte Dauer und aktiviere optional den End-Gong.</p>
+
+<h3>Was bedeuten die Solfeggio-Frequenzen?</h3>
+<p>174 Hz (Schmerzlinderung), 285 Hz (Gewebe-Regeneration), 396 Hz (Befreiung von Schuld), 417 Hz (Veränderung), 432 Hz (natürliche Stimmung), 528 Hz (DNA-Reparatur, Liebe), 639 Hz (Beziehungen), 741 Hz (Ausdruck, Lösungen), 852 Hz (spirituelle Ordnung), 963 Hz (göttliches Bewusstsein).</p>
+
+<h3>Ist NeuroWave medizinisch zertifiziert?</h3>
+<p>Nein. NeuroWave Studio ist ein Wellness- und Entspannungs-Tool, kein Medizinprodukt. Es ersetzt keine ärztliche Behandlung oder Therapie.</p>
+
+<h3>Wo finde ich den Quellcode?</h3>
+<p>Der vollständige Quellcode (Windows Rust + Android Kotlin) ist Open Source auf GitHub verfügbar:</p>
+<p><strong>https://github.com/mrmixx-max/NeuroWave-Studio</strong></p>
+
+<!-- DISCLAIMER -->
+<div class="disclaimer">
+  <strong>Rechtliches &amp; Disclaimer:</strong> NeuroWave Studio erzeugt akustische Gehirnwellensignale zu Wellness-, Entspannungs- und Konzentrationszwecken. Es ist kein Medizinprodukt und stellt keine Diagnose, keine Behandlung und keine Heilung von Krankheiten dar. Personen mit Epilepsie, Anfällen oder anderen neurologischen Erkrankungen sollten vor der Nutzung einen Arzt konsultieren. Die Nutzung erfolgt auf eigene Verantwortung. Der Autor übernimmt keine Haftung für Schäden oder Nebenwirkungen durch die Nutzung der App.<br><br>
+  © 2026 Erik Gieske (mrmixx-max) · Open Source · <strong>https://github.com/mrmixx-max/NeuroWave-Studio</strong>
+</div>
+
+</body>
+</html>
