@@ -681,21 +681,22 @@ impl NeuroWaveApp {
                 self.settings.mixer.ambient_muted = muted;
             }
 
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if self.settings.mode.requires_headphones() {
-                    ui.label(
-                        RichText::new(t.headphones_recommended)
-                            .size(11.0)
-                            .color(theme::VU_AMBER),
-                    );
-                } else {
-                    ui.label(
-                        RichText::new(t.no_headphones)
-                            .size(11.0)
-                            .color(theme::VU_GREEN),
-                    );
-                }
-            });
+            let hint = if self.settings.mode.requires_headphones() {
+                t.headphones_recommended
+            } else {
+                t.no_headphones
+            };
+            let hint_color = if self.settings.mode.requires_headphones() {
+                theme::VU_AMBER
+            } else {
+                theme::VU_GREEN
+            };
+            ui.add_space(2.0);
+            ui.label(
+                RichText::new(hint)
+                    .size(11.0)
+                    .color(hint_color),
+            );
         });
     }
 
