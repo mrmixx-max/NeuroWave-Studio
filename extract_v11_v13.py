@@ -2,11 +2,16 @@ import re, os, json
 
 scratch = os.path.join(os.environ.get('LOCALAPPDATA', '/tmp'), 'hermes', 'profiles', 'android-forge', 'cache', 'scratch')
 
-# Neue Dateien: V11, V12, V13 (.kt)
+# Alle Preset-Vols (V7-V14) (.kt)
 files = {
+    'v7': 'C:/Users/webma/output/NeuroWave-Studio-fresh/app/src/main/java/com/example/model/WellnessAndSignaturePresetsV7.kt',
+    'v8': 'C:/Users/webma/output/NeuroWave-Studio-fresh/app/src/main/java/com/example/model/EverydayMasteryPresetsV8.kt',
+    'v9': 'C:/Users/webma/output/NeuroWave-Studio-fresh/app/src/main/java/com/example/model/DivineAndExecutivePresetsV9.kt',
+    'v10': 'C:/Users/webma/output/NeuroWave-Studio-fresh/app/src/main/java/com/example/model/FrontierMasteryPresetsV10.kt',
     'v11': 'C:/Users/webma/output/NeuroWave-Studio-fresh/app/src/main/java/com/example/model/CognitionAndIdeasPresetsV11.kt',
     'v12': 'C:/Users/webma/output/NeuroWave-Studio-fresh/app/src/main/java/com/example/model/ChakraAndKundaliniPresetsV12.kt',
     'v13': 'C:/Users/webma/output/NeuroWave-Studio-fresh/app/src/main/java/com/example/model/SchoolAndStudyPresetsV13.kt',
+    'v14': 'C:/Users/webma/output/NeuroWave-Studio-fresh/app/src/main/java/com/example/model/WritingAndCodingPresetsV14.kt',
 }
 
 def extract_presets_from_kt(filepath):
@@ -81,11 +86,14 @@ for vol, path in files.items():
 
 # Kombiniere alle
 all_files = [
-    os.path.join(scratch, 'presets_export.json'),
+    os.path.join(scratch, 'presets_v7.json'),
+    os.path.join(scratch, 'presets_v8.json'),
+    os.path.join(scratch, 'presets_v9.json'),
     os.path.join(scratch, 'presets_v10.json'),
     os.path.join(scratch, 'presets_v11.json'),
     os.path.join(scratch, 'presets_v12.json'),
     os.path.join(scratch, 'presets_v13.json'),
+    os.path.join(scratch, 'presets_v14.json'),
 ]
 all_presets = []
 for fp in all_files:
