@@ -544,6 +544,7 @@ pub fn builtin_programs() -> Vec<BrainwavePreset> {
     v.extend(crate::presets_cognition_ideas_v11::cognition_and_ideas_presets_v11());
     v.extend(crate::presets_chakra_kundalini_v12::chakra_and_kundalini_presets_v12());
     v.extend(crate::presets_school_study_v13::school_and_study_presets_v13());
+    v.extend(crate::presets_writing_coding_v14::writing_and_coding_presets_v14());
 
     v
 }
@@ -663,8 +664,16 @@ fn v6_sphere_to_scene(s: crate::spheres_v6_data::DivineSphereV6) -> crate::model
         S::IMPERIAL_SAMT_174 | S::SZEPTER_MACHT_396 | S::GOETTLICHE_BERUFUNG_963
         | S::KRONEN_SINGULARITAET_963 => A::CathedralOrgan,
         S::FUELLE_TEMPEL_528 | S::GENESIS_HARFE_639 => A::AetherHarp,
-        S::GAIA_VAGUS_125 => A::Ocean,
-        S::MONOLITH_GLOCKEN_852 => A::TempleBowls,
+        S::GAIA_VAGUS_125 | S::ATLANTIS_TIEFSEE_174 => A::Ocean,
+        S::MONOLITH_GLOCKEN_852 | S::KRISTALL_GROTTE_639 => A::TempleBowls,
+        S::AURORA_BOREALIS_528 => A::Crystal,
+        S::STERNENNEBEL_LYDIAN_432 | S::ELYSIUM_HORIZONT_528 => A::CelestialPad,
+        S::MOOSWALD_DAEMMERUNG_256 => A::Wind,
+        S::SERAPHIM_KATHE_963 => A::Choir,
+        S::SOLAR_WIND_ORBIT_136 | S::GALAXIS_SCHLEIER_852 => A::SpaceDrone,
+        S::LOTUS_TEICH_417 => A::AetherHarp,
+        S::VULKAN_HERZ_174 => A::Fire,
+        S::AETHER_REGEN_741 => A::Rain,
     }
 }
 
@@ -673,10 +682,10 @@ mod tests {
     use super::*;
     use std::collections::HashSet;
 
-    /// Die App muss genau 377 Programme ausliefern: 26 + 38 + 23 + 30 + 30 + 40 + 6 + 24 + 32 + 16 + 36 + 24 + 28 + 24.
+    /// Die App muss genau 401 Programme ausliefern: 26 + 38 + 23 + 30 + 30 + 40 + 6 + 24 + 32 + 16 + 36 + 24 + 28 + 24 + 24.
     /// Entspricht der Android-Fassung (BuiltInBrainwavePrograms.all).
     #[test]
-    fn genau_377_programme() {
+    fn genau_401_programme() {
         let alle = builtin_programs();
         let ids: HashSet<_> = alle.iter().map(|p| p.id.clone()).collect();
         assert_eq!(
@@ -684,12 +693,12 @@ mod tests {
             alle.len(),
             "doppelte Kennungen in builtin_programs()"
         );
-        assert_eq!(alle.len(), 377, "erwartet 377 Programme, gefunden {}", alle.len());
+        assert_eq!(alle.len(), 401, "erwartet 401 Programme, gefunden {}", alle.len());
     }
 
-    /// 26 klassische + 38 Expansion Packs + 23 Vol. 3 + 30 Vol. 4 + 30 Vol. 5 + 40 Vol. 6 + 6 Hermetische + 24 Vol. 7 + 32 Vol. 8 + 16 Vol. 9 + 36 Vol. 10 + 24 Vol. 11 + 28 Vol. 12 + 24 Vol. 13.
+    /// 26 klassische + 38 Expansion Packs + 23 Vol. 3 + 30 Vol. 4 + 30 Vol. 5 + 40 Vol. 6 + 6 Hermetische + 24 Vol. 7 + 32 Vol. 8 + 16 Vol. 9 + 36 Vol. 10 + 24 Vol. 11 + 28 Vol. 12 + 24 Vol. 13 + 24 Vol. 14.
     #[test]
-    fn aufteilung_alle_volumes_bis_v13() {
+    fn aufteilung_alle_volumes_bis_v14() {
         let packs = crate::packs::expansion_packs();
         assert_eq!(packs.len(), 38, "Expansion Packs");
         let v3 = crate::presets_v3_data::neuro_presets_v3();
@@ -761,6 +770,18 @@ mod tests {
             24,
             "Vol. 13 Lernen / Learning"
         );
+        let v14 = crate::presets_writing_coding_v14::writing_and_coding_presets_v14();
+        assert_eq!(v14.len(), 24, "Vol. 14 Schreiben & Programmieren");
+        assert_eq!(
+            v14.iter().filter(|p| p.category == ProgramCategory::Creativity).count(),
+            12,
+            "Vol. 14 Schreiben / Creativity"
+        );
+        assert_eq!(
+            v14.iter().filter(|p| p.category == ProgramCategory::Focus).count(),
+            12,
+            "Vol. 14 Programmieren / Focus"
+        );
         assert_eq!(
             builtin_programs().len()
                 - packs.len()
@@ -775,7 +796,8 @@ mod tests {
                 - v10.len()
                 - v11.len()
                 - v12.len()
-                - v13.len(),
+                - v13.len()
+                - v14.len(),
             26,
             "klassische Programme"
         );

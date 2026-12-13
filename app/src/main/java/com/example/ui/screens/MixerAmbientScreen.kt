@@ -359,23 +359,40 @@ fun MixerAmbientScreen(
                     style = MaterialTheme.typography.bodySmall,
                     color = if (activeDivine != null) TextPrimary else TextSecondary
                 )
-                // Pillar quick filter (Alle + Säule I..VI)
+                // Pillar quick filter (Alle + ★ Säule VII + Säule I..VI)
+                val auroraCyan = Color(0xFF7CE8FF)
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    val pillars = listOf(0 to s.filterAll, 1 to "I", 2 to "II", 3 to "III", 4 to "IV", 5 to "V", 6 to "VI")
+                    val pillars = listOf(
+                        0 to s.filterAll,
+                        7 to "\u2605 VII",
+                        1 to "I",
+                        2 to "II",
+                        3 to "III",
+                        4 to "IV",
+                        5 to "V",
+                        6 to "VI"
+                    )
                     pillars.forEach { (pillarIdx, roman) ->
                         val active = selectedPillar == pillarIdx
+                        val chipAccent = if (pillarIdx == 7) auroraCyan else imperialGold
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(10.dp))
-                                .background(if (active) imperialGold.copy(alpha = 0.22f) else ObsidianBase.copy(alpha = 0.6f))
+                                .background(
+                                    if (active) chipAccent.copy(alpha = 0.22f)
+                                    else if (pillarIdx == 7) auroraCyan.copy(alpha = 0.08f)
+                                    else ObsidianBase.copy(alpha = 0.6f)
+                                )
                                 .border(
                                     1.dp,
-                                    if (active) imperialGold else ObsidianBorder,
+                                    if (active) chipAccent
+                                    else if (pillarIdx == 7) auroraCyan.copy(alpha = 0.42f)
+                                    else ObsidianBorder,
                                     RoundedCornerShape(10.dp)
                                 )
                                 .clickable { selectedPillar = pillarIdx }
@@ -386,13 +403,13 @@ fun MixerAmbientScreen(
                             Text(
                                 text = if (pillarIdx == 0) roman else "${s.divinePillarPrefix} $roman",
                                 style = MaterialTheme.typography.labelMedium,
-                                color = if (active) imperialGold else TextSecondary,
-                                fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium
+                                color = if (active) chipAccent else if (pillarIdx == 7) auroraCyan.copy(alpha = 0.9f) else TextSecondary,
+                                fontWeight = if (active || pillarIdx == 7) FontWeight.SemiBold else FontWeight.Medium
                             )
                         }
                     }
                 }
-                // Horizontal Sphere Picker (Off + 36 Divine Spheres)
+                // Horizontal Sphere Picker (Off + 52 Divine & Fantastical Spheres)
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -420,7 +437,7 @@ fun MixerAmbientScreen(
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            text = "0 / 36",
+                            text = "0 / ${DivineSphereV6.COUNT}",
                             fontFamily = JetBrainsMonoFontFamily,
                             fontSize = 11.sp,
                             color = TextMuted
@@ -429,15 +446,20 @@ fun MixerAmbientScreen(
                     visibleSpheres.forEach { sphere ->
                         val oneBased = sphere.ordinal + 1
                         val active = layers.divineSphereIndex == oneBased
+                        val cardAccent = if (sphere.pillar == 7) auroraCyan else imperialGold
                         Column(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(14.dp))
                                 .background(
-                                    if (active) imperialGold.copy(alpha = 0.22f) else ObsidianBase.copy(alpha = 0.55f)
+                                    if (active) cardAccent.copy(alpha = 0.22f)
+                                    else if (sphere.pillar == 7) auroraCyan.copy(alpha = 0.06f)
+                                    else ObsidianBase.copy(alpha = 0.55f)
                                 )
                                 .border(
                                     width = if (active) 1.5.dp else 1.dp,
-                                    color = if (active) imperialGold else ObsidianBorder,
+                                    color = if (active) cardAccent
+                                    else if (sphere.pillar == 7) auroraCyan.copy(alpha = 0.32f)
+                                    else ObsidianBorder,
                                     shape = RoundedCornerShape(14.dp)
                                 )
                                 .clickable { viewModel.setDivineSphere(oneBased) }
@@ -451,10 +473,10 @@ fun MixerAmbientScreen(
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
-                                text = "${sphere.hz} Hz · ${s.divinePillarPrefix} ${sphere.pillar}",
+                                text = "${sphere.hz} Hz \u00B7 ${s.divinePillarPrefix} ${sphere.pillar}",
                                 fontFamily = JetBrainsMonoFontFamily,
                                 fontSize = 11.sp,
-                                color = if (active) imperialGold else TextMuted
+                                color = if (active) cardAccent else TextMuted
                             )
                         }
                     }

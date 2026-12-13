@@ -56,6 +56,91 @@ enum class LibrarySubMode {
     PROGRAMS, EXPLORER, PACKS
 }
 
+enum class EditorTemplate(val labelDe: String, val labelEn: String) {
+    FOCUS_ARC("Fokus-Bogen", "Focus Arc"),
+    DEEP_SLEEP("Tiefschlaf", "Deep Sleep"),
+    ALPHA_THETA("Alpha-Theta", "Alpha-Theta"),
+    GAMMA_CLARITY("40 Hz Klarheit", "40 Hz Clarity"),
+    BLANK("Leer (1 Phase)", "Blank (1 Stage)");
+
+    fun label(lang: Lang): String = if (lang.isEnglish) labelEn else labelDe
+
+    fun createDraft(lang: Lang): ProgramEditorDraft {
+        val en = lang.isEnglish
+        val ts = System.currentTimeMillis()
+        return when (this) {
+            FOCUS_ARC -> ProgramEditorDraft(
+                name = if (en) "Deep Focus Arc" else "Fokus-Bogen",
+                category = ProgramCategory.EXECUTIVE,
+                description = if (en) "Smooth ramp into SMR/low-beta focus with a calm alpha wind-down."
+                else "Sanfter Einstieg in den SMR-/Low-Beta-Fokus mit ruhigem Alpha-Ausklang.",
+                mode = EntrainmentMode.ISOCHRONIC,
+                defaultAmbientSound = DefaultAmbientSound.PINK_NOISE,
+                defaultCrossfade = -0.15f,
+                stages = listOf(
+                    FrequencyStage("tpl_${ts}_1", if (en) "Warm-Up" else "Einstieg", 5, 10.5f, 14.0f, 256f, 0.50f),
+                    FrequencyStage("tpl_${ts}_2", if (en) "SMR Laser Focus" else "SMR Laser-Fokus", 25, 14.0f, 16.0f, 288f, 0.48f),
+                    FrequencyStage("tpl_${ts}_3", if (en) "Calm Integration" else "Ruhiger Ausklang", 5, 16.0f, 10.5f, 256f, 0.52f)
+                )
+            )
+            DEEP_SLEEP -> ProgramEditorDraft(
+                name = if (en) "Deep Sleep Descent" else "Tiefschlaf-Abstieg",
+                category = ProgramCategory.SLEEP,
+                description = if (en) "Progressive glide from evening alpha into restorative delta sleep."
+                else "Sanfter Abstieg vom Abend-Alpha bis in den regenerativen Delta-Tiefschlaf.",
+                mode = EntrainmentMode.BINAURAL,
+                defaultAmbientSound = DefaultAmbientSound.BROWN_NOISE,
+                defaultCrossfade = 0.15f,
+                stages = listOf(
+                    FrequencyStage("tpl_${ts}_1", if (en) "Evening Unwind" else "Abendruhe", 8, 10.0f, 6.0f, 174f, 0.50f),
+                    FrequencyStage("tpl_${ts}_2", if (en) "Theta Drift" else "Theta-Gleiten", 12, 6.0f, 2.5f, 136.1f, 0.50f),
+                    FrequencyStage("tpl_${ts}_3", if (en) "Deep Delta Hold" else "Tiefschlaf-Delta", 25, 2.5f, 1.2f, 128f, 0.50f)
+                )
+            )
+            ALPHA_THETA -> ProgramEditorDraft(
+                name = if (en) "Alpha-Theta Meditation" else "Alpha-Theta-Meditation",
+                category = ProgramCategory.MEDITATION,
+                description = if (en) "Balanced Schumann & theta bridge for calm insight and emotional clarity."
+                else "Ausgewogene Schumann- und Theta-Brücke für innere Ruhe und tiefe Klarheit.",
+                mode = EntrainmentMode.BINAURAL,
+                defaultAmbientSound = DefaultAmbientSound.CELESTIAL_PAD,
+                defaultCrossfade = 0.05f,
+                stages = listOf(
+                    FrequencyStage("tpl_${ts}_1", if (en) "Arrival & Breath" else "Ankommen & Atem", 5, 12.0f, 7.83f, 256f, 0.50f),
+                    FrequencyStage("tpl_${ts}_2", if (en) "Schumann Bridge" else "Schumann-Brücke", 10, 7.83f, 5.5f, 216f, 0.50f),
+                    FrequencyStage("tpl_${ts}_3", if (en) "Deep Stillness" else "Tiefe Stille", 10, 5.5f, 5.5f, 192f, 0.50f),
+                    FrequencyStage("tpl_${ts}_4", if (en) "Gentle Return" else "Sanfte Rückkehr", 5, 5.5f, 10.5f, 256f, 0.50f)
+                )
+            )
+            GAMMA_CLARITY -> ProgramEditorDraft(
+                name = if (en) "40 Hz Gamma Clarity" else "40-Hz-Gamma-Klarheit",
+                category = ProgramCategory.COGNITION,
+                description = if (en) "Alpha centering rising into crisp 40 Hz gamma coherence with Solfeggio carriers."
+                else "Alpha-Zentrierung mit Aufstieg in klare 40-Hz-Gamma-Kohärenz auf Solfeggio-Trägern.",
+                mode = EntrainmentMode.HYBRID,
+                defaultAmbientSound = DefaultAmbientSound.CRYSTAL,
+                defaultCrossfade = -0.10f,
+                stages = listOf(
+                    FrequencyStage("tpl_${ts}_1", if (en) "Centering" else "Zentrierung", 4, 10.0f, 18.0f, 432f, 0.50f),
+                    FrequencyStage("tpl_${ts}_2", if (en) "40 Hz Peak" else "40-Hz-Gipfel", 16, 40.0f, 40.0f, 528f, 0.45f, gammaPulseOverlay = true),
+                    FrequencyStage("tpl_${ts}_3", if (en) "Integration" else "Integration", 5, 40.0f, 12.0f, 432f, 0.50f)
+                )
+            )
+            BLANK -> ProgramEditorDraft(
+                name = if (en) "New Program" else "Neues Programm",
+                category = ProgramCategory.MEDITATION,
+                description = "",
+                mode = EntrainmentMode.BINAURAL,
+                defaultAmbientSound = DefaultAmbientSound.NONE,
+                defaultCrossfade = 0.0f,
+                stages = listOf(
+                    FrequencyStage("tpl_${ts}_1", if (en) "Stage 1" else "Phase 1", 10, 10.0f, 10.0f, 256f, 0.50f)
+                )
+            )
+        }
+    }
+}
+
 data class ProgramEditorDraft(
     val editingId: String? = null,
     val name: String = "Mein Fokus-Programm",
@@ -64,6 +149,8 @@ data class ProgramEditorDraft(
     val mode: EntrainmentMode = EntrainmentMode.BINAURAL,
     val defaultAmbientSound: DefaultAmbientSound = DefaultAmbientSound.CELESTIAL_PAD,
     val defaultCrossfade: Float = 0.0f,
+    val divineSphereIndex: Int = 0,
+    val droneSphereIndex: Int = 0,
     val stages: List<FrequencyStage> = listOf(
         FrequencyStage("draft_1", "Ankommen & Ruhe", 5, 14.0f, 8.0f, 220f, 0.50f),
         FrequencyStage("draft_2", "Tiefen-Theta Kern", 20, 6.0f, 6.0f, 192f, 0.50f),
@@ -73,6 +160,28 @@ data class ProgramEditorDraft(
 ) {
     val totalMinutes: Int get() = stages.sumOf { it.durationMinutes }.coerceAtLeast(1)
     val selectedStage: FrequencyStage? get() = stages.getOrNull(selectedStageIndex)
+
+    fun toBrainwavePreset(
+        idOverride: String? = null,
+        strings: Strings = Strings.DE
+    ): BrainwavePreset {
+        val resolvedId = idOverride ?: editingId ?: "custom_prog_${System.currentTimeMillis()}"
+        return BrainwavePreset(
+            id = resolvedId,
+            name = name.trim().ifEmpty { strings.editorDefaultProgramName(totalMinutes) },
+            category = category,
+            description = description.trim().ifEmpty {
+                strings.editorDefaultProgramDesc(stages.size, totalMinutes)
+            },
+            isCustom = true,
+            mode = mode,
+            stages = stages,
+            defaultAmbientSound = defaultAmbientSound,
+            defaultCrossfade = defaultCrossfade.coerceIn(-1f, 1f),
+            divineSphereIndex = divineSphereIndex.coerceIn(0, DivineSphereV6.COUNT),
+            droneSphereIndex = droneSphereIndex.coerceIn(0, DarkSpaceDroneV5.ALL.size)
+        )
+    }
 }
 
 data class NeuroWaveUiState(
@@ -87,6 +196,7 @@ data class NeuroWaveUiState(
     val isochronicSoftness: Float = 0.45f,
     val isochronicDutyCycle: Float = 0.50f,
     val manualDutyOverride: Boolean = false,
+    val manualGammaOverlay: Boolean = false,
     val ambientLayers: AmbientLayers = AmbientLayers(),
     val activeSceneId: String? = "scene_deep_ocean",
     val mixer: MixerState = MixerState(),
@@ -106,6 +216,8 @@ data class NeuroWaveUiState(
     val customSinglePresets: List<FrequencyPreset> = emptyList(),
     // Program Studio Editor
     val editorDraft: ProgramEditorDraft = ProgramEditorDraft(),
+    val isEditorPreviewActive: Boolean = false,
+    val editorCanUndo: Boolean = false,
     // Interactive Onboarding Guide Overlay
     val showOnboardingGuide: Boolean = false,
     val onboardingStep: Int = 0,
@@ -232,6 +344,7 @@ class NeuroWaveViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     private var saveJob: Job? = null
+    private val editorUndoStack = ArrayDeque<ProgramEditorDraft>()
 
     init {
         viewModelScope.launch {
@@ -380,6 +493,7 @@ class NeuroWaveViewModel(application: Application) : AndroidViewModel(applicatio
         val ctx = getApplication<Application>().applicationContext
         if (playbackStatus.value.isPlaying) {
             AudioEngineService.pausePlayback(ctx)
+            _uiState.update { it.copy(isEditorPreviewActive = false, manualGammaOverlay = false) }
         } else {
             pushToEngine()
             AudioEngineService.startPlayback(ctx)
@@ -402,6 +516,7 @@ class NeuroWaveViewModel(application: Application) : AndroidViewModel(applicatio
     fun stopAndResetSession() {
         val ctx = getApplication<Application>().applicationContext
         AudioEngineService.stopPlayback(ctx)
+        _uiState.update { it.copy(isEditorPreviewActive = false, manualGammaOverlay = false) }
     }
 
     fun resetTimerOnly() {
@@ -740,6 +855,8 @@ class NeuroWaveViewModel(application: Application) : AndroidViewModel(applicatio
                 mode = effectiveMode,
                 isochronicDutyCycle = firstStage?.isochronicDutyCycle ?: state.isochronicDutyCycle,
                 manualDutyOverride = false,
+                manualGammaOverlay = false,
+                isEditorPreviewActive = false,
                 ambientLayers = if (program.divineSphereIndex in 1..DivineSphereV6.COUNT) {
                     AmbientLayers(
                         ocean = 0f,
@@ -795,19 +912,27 @@ class NeuroWaveViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     fun loadProgramIntoEditor(program: BrainwavePreset) {
-        _uiState.update {
-            it.copy(
+        editorUndoStack.clear()
+        _uiState.update { state ->
+            val s = Strings.of(state.language)
+            val baseName = program.name(state.language)
+            val baseDesc = program.description(state.language)
+            state.copy(
                 selectedTab = AppTab.EDITOR,
+                isEditorPreviewActive = false,
+                editorCanUndo = false,
                 editorDraft = ProgramEditorDraft(
                     editingId = if (program.isCustom) program.id else null,
-                    name = if (program.isCustom) program.name else "${program.name} (Eigene Version)",
+                    name = if (program.isCustom) program.name else s.editorCustomVersionName(baseName),
                     category = program.category,
-                    description = program.description,
+                    description = if (program.isCustom) program.description else baseDesc,
                     mode = program.mode,
                     defaultAmbientSound = program.defaultAmbientSound,
                     defaultCrossfade = program.defaultCrossfade,
-                    stages = program.stages.mapIndexed { idx, s ->
-                        s.copy(id = "edit_${System.currentTimeMillis()}_$idx")
+                    divineSphereIndex = program.divineSphereIndex.coerceIn(0, DivineSphereV6.COUNT),
+                    droneSphereIndex = program.droneSphereIndex.coerceIn(0, DarkSpaceDroneV5.ALL.size),
+                    stages = program.stages.mapIndexed { idx, st ->
+                        st.copy(id = "edit_${System.currentTimeMillis()}_$idx")
                     },
                     selectedStageIndex = 0
                 )
@@ -818,10 +943,14 @@ class NeuroWaveViewModel(application: Application) : AndroidViewModel(applicatio
     fun deleteCustomProgram(programId: String) {
         viewModelScope.launch {
             presetRepo.deleteCustomProgram(programId)
-            _uiState.update {
-                it.copy(
-                    activeProgram = if (it.activeProgram?.id == programId) null else it.activeProgram,
-                    snackbarMessage = "Eigenes Programm gelöscht"
+            _uiState.update { state ->
+                val msg = if (state.language.isEnglish) "Custom program deleted" else "Eigenes Programm gelöscht"
+                state.copy(
+                    activeProgram = if (state.activeProgram?.id == programId) null else state.activeProgram,
+                    editorDraft = if (state.editorDraft.editingId == programId) {
+                        state.editorDraft.copy(editingId = null)
+                    } else state.editorDraft,
+                    snackbarMessage = msg
                 )
             }
         }
@@ -846,18 +975,8 @@ class NeuroWaveViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     fun exportCurrentDraftJson(): String {
-        val d = _uiState.value.editorDraft
-        val preset = BrainwavePreset(
-            id = d.editingId ?: "custom_${System.currentTimeMillis()}",
-            name = d.name.trim().ifEmpty { "Mein Brainwave-Programm" },
-            category = d.category,
-            description = d.description.trim(),
-            isCustom = true,
-            mode = d.mode,
-            stages = d.stages,
-            defaultAmbientSound = d.defaultAmbientSound,
-            defaultCrossfade = d.defaultCrossfade
-        )
+        val state = _uiState.value
+        val preset = state.editorDraft.toBrainwavePreset(strings = Strings.of(state.language))
         return presetRepo.exportProgramToJson(preset)
     }
 
@@ -989,26 +1108,124 @@ class NeuroWaveViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     // --- Programm-Studio Editor Mutations ---
-    fun updateEditorDraft(transform: (ProgramEditorDraft) -> ProgramEditorDraft) {
-        _uiState.update { it.copy(editorDraft = transform(it.editorDraft)) }
+    private fun pushEditorUndoSnapshot(previous: ProgramEditorDraft) {
+        if (editorUndoStack.lastOrNull() == previous) return
+        editorUndoStack.addLast(previous)
+        while (editorUndoStack.size > 25) editorUndoStack.removeFirst()
+    }
+
+    private fun buildEditorAmbientLayers(draft: ProgramEditorDraft): AmbientLayers =
+        when {
+            draft.divineSphereIndex in 1..DivineSphereV6.COUNT -> AmbientLayers(
+                ocean = 0f,
+                celestialPad = 0f,
+                templeBowls = 0f,
+                divineSphereIndex = draft.divineSphereIndex
+            )
+            draft.droneSphereIndex in 1..DarkSpaceDroneV5.ALL.size -> AmbientLayers(
+                ocean = 0f,
+                celestialPad = 0f,
+                templeBowls = 0f,
+                droneSphereIndex = draft.droneSphereIndex
+            )
+            else -> draft.defaultAmbientSound.toAmbientLayers()
+        }
+
+    private fun syncLiveEditorPreviewIfActive() {
+        val state = _uiState.value
+        if (!state.isEditorPreviewActive || !playbackStatus.value.isPlaying) return
+        val d = state.editorDraft
+        val stage = d.selectedStage ?: return
+        val s = Strings.of(state.language)
+        _uiState.update { cur ->
+            cur.copy(
+                activeProgram = null,
+                activePresetName = s.editorPreviewLabel(stage.label),
+                beatHz = stage.startBeatHz.coerceIn(0.1f, 100f),
+                carrierHz = stage.carrierHz.coerceIn(40f, 963f),
+                mode = d.mode,
+                isochronicDutyCycle = stage.isochronicDutyCycle.coerceIn(0.2f, 0.8f),
+                manualGammaOverlay = stage.gammaPulseOverlay,
+                ambientLayers = buildEditorAmbientLayers(d),
+                mixer = cur.mixer.copy(
+                    crossfader = d.defaultCrossfade.coerceIn(-1f, 1f),
+                    toneMuted = false,
+                    ambientMuted = d.divineSphereIndex == 0 &&
+                        d.droneSphereIndex == 0 &&
+                        d.defaultAmbientSound == DefaultAmbientSound.NONE
+                )
+            )
+        }
+        pushToEngine()
+    }
+
+    fun updateEditorDraft(
+        recordUndo: Boolean = false,
+        transform: (ProgramEditorDraft) -> ProgramEditorDraft
+    ) {
+        _uiState.update { state ->
+            val updated = transform(state.editorDraft)
+            if (updated == state.editorDraft) return@update state
+            if (recordUndo) pushEditorUndoSnapshot(state.editorDraft)
+            state.copy(
+                editorDraft = updated,
+                editorCanUndo = editorUndoStack.isNotEmpty()
+            )
+        }
+        syncLiveEditorPreviewIfActive()
+    }
+
+    fun undoEditorChange() {
+        val previous = editorUndoStack.removeLastOrNull() ?: return
+        _uiState.update { state ->
+            val s = Strings.of(state.language)
+            state.copy(
+                editorDraft = previous,
+                editorCanUndo = editorUndoStack.isNotEmpty(),
+                snackbarMessage = s.editorUndoneNotice()
+            )
+        }
+        syncLiveEditorPreviewIfActive()
     }
 
     fun resetEditorDraft() {
-        _uiState.update { it.copy(editorDraft = ProgramEditorDraft()) }
+        _uiState.update { state ->
+            pushEditorUndoSnapshot(state.editorDraft)
+            state.copy(
+                editorDraft = EditorTemplate.ALPHA_THETA.createDraft(state.language),
+                editorCanUndo = editorUndoStack.isNotEmpty()
+            )
+        }
+        syncLiveEditorPreviewIfActive()
+    }
+
+    fun applyEditorTemplate(template: EditorTemplate) {
+        _uiState.update { state ->
+            pushEditorUndoSnapshot(state.editorDraft)
+            val s = Strings.of(state.language)
+            state.copy(
+                editorDraft = template.createDraft(state.language),
+                editorCanUndo = editorUndoStack.isNotEmpty(),
+                snackbarMessage = s.editorTemplateAppliedNotice(template.label(state.language))
+            )
+        }
+        syncLiveEditorPreviewIfActive()
     }
 
     fun addEditorStage() {
         _uiState.update { state ->
             val d = state.editorDraft
+            pushEditorUndoSnapshot(d)
+            val s = Strings.of(state.language)
             val prev = d.stages.lastOrNull()
             val startHz = prev?.endBeatHz ?: 10.0f
             val newStage = FrequencyStage(
                 id = "st_${System.currentTimeMillis()}",
-                label = "Phase ${d.stages.size + 1}",
+                label = "${s.editorPhase} ${d.stages.size + 1}",
                 durationMinutes = 10,
                 startBeatHz = startHz,
                 endBeatHz = startHz,
-                carrierHz = prev?.carrierHz ?: 200f,
+                carrierHz = prev?.carrierHz ?: 256f,
                 isochronicDutyCycle = prev?.isochronicDutyCycle ?: 0.50f
             )
             val updatedList = d.stages + newStage
@@ -1016,19 +1233,72 @@ class NeuroWaveViewModel(application: Application) : AndroidViewModel(applicatio
                 editorDraft = d.copy(
                     stages = updatedList,
                     selectedStageIndex = updatedList.lastIndex
-                )
+                ),
+                editorCanUndo = editorUndoStack.isNotEmpty()
             )
         }
+        syncLiveEditorPreviewIfActive()
     }
 
-    fun updateEditorStage(index: Int, transform: (FrequencyStage) -> FrequencyStage) {
+    fun duplicateEditorStage(index: Int) {
         _uiState.update { state ->
             val d = state.editorDraft
             if (index !in d.stages.indices) return@update state
+            pushEditorUndoSnapshot(d)
+            val src = d.stages[index]
+            val suffix = if (state.language.isEnglish) " (Copy)" else " (Kopie)"
+            val copy = src.copy(
+                id = "st_${System.currentTimeMillis()}_dup",
+                label = src.label.removeSuffix(suffix) + suffix
+            )
             val mutable = d.stages.toMutableList()
-            mutable[index] = transform(mutable[index])
-            state.copy(editorDraft = d.copy(stages = mutable))
+            val insertAt = index + 1
+            mutable.add(insertAt, copy)
+            state.copy(
+                editorDraft = d.copy(stages = mutable, selectedStageIndex = insertAt),
+                editorCanUndo = editorUndoStack.isNotEmpty()
+            )
         }
+        syncLiveEditorPreviewIfActive()
+    }
+
+    fun smoothLinkEditorStages() {
+        _uiState.update { state ->
+            val d = state.editorDraft
+            if (d.stages.size < 2) return@update state
+            pushEditorUndoSnapshot(d)
+            val s = Strings.of(state.language)
+            val linked = d.stages.mapIndexed { idx, st ->
+                if (idx == 0) st else st.copy(startBeatHz = d.stages[idx - 1].endBeatHz)
+            }
+            state.copy(
+                editorDraft = d.copy(stages = linked),
+                editorCanUndo = editorUndoStack.isNotEmpty(),
+                snackbarMessage = s.editorSmoothedNotice()
+            )
+        }
+        syncLiveEditorPreviewIfActive()
+    }
+
+    fun updateEditorStage(
+        index: Int,
+        recordUndo: Boolean = false,
+        transform: (FrequencyStage) -> FrequencyStage
+    ) {
+        _uiState.update { state ->
+            val d = state.editorDraft
+            if (index !in d.stages.indices) return@update state
+            val updatedStage = transform(d.stages[index])
+            if (updatedStage == d.stages[index]) return@update state
+            if (recordUndo) pushEditorUndoSnapshot(d)
+            val mutable = d.stages.toMutableList()
+            mutable[index] = updatedStage
+            state.copy(
+                editorDraft = d.copy(stages = mutable),
+                editorCanUndo = editorUndoStack.isNotEmpty()
+            )
+        }
+        syncLiveEditorPreviewIfActive()
     }
 
     fun moveEditorStage(index: Int, delta: Int) {
@@ -1036,69 +1306,87 @@ class NeuroWaveViewModel(application: Application) : AndroidViewModel(applicatio
             val d = state.editorDraft
             val target = index + delta
             if (index !in d.stages.indices || target !in d.stages.indices) return@update state
+            pushEditorUndoSnapshot(d)
             val mutable = d.stages.toMutableList()
             val item = mutable.removeAt(index)
             mutable.add(target, item)
-            state.copy(editorDraft = d.copy(stages = mutable, selectedStageIndex = target))
+            state.copy(
+                editorDraft = d.copy(stages = mutable, selectedStageIndex = target),
+                editorCanUndo = editorUndoStack.isNotEmpty()
+            )
         }
+        syncLiveEditorPreviewIfActive()
     }
 
     fun deleteEditorStage(index: Int) {
         _uiState.update { state ->
             val d = state.editorDraft
             if (d.stages.size <= 1 || index !in d.stages.indices) return@update state
+            pushEditorUndoSnapshot(d)
             val mutable = d.stages.toMutableList()
             mutable.removeAt(index)
             val nextIdx = index.coerceAtMost(mutable.lastIndex)
-            state.copy(editorDraft = d.copy(stages = mutable, selectedStageIndex = nextIdx))
+            state.copy(
+                editorDraft = d.copy(stages = mutable, selectedStageIndex = nextIdx),
+                editorCanUndo = editorUndoStack.isNotEmpty()
+            )
         }
+        syncLiveEditorPreviewIfActive()
     }
 
     /**
      * Live audio & oscilloscope preview of the currently selected stage in the Editor!
+     * Toggles stop if already previewing, and reflects 40 Hz gamma overlay + Vol. 5/6 spheres.
      */
     fun previewSelectedEditorStage() {
-        val d = _uiState.value.editorDraft
+        val ctx = getApplication<Application>().applicationContext
+        val currentState = _uiState.value
+        if (currentState.isEditorPreviewActive && playbackStatus.value.isPlaying) {
+            AudioEngineService.pausePlayback(ctx)
+            _uiState.update { it.copy(isEditorPreviewActive = false, manualGammaOverlay = false) }
+            return
+        }
+        val d = currentState.editorDraft
         val stage = d.selectedStage ?: return
+        val s = Strings.of(currentState.language)
         _uiState.update { state ->
             state.copy(
                 activeProgram = null,
-                activePresetName = "Vorschau: ${stage.label}",
-                beatHz = stage.startBeatHz,
-                carrierHz = stage.carrierHz,
+                isEditorPreviewActive = true,
+                activePresetName = s.editorPreviewLabel(stage.label),
+                beatHz = stage.startBeatHz.coerceIn(0.1f, 100f),
+                carrierHz = stage.carrierHz.coerceIn(40f, 963f),
                 mode = d.mode,
-                isochronicDutyCycle = stage.isochronicDutyCycle,
-                ambientLayers = d.defaultAmbientSound.toAmbientLayers(),
-                mixer = state.mixer.copy(crossfader = d.defaultCrossfade)
+                isochronicDutyCycle = stage.isochronicDutyCycle.coerceIn(0.2f, 0.8f),
+                manualGammaOverlay = stage.gammaPulseOverlay,
+                ambientLayers = buildEditorAmbientLayers(d),
+                mixer = state.mixer.copy(
+                    crossfader = d.defaultCrossfade.coerceIn(-1f, 1f),
+                    toneMuted = false,
+                    ambientMuted = d.divineSphereIndex == 0 &&
+                        d.droneSphereIndex == 0 &&
+                        d.defaultAmbientSound == DefaultAmbientSound.NONE
+                )
             )
         }
         pushToEngine()
-        val ctx = getApplication<Application>().applicationContext
         AudioEngineService.startPlayback(ctx)
     }
 
-    fun saveEditorProgram(andPlay: Boolean) {
-        val d = _uiState.value.editorDraft
+    fun saveEditorProgram(andPlay: Boolean, asNewCopy: Boolean = false) {
+        val state = _uiState.value
+        val d = state.editorDraft
         if (d.stages.isEmpty()) return
-        val preset = BrainwavePreset(
-            id = d.editingId ?: "custom_prog_${System.currentTimeMillis()}",
-            name = d.name.trim().ifEmpty { "Eigenes Programm (${d.totalMinutes} Min)" },
-            category = d.category,
-            description = d.description.trim().ifEmpty {
-                "Selbst erstelltes ${d.stages.size}-Phasen-Programm (${d.totalMinutes} Min)."
-            },
-            isCustom = true,
-            mode = d.mode,
-            stages = d.stages,
-            defaultAmbientSound = d.defaultAmbientSound,
-            defaultCrossfade = d.defaultCrossfade
-        )
+        val s = Strings.of(state.language)
+        val newId = if (asNewCopy) "custom_prog_${System.currentTimeMillis()}" else null
+        val preset = d.toBrainwavePreset(idOverride = newId, strings = s)
         viewModelScope.launch {
             presetRepo.saveCustomProgram(preset)
-            _uiState.update {
-                it.copy(
-                    editorDraft = it.editorDraft.copy(editingId = preset.id),
-                    snackbarMessage = "Programm „${preset.name}“ gespeichert"
+            _uiState.update { cur ->
+                cur.copy(
+                    editorDraft = cur.editorDraft.copy(editingId = preset.id),
+                    isEditorPreviewActive = false,
+                    snackbarMessage = s.editorSavedNotice(preset.name)
                 )
             }
             if (andPlay) {
@@ -1120,7 +1408,9 @@ class NeuroWaveViewModel(application: Application) : AndroidViewModel(applicatio
         _uiState.update {
             it.copy(
                 activeProgram = null,
+                isEditorPreviewActive = false,
                 manualDutyOverride = false,
+                manualGammaOverlay = false,
                 beatHz = preset.beatHz,
                 carrierHz = preset.recommendedCarrierHz,
                 mode = if (it.lockUserMode) it.mode else preset.recommendedMode,
@@ -1177,6 +1467,7 @@ class NeuroWaveViewModel(application: Application) : AndroidViewModel(applicatio
                 isochronicSoftness = s.isochronicSoftness,
                 isochronicDutyCycle = s.isochronicDutyCycle,
                 overrideStageDutyCycle = s.manualDutyOverride,
+                manualGammaOverlay = s.manualGammaOverlay,
                 ambientLayers = s.ambientLayers,
                 mixer = s.mixer,
                 timerConfig = s.timerConfig,

@@ -3,6 +3,7 @@ package com.example.ui.components
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,14 +27,17 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.model.BrainwaveBand
 import com.example.model.FrequencyStage
+import com.example.model.Lang
+import com.example.model.Strings
 import com.example.ui.theme.BandAlphaColor
 import com.example.ui.theme.BandBetaColor
 import com.example.ui.theme.BandDeltaColor
+import com.example.ui.theme.BandEpsilonColor
 import com.example.ui.theme.BandGammaColor
 import com.example.ui.theme.BandThetaColor
 import com.example.ui.theme.JetBrainsMonoFontFamily
@@ -42,13 +46,12 @@ import com.example.ui.theme.ObsidianBorder
 import com.example.ui.theme.TextMuted
 import com.example.ui.theme.TextSecondary
 import kotlin.math.ln
-import com.example.model.Lang
-import com.example.model.Strings
 
 /**
  * Interactive Canvas Frequency Curve Preview for multi-stage BrainwavePresets.
- * Displays color-coded Delta/Theta/Alpha/Beta/Gamma bands on a smooth logarithmic Y-axis,
- * glowing ramp trajectory across time, stage dividers, and optional live playback cursor.
+ * Displays color-coded Epsilon/Delta/Theta/Alpha/Beta/Gamma bands on a full 0.1–100 Hz
+ * logarithmic Y-axis, glowing ramp trajectory across time, stage dividers, tap-to-select
+ * stage picking, and optional live playback cursor.
  */
 @Composable
 fun ProgramCurveCanvas(
@@ -58,6 +61,7 @@ fun ProgramCurveCanvas(
     playbackProgress: Float? = null,
     height: Dp = 148.dp,
     showLegend: Boolean = true,
+    onSelectStage: ((Int) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val s = Strings.of(lang)
@@ -80,14 +84,15 @@ fun ProgramCurveCanvas(
             ) {
                 Text(
                     text = if (s.isEnglish)
-                        "FREQUENCY CURVE · ${stages.size} PHASES · $totalMin MIN"
+                        "FREQUENCY CURVE · ${stages.size} STAGES · $totalMin MIN"
                     else
                         "FREQUENZVERLAUF · ${stages.size} PHASEN · $totalMin MIN",
                     fontFamily = JetBrainsMonoFontFamily,
                     fontSize = 10.sp,
                     color = TextSecondary
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    BandMiniTag("ε", BandEpsilonColor)
                     BandMiniTag("Δ", BandDeltaColor)
                     BandMiniTag("θ", BandThetaColor)
                     BandMiniTag("α", BandAlphaColor)
@@ -97,10 +102,33 @@ fun ProgramCurveCanvas(
             }
         }
 
+        val interactiveModifier = if (onSelectStage != null && stages.isNotEmpty()) {
+            Modifier.pointerInput(stages, totalMin) {
+                detectTapGestures { offset ->
+                    val w = size.width.toFloat().coerceAtLeast(1f)
+                    val tapMin = (offset.x / w).coerceIn(0f, 1f) * totalMin
+                    var cursor = 0f
+                    var hitIndex = stages.lastIndex
+                    for (idx in stages.indices) {
+                        val dur = stages[idx].durationMinutes.coerceAtLeast(1).toFloat()
+                        if (tapMin <= cursor + dur) {
+                            hitIndex = idx
+                            break
+                        }
+                        cursor += dur
+                    }
+                    onSelectStage(hitIndex)
+                }
+            }
+        } else {
+            Modifier
+        }
+
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(height)
+                .then(interactiveModifier)
         ) {
             Canvas(modifier = Modifier.fillMaxSize()) {
                 if (stages.isEmpty()) return@Canvas
@@ -110,22 +138,23 @@ fun ProgramCurveCanvas(
                 val botPad = 12.dp.toPx()
                 val usableH = (h - topPad - botPad).coerceAtLeast(1f)
 
-                // Logarithmic mapping: 0.4 Hz (bottom) .. 50 Hz (top) so Delta/Theta/Alpha/Beta/Gamma all stay legible!
-                val minLog = ln(0.4f)
-                val maxLog = ln(55.0f)
+                // Full logarithmic mapping: 0.1 Hz (Epsilon) .. 100 Hz (Hyper-Gamma)
+                val minLog = ln(0.1f)
+                val maxLog = ln(100.0f)
                 fun hzToY(hz: Float): Float {
-                    val clamped = hz.coerceIn(0.4f, 55.0f)
+                    val clamped = hz.coerceIn(0.1f, 100.0f)
                     val norm = ((ln(clamped) - minLog) / (maxLog - minLog)).coerceIn(0f, 1f)
                     return topPad + usableH * (1f - norm)
                 }
 
-                // 1. Color-coded Brainwave Band Horizontal Zones
+                // 1. Color-coded Brainwave Band Horizontal Zones (full ε..γ spectrum)
                 val zones = listOf(
-                    Triple(0.4f, 4.0f, BandDeltaColor),
+                    Triple(0.1f, 0.5f, BandEpsilonColor),
+                    Triple(0.5f, 4.0f, BandDeltaColor),
                     Triple(4.0f, 8.0f, BandThetaColor),
                     Triple(8.0f, 13.0f, BandAlphaColor),
                     Triple(13.0f, 30.0f, BandBetaColor),
-                    Triple(30.0f, 55.0f, BandGammaColor)
+                    Triple(30.0f, 100.0f, BandGammaColor)
                 )
                 zones.forEach { (low, high, color) ->
                     val yTop = hzToY(high)
@@ -146,13 +175,22 @@ fun ProgramCurveCanvas(
                 // 2. Highlight currently selected stage column in Editor
                 var cursorMin = 0f
                 stages.forEachIndexed { idx, stage ->
+                    val dur = stage.durationMinutes.coerceAtLeast(1).toFloat()
                     val x0 = (cursorMin / totalMin) * w
-                    val x1 = ((cursorMin + stage.durationMinutes) / totalMin) * w
+                    val x1 = ((cursorMin + dur) / totalMin) * w
                     if (idx == selectedStageIndex) {
                         drawRect(
-                            color = stage.primaryBand.color.copy(alpha = 0.14f),
+                            color = stage.primaryBand.color.copy(alpha = 0.16f),
                             topLeft = Offset(x0, 0f),
                             size = Size((x1 - x0).coerceAtLeast(2f), h)
+                        )
+                        // Top accent bar for active selection
+                        drawLine(
+                            color = stage.primaryBand.color,
+                            start = Offset(x0, 1.5.dp.toPx()),
+                            end = Offset(x1, 1.5.dp.toPx()),
+                            strokeWidth = 3.dp.toPx(),
+                            cap = StrokeCap.Round
                         )
                     }
                     if (idx > 0) {
@@ -164,7 +202,7 @@ fun ProgramCurveCanvas(
                             pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 6f), 0f)
                         )
                     }
-                    cursorMin += stage.durationMinutes
+                    cursorMin += dur
                 }
 
                 // 3. Draw glowing multi-stage trajectory curve + filled gradient area
@@ -172,8 +210,9 @@ fun ProgramCurveCanvas(
                 val fillPath = Path()
                 cursorMin = 0f
                 stages.forEachIndexed { idx, stage ->
+                    val dur = stage.durationMinutes.coerceAtLeast(1).toFloat()
                     val x0 = (cursorMin / totalMin) * w
-                    val x1 = ((cursorMin + stage.durationMinutes) / totalMin) * w
+                    val x1 = ((cursorMin + dur) / totalMin) * w
                     val y0 = hzToY(stage.startBeatHz)
                     val y1 = hzToY(stage.endBeatHz)
 
@@ -190,20 +229,33 @@ fun ProgramCurveCanvas(
 
                     // Draw glowing segment colored by stage's dominant brainwave band
                     val segColor = stage.primaryBand.color
+                    val isSelected = idx == selectedStageIndex
                     drawLine(
-                        color = segColor.copy(alpha = 0.25f),
+                        color = segColor.copy(alpha = if (isSelected) 0.36f else 0.24f),
                         start = Offset(x0, y0),
                         end = Offset(x1, y1),
-                        strokeWidth = 9.dp.toPx(),
+                        strokeWidth = if (isSelected) 11.dp.toPx() else 8.dp.toPx(),
                         cap = StrokeCap.Round
                     )
                     drawLine(
                         color = segColor,
                         start = Offset(x0, y0),
                         end = Offset(x1, y1),
-                        strokeWidth = 3.dp.toPx(),
+                        strokeWidth = if (isSelected) 3.5.dp.toPx() else 2.8.dp.toPx(),
                         cap = StrokeCap.Round
                     )
+
+                    // Optional subtle 40 Hz gamma shimmer line if gammaPulseOverlay is enabled
+                    if (stage.gammaPulseOverlay) {
+                        val yGamma = hzToY(40.0f)
+                        drawLine(
+                            color = BandGammaColor.copy(alpha = 0.55f),
+                            start = Offset(x0 + 2.dp.toPx(), yGamma),
+                            end = Offset((x1 - 2.dp.toPx()).coerceAtLeast(x0 + 2.dp.toPx()), yGamma),
+                            strokeWidth = 1.6.dp.toPx(),
+                            pathEffect = PathEffect.dashPathEffect(floatArrayOf(5f, 5f), 0f)
+                        )
+                    }
 
                     // Node markers
                     drawCircle(color = ObsidianBase, radius = 4.5.dp.toPx(), center = Offset(x0, y0))
@@ -212,7 +264,7 @@ fun ProgramCurveCanvas(
                         drawCircle(color = ObsidianBase, radius = 4.5.dp.toPx(), center = Offset(x1, y1))
                         drawCircle(color = segColor, radius = 3.dp.toPx(), center = Offset(x1, y1))
                     }
-                    cursorMin += stage.durationMinutes
+                    cursorMin += dur
                 }
 
                 fillPath.lineTo(w, h - botPad)
@@ -259,10 +311,17 @@ fun ProgramCurveCanvas(
         // Bottom Timeline Axis Markers
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Text("0 ${s.curveMinutes}", fontFamily = JetBrainsMonoFontFamily, fontSize = 9.sp, color = TextMuted)
-            Text("${totalMin / 2} ${s.curveMinutes}", fontFamily = JetBrainsMonoFontFamily, fontSize = 9.sp, color = TextMuted)
+            Text(
+                text = if (onSelectStage != null) s.editorCurveTapHint else "${totalMin / 2} ${s.curveMinutes}",
+                fontFamily = JetBrainsMonoFontFamily,
+                fontSize = 9.sp,
+                color = if (onSelectStage != null) TextSecondary else TextMuted,
+                maxLines = 1
+            )
             Text("$totalMin ${s.curveMinutes}", fontFamily = JetBrainsMonoFontFamily, fontSize = 9.sp, color = TextMuted)
         }
     }

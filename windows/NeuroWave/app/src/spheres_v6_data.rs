@@ -1,7 +1,6 @@
-//! Vol. 6 — Die 36 Göttlichen Klangsphären (`DivineSphereV6`).
+//! Vol. 6 & Säule VII — Die 52 Göttlichen & Fantastischen Klangsphären (`DivineSphereV6`).
 //!
-//! Generiert aus einer gemeinsamen Quelle (`tools/gen_v6.py`) für 100 %
-//! mathematische, strukturelle und zweisprachige Parität mit Kotlin/Android.
+//! 100 % mathematische, strukturelle und zweisprachige Parität mit Kotlin/Android.
 
 #[allow(non_camel_case_types)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -46,12 +45,26 @@ pub enum DivineSphereV6 {
     SCHOPFER_KANAL_741 = 36,
     FULLE_RESONANZ_528 = 37,
     HEMISPHAEREN_KLANG_432 = 38,
-    EREBUS_SCHATTEN_174 = 39,}
+    EREBUS_SCHATTEN_174 = 39,
+    // === SÄULE VII — FANTASTISCHE KLANGWELTEN (12 neue Kompositionen) ===
+    AURORA_BOREALIS_528 = 40,
+    ATLANTIS_TIEFSEE_174 = 41,
+    STERNENNEBEL_LYDIAN_432 = 42,
+    MOOSWALD_DAEMMERUNG_256 = 43,
+    KRISTALL_GROTTE_639 = 44,
+    SERAPHIM_KATHE_963 = 45,
+    SOLAR_WIND_ORBIT_136 = 46,
+    LOTUS_TEICH_417 = 47,
+    GALAXIS_SCHLEIER_852 = 48,
+    VULKAN_HERZ_174 = 49,
+    AETHER_REGEN_741 = 50,
+    ELYSIUM_HORIZONT_528 = 51,
+}
 
 impl DivineSphereV6 {
-    pub const COUNT: usize = 40;
+    pub const COUNT: usize = 52;
 
-    pub const ALL: [DivineSphereV6; 40] = [
+    pub const ALL: [DivineSphereV6; 52] = [
         Self::ASTRAL_SCHACHBRETT_432,
         Self::OMNISCIENCE_HALO_741,
         Self::DIAMANT_LOGOS_741,
@@ -92,6 +105,18 @@ impl DivineSphereV6 {
         Self::FULLE_RESONANZ_528,
         Self::HEMISPHAEREN_KLANG_432,
         Self::EREBUS_SCHATTEN_174,
+        Self::AURORA_BOREALIS_528,
+        Self::ATLANTIS_TIEFSEE_174,
+        Self::STERNENNEBEL_LYDIAN_432,
+        Self::MOOSWALD_DAEMMERUNG_256,
+        Self::KRISTALL_GROTTE_639,
+        Self::SERAPHIM_KATHE_963,
+        Self::SOLAR_WIND_ORBIT_136,
+        Self::LOTUS_TEICH_417,
+        Self::GALAXIS_SCHLEIER_852,
+        Self::VULKAN_HERZ_174,
+        Self::AETHER_REGEN_741,
+        Self::ELYSIUM_HORIZONT_528,
     ];
 
     pub const fn index(self) -> usize {
@@ -148,6 +173,18 @@ impl DivineSphereV6 {
             Self::FULLE_RESONANZ_528 => 6,
             Self::HEMISPHAEREN_KLANG_432 => 6,
             Self::EREBUS_SCHATTEN_174 => 6,
+            Self::AURORA_BOREALIS_528 => 7,
+            Self::ATLANTIS_TIEFSEE_174 => 7,
+            Self::STERNENNEBEL_LYDIAN_432 => 7,
+            Self::MOOSWALD_DAEMMERUNG_256 => 7,
+            Self::KRISTALL_GROTTE_639 => 7,
+            Self::SERAPHIM_KATHE_963 => 7,
+            Self::SOLAR_WIND_ORBIT_136 => 7,
+            Self::LOTUS_TEICH_417 => 7,
+            Self::GALAXIS_SCHLEIER_852 => 7,
+            Self::VULKAN_HERZ_174 => 7,
+            Self::AETHER_REGEN_741 => 7,
+            Self::ELYSIUM_HORIZONT_528 => 7,
         }
     }
 
@@ -193,6 +230,18 @@ impl DivineSphereV6 {
             Self::FULLE_RESONANZ_528 => 528.0,
             Self::HEMISPHAEREN_KLANG_432 => 432.0,
             Self::EREBUS_SCHATTEN_174 => 174.0,
+            Self::AURORA_BOREALIS_528 => 528.0,
+            Self::ATLANTIS_TIEFSEE_174 => 174.0,
+            Self::STERNENNEBEL_LYDIAN_432 => 432.0,
+            Self::MOOSWALD_DAEMMERUNG_256 => 256.0,
+            Self::KRISTALL_GROTTE_639 => 639.0,
+            Self::SERAPHIM_KATHE_963 => 963.0,
+            Self::SOLAR_WIND_ORBIT_136 => 136.1,
+            Self::LOTUS_TEICH_417 => 417.0,
+            Self::GALAXIS_SCHLEIER_852 => 852.0,
+            Self::VULKAN_HERZ_174 => 174.0,
+            Self::AETHER_REGEN_741 => 741.0,
+            Self::ELYSIUM_HORIZONT_528 => 528.0,
         }
     }
 
@@ -238,6 +287,18 @@ impl DivineSphereV6 {
             Self::FULLE_RESONANZ_528 => "Fülle-Resonanz 528",
             Self::HEMISPHAEREN_KLANG_432 => "Hemisphären-Klang 432",
             Self::EREBUS_SCHATTEN_174 => "Erebus-Schatten 174",
+            Self::AURORA_BOREALIS_528 => "Aurora Borealis 528",
+            Self::ATLANTIS_TIEFSEE_174 => "Atlantis-Tiefsee 174",
+            Self::STERNENNEBEL_LYDIAN_432 => "Sternennebel Lydian 432",
+            Self::MOOSWALD_DAEMMERUNG_256 => "Mooswald-Dämmerung 256",
+            Self::KRISTALL_GROTTE_639 => "Kristall-Grotte 639",
+            Self::SERAPHIM_KATHE_963 => "Seraphim-Kathedrale 963",
+            Self::SOLAR_WIND_ORBIT_136 => "Sonnenwind-Orbit 136",
+            Self::LOTUS_TEICH_417 => "Lotus-Teich 417",
+            Self::GALAXIS_SCHLEIER_852 => "Galaxis-Schleier 852",
+            Self::VULKAN_HERZ_174 => "Vulkan-Herz 174",
+            Self::AETHER_REGEN_741 => "Äther-Regen 741",
+            Self::ELYSIUM_HORIZONT_528 => "Elysium-Horizont 528",
         }
     }
 
@@ -283,6 +344,18 @@ impl DivineSphereV6 {
             Self::FULLE_RESONANZ_528 => "Abundance Resonance 528",
             Self::HEMISPHAEREN_KLANG_432 => "Hemispheric Sound 432",
             Self::EREBUS_SCHATTEN_174 => "Erebus Shadow 174",
+            Self::AURORA_BOREALIS_528 => "Aurora Borealis 528",
+            Self::ATLANTIS_TIEFSEE_174 => "Atlantis Abyss 174",
+            Self::STERNENNEBEL_LYDIAN_432 => "Nebula Lydian 432",
+            Self::MOOSWALD_DAEMMERUNG_256 => "Moss Forest Dawn 256",
+            Self::KRISTALL_GROTTE_639 => "Crystal Grotto 639",
+            Self::SERAPHIM_KATHE_963 => "Seraphim Cathedral 963",
+            Self::SOLAR_WIND_ORBIT_136 => "Solar Wind Orbit 136",
+            Self::LOTUS_TEICH_417 => "Moonlit Lotus Pond 417",
+            Self::GALAXIS_SCHLEIER_852 => "Galactic Veil 852",
+            Self::VULKAN_HERZ_174 => "Volcanic Hearth 174",
+            Self::AETHER_REGEN_741 => "Aether Rain 741",
+            Self::ELYSIUM_HORIZONT_528 => "Elysium Horizon 528",
         }
     }
 
@@ -332,6 +405,18 @@ impl DivineSphereV6 {
             Self::FULLE_RESONANZ_528 => "glass_harmonica_6s_swell_528_pillar6",
             Self::HEMISPHAEREN_KLANG_432 => "just_intonation_5_harmonics_cathedral_fdn_432_pillar6",
             Self::EREBUS_SCHATTEN_174 => "monumental_sub_drone_700hz_analog_lp_174_pillar6",
+            Self::AURORA_BOREALIS_528 => "arctic_aurora_quinten_sweep_ice_glints_528",
+            Self::ATLANTIS_TIEFSEE_174 => "sunken_cathedral_ocean_whale_formant_174",
+            Self::STERNENNEBEL_LYDIAN_432 => "cosmic_lydian_maj7_sharp11_golden_breath_432",
+            Self::MOOSWALD_DAEMMERUNG_256 => "mystic_moss_forest_fifth_drone_harp_drops_256",
+            Self::KRISTALL_GROTTE_639 => "amethyst_cavern_singing_bowls_water_harp_639",
+            Self::SERAPHIM_KATHE_963 => "six_voice_angelic_choir_shimmer_963",
+            Self::SOLAR_WIND_ORBIT_136 => "om_primordial_fm_corona_orbital_pan_136",
+            Self::LOTUS_TEICH_417 => "zen_garden_moonlight_bowl_koto_417",
+            Self::GALAXIS_SCHLEIER_852 => "endless_shepard_starlight_mist_852",
+            Self::VULKAN_HERZ_174 => "earth_core_analog_saturation_heartbeat_174",
+            Self::AETHER_REGEN_741 => "golden_light_rain_glass_harmonica_droplets_741",
+            Self::ELYSIUM_HORIZONT_528 => "symphonic_major_add9_choir_arpeggio_528",
         }
     }
 
@@ -377,6 +462,18 @@ impl DivineSphereV6 {
             Self::FULLE_RESONANZ_528 => "132 / 264 / 528 Hz getragen von seidigen Glasharmonika-Wellen mit 6-Sekunden-Swell für Säule VI.",
             Self::HEMISPHAEREN_KLANG_432 => "54 / 108 / 216 / 432 / 648 Hz im kristallklaren Kathedral-FDN-Hall für Säule VI.",
             Self::EREBUS_SCHATTEN_174 => "Monumentaler Sub-Drone (43,5 / 87 / 174 / 261 Hz) mit warmem 700-Hz-Analog-Lowpass für Säule VI.",
+            Self::AURORA_BOREALIS_528 => "Polarlicht-Schleier aus gläsernen Quinten (264/396/528/792 Hz), schwebendem Polarwind und feinen Eiskristall-Funken.",
+            Self::ATLANTIS_TIEFSEE_174 => "Versunkene Kathedrale unter dem Ozean: warmer 43,5/87/174-Hz-Strom, sanfte Tiefsee-Brandung und ferne Walgesang-Formanten.",
+            Self::STERNENNEBEL_LYDIAN_432 => "Schwereloser Lydischer Kosmos-Akkord (108/216/270/324/432/607,5 Hz) mit zeitlosem Akkord-Atmen im Sternen-Hall.",
+            Self::MOOSWALD_DAEMMERUNG_256 => "Mystischer Nebelwald bei Sonnenaufgang: erdige C-Quinten (64/128/192/256 Hz), sanftes Blätter-Atmen und Pentatonik-Tropfen.",
+            Self::KRISTALL_GROTTE_639 => "Leuchtende Amethyst-Höhle: resonierende Klangschalen (159,75/319,5 Hz) im Wechsel mit perlenden Tropfen-Harfen im tiefen Hall.",
+            Self::SERAPHIM_KATHE_963 => "Himmlischer 6-stimmiger Engel-Chor auf 120,4–963 Hz mit seidigem Vokal-Morphing (A → O → U) und goldenem Kathedral-Shimmer.",
+            Self::SOLAR_WIND_ORBIT_136 => "Kosmischer Sonnenwind um den Om-Urklang (68,05/136,1/204,15 Hz) mit samtiger FM-Korona und langsamer Stereo-Umlaufbahn.",
+            Self::LOTUS_TEICH_417 => "Stiller japanischer Zen-Garten im Mondlicht: ruhige 104,25/208,5/417-Hz-Wasser-Harmonie, tiefe Tempel-Schale und Koto-Pentatonik.",
+            Self::GALAXIS_SCHLEIER_852 => "Unendliches Sternenmeer mit samtig aufsteigendem Shepard-Oktav-Glanz (106,5 → 852 Hz) und weitem kosmischem Phasen-Nebel.",
+            Self::VULKAN_HERZ_174 => "Geborgene Erdkern-Wärme: samtig gesättigter 43,5/87/130,5/174-Hz-Klang, ruhiger Herzschlag-Swell und warmes Kamin-Grollen.",
+            Self::AETHER_REGEN_741 => "Goldener Lichtregen über klaren 185,25/370,5/741-Hz-Glasharmonika-Flächen mit sanft perlenden Stereo-Regentropfen.",
+            Self::ELYSIUM_HORIZONT_528 => "Majestätische Klanglandschaft aus goldenem Dur-Add9-Orchesterpad (66–528 Hz), Engel-Formanten und perlenden Harfen-Arpeggien.",
         }
     }
 
@@ -422,6 +519,18 @@ impl DivineSphereV6 {
             Self::FULLE_RESONANZ_528 => "132 / 264 / 528 Hz carried by silky glass harmonica waves with a 6-second swell for Pillar VI.",
             Self::HEMISPHAEREN_KLANG_432 => "Pure just-intonation sphere (54/108/216/432/648 Hz) inside a crystal-clear cathedral FDN for Pillar VI.",
             Self::EREBUS_SCHATTEN_174 => "Monumental sub-drone (43.5 / 87 / 174 / 261 Hz) sculpted by a warm 700 Hz analog lowpass for Pillar VI.",
+            Self::AURORA_BOREALIS_528 => "Northern-lights veil of glass fifths (264/396/528/792 Hz), drifting arctic breeze and delicate ice-crystal glints.",
+            Self::ATLANTIS_TIEFSEE_174 => "Sunken cathedral beneath the ocean: warm 43.5/87/174 Hz current, gentle abyssal surf and distant whale-song formants.",
+            Self::STERNENNEBEL_LYDIAN_432 => "Weightless Lydian cosmos chord (108/216/270/324/432/607.5 Hz) with timeless golden-ratio harmonic breathing.",
+            Self::MOOSWALD_DAEMMERUNG_256 => "Mystic misty forest at dawn: earthy C-fifths (64/128/192/256 Hz), soft canopy breeze and pentatonic dewdrop plucks.",
+            Self::KRISTALL_GROTTE_639 => "Luminous amethyst cavern: resonant singing bowls (159.75/319.5 Hz) woven with sparkling water-drop harps in deep reverb.",
+            Self::SERAPHIM_KATHE_963 => "Heavenly 6-voice angelic choir spanning 120.4–963 Hz with silky vowel morphing (A to O to U) and golden cathedral shimmer.",
+            Self::SOLAR_WIND_ORBIT_136 => "Cosmic solar wind around primordial Om (68.05/136.1/204.15 Hz) with velvety FM corona and slow orbital stereo motion.",
+            Self::LOTUS_TEICH_417 => "Still Japanese Zen garden by moonlight: serene 104.25/208.5/417 Hz water harmony, deep temple bowl and koto pentatonics.",
+            Self::GALAXIS_SCHLEIER_852 => "Endless sea of stars with a silky rising Shepard octave glow (106.5 to 852 Hz) and vast cosmic phase mist.",
+            Self::VULKAN_HERZ_174 => "Sheltering earth-core warmth: velvety saturated 43.5/87/130.5/174 Hz chord, calm heartbeat swell and warm hearth rumble.",
+            Self::AETHER_REGEN_741 => "Golden rain of light over clear 185.25/370.5/741 Hz glass-harmonica pads with gently sparkling stereo rain droplets.",
+            Self::ELYSIUM_HORIZONT_528 => "Majestic soundscape uniting a golden major-add9 orchestral pad (66–528 Hz), angelic formants and shimmering harp arpeggios.",
         }
     }
 

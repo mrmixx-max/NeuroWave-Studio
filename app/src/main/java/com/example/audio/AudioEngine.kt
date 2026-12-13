@@ -40,6 +40,8 @@ data class DspParams(
     val isochronicDutyCycle: Float = 0.5f,
     /** When true, user-adjusted duty cycle overrides the stage default live during multi-stage playback. */
     val overrideStageDutyCycle: Boolean = false,
+    /** Optional 40 Hz gamma overlay for single-stage / editor live preview mode. */
+    val manualGammaOverlay: Boolean = false,
     val ambientLayers: AmbientLayers = AmbientLayers(),
     val mixer: MixerState = MixerState(),
     val timerConfig: SessionTimerConfig = SessionTimerConfig(),
@@ -510,7 +512,7 @@ object AudioEngine {
                         beatHz = manualBeat,
                         carrierHz = p.carrierHz.toDouble(),
                         dutyCycle = p.isochronicDutyCycle.toDouble(),
-                        gammaOverlay = false,
+                        gammaOverlay = p.manualGammaOverlay,
                         stageRemainingSec = 0L
                     )
                 }

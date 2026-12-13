@@ -460,6 +460,14 @@ private class SphereVoiceV6(private val srInt: Int, initSphere: DivineSphereV6, 
     private val pentaNotes = floatArrayOf(528f, 594f, 660f, 792f, 880f)
     private val harpNotes = floatArrayOf(319.5f, 359.4375f, 399.375f, 479.25f, 532.5f, 639f)
     private val bowlFreqs = doubleArrayOf(213.0, 426.0, 284.0)
+    private val auroraNotes = floatArrayOf(1056f, 1188f, 1320f, 1584f, 792f)
+    private val forestNotes = floatArrayOf(256f, 288f, 320f, 384f, 426.67f, 512f)
+    private val grottoNotes = floatArrayOf(639f, 798.75f, 958.5f, 1278f, 479.25f)
+    private val grottoBowls = doubleArrayOf(159.75, 239.625, 319.5)
+    private val lotusNotes = floatArrayOf(417f, 469.125f, 521.25f, 625.5f, 703.69f)
+    private val lotusBowls = doubleArrayOf(208.5, 156.375, 312.75)
+    private val rainNotes = floatArrayOf(741f, 833.625f, 926.25f, 1111.5f, 1482f)
+    private val elysiumArp = floatArrayOf(264f, 330f, 396f, 528f, 660f, 792f)
 
     private var oscOutL = 0f
     private var oscOutR = 0f
@@ -512,6 +520,40 @@ private class SphereVoiceV6(private val srInt: Int, initSphere: DivineSphereV6, 
             DivineSphereV6.GENESIS_HARFE_639 -> pluck.trigger(319.5f, 0.40f, 0.42f)
             DivineSphereV6.FUELLE_TEMPEL_528 -> pluck.trigger(528f, 0.32f, 0.55f)
             DivineSphereV6.SCHWERT_DER_KLARHEIT_528 -> pluck.trigger(1056f, 0.24f, 0.50f)
+            DivineSphereV6.AURORA_BOREALIS_528 -> {
+                bpL.setBandpass(srf, 720f, 1.3f)
+                bpR.setBandpass(srf, 750f, 1.3f)
+                pluck.trigger(1056f, 0.24f, 0.38f)
+            }
+            DivineSphereV6.ATLANTIS_TIEFSEE_174 -> {
+                lpL.setLowpass(srf, 240f, 0.72f)
+                lpR.setLowpass(srf, 240f, 0.72f)
+            }
+            DivineSphereV6.MOOSWALD_DAEMMERUNG_256 -> {
+                bpL.setBandpass(srf, 680f, 1.2f)
+                bpR.setBandpass(srf, 720f, 1.2f)
+                pluck.trigger(320f, 0.28f, 0.44f)
+            }
+            DivineSphereV6.KRISTALL_GROTTE_639 -> {
+                bowl.strike(159.75, 0.36f)
+                pluck.trigger(639f, 0.26f, 0.58f)
+            }
+            DivineSphereV6.LOTUS_TEICH_417 -> {
+                bowl.strike(208.5, 0.34f)
+                pluck.trigger(417f, 0.28f, 0.40f)
+            }
+            DivineSphereV6.VULKAN_HERZ_174 -> {
+                lpL.setLowpass(srf, 210f, 0.707f)
+                lpR.setLowpass(srf, 210f, 0.707f)
+            }
+            DivineSphereV6.AETHER_REGEN_741 -> {
+                bpL.setBandpass(srf, 1650f, 0.9f)
+                bpR.setBandpass(srf, 1780f, 0.9f)
+                pluck.trigger(741f, 0.22f, 0.35f)
+            }
+            DivineSphereV6.ELYSIUM_HORIZONT_528 -> {
+                pluck.trigger(528f, 0.30f, 0.50f)
+            }
             else -> {
                 lpL.setLowpass(srf, 2400f, 0.707f)
                 lpR.setLowpass(srf, 2400f, 0.707f)
@@ -963,6 +1005,224 @@ private class SphereVoiceV6(private val srInt: Int, initSphere: DivineSphereV6, 
                 fdn.process(stackL * 0.45f, stackR * 0.45f, 0.85f, 0.15f, 0.08f)
                 outL = (stackL * 0.50f + fdn.outL * 0.55f) * pulse
                 outR = (stackR * 0.50f + fdn.outR * 0.55f) * pulse
+            }
+
+            // === SÄULE VII — FANTASTISCHE KLANGWELTEN (41–52) ===
+            DivineSphereV6.AURORA_BOREALIS_528 -> {
+                val sweep = 0.5f + 0.5f * advLfo(0, 0.019)
+                val shimmerBreath = 0.78f + 0.22f * advLfo(1, 0.031)
+                if ((filterTick and 63) == 0) {
+                    val cf = 420f + sweep * 960f
+                    bpL.setBandpass(srf, cf, 1.35f)
+                    bpR.setBandpass(srf, cf * 1.06f, 1.35f)
+                }
+                if (eventTimer >= 3.1) {
+                    eventTimer = 0.0
+                    val note = auroraNotes[stepIdx % auroraNotes.size]
+                    stepIdx++
+                    pluck.trigger(note, 0.25f, 0.18f + rng.nextUnipolar() * 0.64f)
+                }
+                stack5(132.0, 0.18f, 264.0, 0.28f, 396.0, 0.22f * shimmerBreath, 528.0, 0.24f, 792.0, 0.12f * sweep, 0.19)
+                nextBrown()
+                val windL = bpL.process(brownL) * 0.18f * (0.55f + 0.45f * sweep)
+                val windR = bpR.process(brownR) * 0.18f * (0.55f + 0.45f * sweep)
+                pluck.process()
+                fdn.process((stackL + windL + pluck.outL) * 0.50f, (stackR + windR + pluck.outR) * 0.50f, 0.86f, 0.24f, 0.28f)
+                outL = stackL * 0.44f + windL + pluck.outL * 0.42f + fdn.outL * 0.58f
+                outR = stackR * 0.44f + windR + pluck.outR * 0.42f + fdn.outR * 0.58f
+            }
+            DivineSphereV6.ATLANTIS_TIEFSEE_174 -> {
+                val tide = 0.5f + 0.5f * advLfo(0, 0.028)
+                val callEnv = 0.25f + 0.75f * (0.5f + 0.5f * advLfo(1, 0.042))
+                val whaleFreq = 261.0 + 87.0 * (0.5 + 0.5 * advLfo(2, 0.041).toDouble())
+                if ((filterTick and 63) == 0) {
+                    val lpCut = 160f + tide * 180f
+                    lpL.setLowpass(srf, lpCut, 0.72f)
+                    lpR.setLowpass(srf, lpCut * 1.04f, 0.72f)
+                }
+                stack4(43.5, 0.24f, 87.0, 0.34f, 174.0, 0.28f, 261.0, 0.14f, 0.14)
+                val baseL = stackL
+                val baseR = stackR
+                oscStereo(4, whaleFreq, 0.22)
+                formants.process(oscOutL * 0.24f * callEnv, oscOutR * 0.24f * callEnv, tide)
+                nextBrown()
+                val surfL = lpL.process(brownL) * 0.32f * (0.6f + 0.4f * tide)
+                val surfR = lpR.process(brownR) * 0.32f * (0.6f + 0.4f * tide)
+                fdn.process((baseL + formants.outL + surfL * 0.6f) * 0.48f, (baseR + formants.outR + surfR * 0.6f) * 0.48f, 0.85f, 0.36f, 0.14f)
+                outL = baseL * 0.46f + surfL + formants.outL * 0.36f + fdn.outL * 0.52f
+                outR = baseR * 0.46f + surfR + formants.outR * 0.36f + fdn.outR * 0.52f
+            }
+            DivineSphereV6.STERNENNEBEL_LYDIAN_432 -> {
+                val b1 = 0.62f + 0.38f * advLfo(0, 0.017)
+                val b2 = 0.55f + 0.45f * advLfo(1, 0.0275)
+                val b3 = 0.50f + 0.50f * advLfo(2, 0.044)
+                // Pure Just-Intonation Lydian Maj7#11: 108, 216, 270 (5:4), 324 (3:2), 432 (2:1), 607.5 (#11)
+                stack6(108.0, 0.22f, 216.0, 0.26f * b1, 270.0, 0.20f * b2, 324.0, 0.20f * b1, 432.0, 0.18f * b3, 607.5, 0.11f * b2, 0.18)
+                fdn.process(stackL * 0.52f, stackR * 0.52f, 0.87f, 0.22f, 0.26f)
+                outL = stackL * 0.46f + fdn.outL * 0.58f
+                outR = stackR * 0.46f + fdn.outR * 0.58f
+            }
+            DivineSphereV6.MOOSWALD_DAEMMERUNG_256 -> {
+                val breeze = 0.5f + 0.5f * advLfo(0, 0.035)
+                if ((filterTick and 63) == 0) {
+                    val cf = 520f + breeze * 530f
+                    bpL.setBandpass(srf, cf, 1.2f)
+                    bpR.setBandpass(srf, cf * 1.05f, 1.2f)
+                }
+                if (eventTimer >= 3.4) {
+                    eventTimer = 0.0
+                    val note = forestNotes[(stepIdx * 2 + (stepIdx / 4)) % forestNotes.size]
+                    stepIdx++
+                    pluck.trigger(note, 0.30f, 0.24f + rng.nextUnipolar() * 0.52f)
+                }
+                stack5(64.0, 0.20f, 128.0, 0.30f, 192.0, 0.24f, 256.0, 0.22f, 320.0, 0.12f * breeze, 0.15)
+                nextBrown()
+                val leavesL = bpL.process(brownL) * 0.17f * (0.5f + 0.5f * breeze)
+                val leavesR = bpR.process(brownR) * 0.17f * (0.5f + 0.5f * breeze)
+                pluck.process()
+                fdn.process((stackL + leavesL + pluck.outL) * 0.48f, (stackR + leavesR + pluck.outR) * 0.48f, 0.82f, 0.30f, 0.14f)
+                outL = stackL * 0.48f + leavesL + pluck.outL * 0.44f + fdn.outL * 0.50f
+                outR = stackR * 0.48f + leavesR + pluck.outR * 0.44f + fdn.outR * 0.50f
+            }
+            DivineSphereV6.KRISTALL_GROTTE_639 -> {
+                if (eventTimer >= 2.8) {
+                    eventTimer = 0.0
+                    val note = grottoNotes[stepIdx % grottoNotes.size]
+                    pluck.trigger(note, 0.28f, 0.20f + rng.nextUnipolar() * 0.60f)
+                    if (stepIdx % 3 == 0) {
+                        bowl.strike(grottoBowls[(stepIdx / 3) % grottoBowls.size], 0.34f)
+                    }
+                    stepIdx++
+                }
+                stack4(159.75, 0.22f, 319.5, 0.26f, 479.25, 0.18f, 639.0, 0.16f, 0.16)
+                pluck.process()
+                bowl.process()
+                val mixL = stackL * 0.44f + pluck.outL * 0.46f + bowl.outL * 0.54f
+                val mixR = stackR * 0.44f + pluck.outR * 0.46f + bowl.outR * 0.54f
+                fdn.process(mixL * 0.58f, mixR * 0.58f, 0.86f, 0.24f, 0.24f)
+                outL = mixL * 0.54f + fdn.outL * 0.56f
+                outR = mixR * 0.54f + fdn.outR * 0.56f
+            }
+            DivineSphereV6.SERAPHIM_KATHE_963 -> {
+                val morph = 1.0f + advLfo(0, 0.016)
+                val breath = 0.80f + 0.20f * advLfo(1, 0.023)
+                stack6(120.375, 0.18f, 240.75, 0.24f, 300.9375, 0.20f, 361.125, 0.20f, 481.5, 0.18f, 963.0, 0.11f, 0.22)
+                formants.process(stackL, stackR, morph)
+                fdn.process((stackL * 0.35f + formants.outL * 0.65f) * 0.56f, (stackR * 0.35f + formants.outR * 0.65f) * 0.56f, 0.88f, 0.22f, 0.32f)
+                outL = (stackL * 0.28f + formants.outL * 0.40f + fdn.outL * 0.56f) * breath
+                outR = (stackR * 0.28f + formants.outR * 0.40f + fdn.outR * 0.56f) * breath
+            }
+            DivineSphereV6.SOLAR_WIND_ORBIT_136 -> {
+                val orbit = 0.5f + 0.36f * advLfo(0, 0.021)
+                val gl = sqrt(1f - orbit)
+                val gr = sqrt(orbit)
+                val fmIdx = 0.10 + 0.18 * (0.5 + 0.5 * advLfo(1, 0.032).toDouble())
+                oscStereo(0, 136.1, 0.12); val modL = oscOutL; val modR = oscOutR
+                phasesL[1] += DivineSpheresV6Constants.TWO_PI * (272.2 - 0.16) * invSr
+                phasesR[1] += DivineSpheresV6Constants.TWO_PI * (272.2 + 0.16) * invSr
+                if (phasesL[1] >= DivineSpheresV6Constants.TWO_PI) phasesL[1] -= DivineSpheresV6Constants.TWO_PI
+                if (phasesR[1] >= DivineSpheresV6Constants.TWO_PI) phasesR[1] -= DivineSpheresV6Constants.TWO_PI
+                val fmL = sin(phasesL[1] + modL * fmIdx).toFloat()
+                val fmR = sin(phasesR[1] + modR * fmIdx).toFloat()
+                oscStereo(2, 68.05, 0.10); val subL = oscOutL; val subR = oscOutR
+                oscStereo(3, 204.15, 0.15); val fifthL = oscOutL; val fifthR = oscOutR
+                val dl = (subL * 0.28f + modL * 0.24f + fifthL * 0.18f + fmL * 0.30f) * gl
+                val dr = (subR * 0.28f + modR * 0.24f + fifthR * 0.18f + fmR * 0.30f) * gr
+                fdn.process(dl * 0.55f, dr * 0.55f, 0.84f, 0.24f, 0.20f)
+                outL = dl * 0.58f + fdn.outL * 0.52f
+                outR = dr * 0.58f + fdn.outR * 0.52f
+            }
+            DivineSphereV6.LOTUS_TEICH_417 -> {
+                val ripple = 0.82f + 0.18f * advLfo(0, 0.025)
+                if (eventTimer >= 3.6) {
+                    eventTimer = 0.0
+                    val note = lotusNotes[(stepIdx * 3) % lotusNotes.size]
+                    pluck.trigger(note, 0.29f, 0.25f + rng.nextUnipolar() * 0.50f)
+                    if (stepIdx % 3 == 0) {
+                        bowl.strike(lotusBowls[(stepIdx / 3) % lotusBowls.size], 0.36f)
+                    }
+                    stepIdx++
+                }
+                stack4(104.25, 0.22f, 208.5, 0.28f, 312.75, 0.18f, 417.0, 0.16f, 0.14)
+                pluck.process()
+                bowl.process()
+                val mixL = stackL * 0.44f * ripple + pluck.outL * 0.48f + bowl.outL * 0.52f
+                val mixR = stackR * 0.44f * ripple + pluck.outR * 0.48f + bowl.outR * 0.52f
+                fdn.process(mixL * 0.52f, mixR * 0.52f, 0.83f, 0.26f, 0.18f)
+                outL = mixL * 0.54f + fdn.outL * 0.52f
+                outR = mixR * 0.54f + fdn.outR * 0.52f
+            }
+            DivineSphereV6.GALAXIS_SCHLEIER_852 -> {
+                val halo = 0.72f + 0.28f * advLfo(0, 0.018)
+                stack3(53.25, 0.20f, 106.5, 0.28f, 213.0, 0.24f, 0.15)
+                val baseL = stackL
+                val baseR = stackR
+                val drift = (eventTimer / 48.0) % 1.0
+                var shL = 0f
+                var shR = 0f
+                for (k in 0..3) {
+                    val u = (drift + k * 0.25) % 1.0
+                    val w = sin(PI * u)
+                    val amp = (w * w).toFloat() * 0.12f
+                    val f = 106.5 * 2.0.pow(u * 3.0)
+                    oscStereo(3 + k, f, 0.16)
+                    shL += oscOutL * amp
+                    shR += oscOutR * amp
+                }
+                oscStereo(7, 852.0, 0.24)
+                val starL = oscOutL * 0.11f * halo
+                val starR = oscOutR * 0.11f * halo
+                fdn.process((baseL + shL + starL) * 0.50f, (baseR + shR + starR) * 0.50f, 0.87f, 0.24f, 0.26f)
+                outL = (baseL + shL + starL) * 0.46f + fdn.outL * 0.58f
+                outR = (baseR + shR + starR) * 0.46f + fdn.outR * 0.58f
+            }
+            DivineSphereV6.VULKAN_HERZ_174 -> {
+                val heart = 0.76f + 0.24f * advLfo(0, 0.035)
+                stack5(43.5, 0.26f, 87.0, 0.34f, 130.5, 0.22f, 174.0, 0.24f, 217.5, 0.12f, 0.14)
+                val satL = tanh((stackL * 1.42f).toDouble()).toFloat() * 0.78f
+                val satR = tanh((stackR * 1.42f).toDouble()).toFloat() * 0.78f
+                nextBrown()
+                val rumbleL = lpL.process(brownL) * 0.28f
+                val rumbleR = lpR.process(brownR) * 0.28f
+                fdn.process((satL + rumbleL * 0.5f) * 0.46f, (satR + rumbleR * 0.5f) * 0.46f, 0.78f, 0.48f, 0.06f)
+                outL = (satL * 0.56f + rumbleL + fdn.outL * 0.46f) * heart
+                outR = (satR * 0.56f + rumbleR + fdn.outR * 0.46f) * heart
+            }
+            DivineSphereV6.AETHER_REGEN_741 -> {
+                val rainBreath = 0.70f + 0.30f * advLfo(0, 0.033)
+                if (eventTimer >= 1.9) {
+                    eventTimer = 0.0
+                    val note = rainNotes[(stepIdx * 2 + 1) % rainNotes.size]
+                    stepIdx++
+                    pluck.trigger(note, 0.22f, 0.14f + rng.nextUnipolar() * 0.72f)
+                }
+                stack5(92.625, 0.18f, 185.25, 0.26f, 370.5, 0.26f, 555.75, 0.14f * rainBreath, 741.0, 0.18f, 0.17)
+                nextBrown()
+                val rainL = bpL.process(rng.nextBipolar() * 0.32f + brownL * 0.45f) * 0.16f * rainBreath
+                val rainR = bpR.process(rng.nextBipolar() * 0.32f + brownR * 0.45f) * 0.16f * rainBreath
+                pluck.process()
+                fdn.process((stackL + rainL + pluck.outL) * 0.50f, (stackR + rainR + pluck.outR) * 0.50f, 0.85f, 0.22f, 0.24f)
+                outL = stackL * 0.46f + rainL + pluck.outL * 0.42f + fdn.outL * 0.54f
+                outR = stackR * 0.46f + rainR + pluck.outR * 0.42f + fdn.outR * 0.54f
+            }
+            DivineSphereV6.ELYSIUM_HORIZONT_528 -> {
+                val bloom = 0.74f + 0.26f * advLfo(0, 0.020)
+                val morph = 0.5f + 0.5f * advLfo(1, 0.017)
+                if (eventTimer >= 2.4) {
+                    eventTimer = 0.0
+                    val note = elysiumArp[stepIdx % elysiumArp.size]
+                    stepIdx++
+                    pluck.trigger(note, 0.30f, 0.20f + rng.nextUnipolar() * 0.60f)
+                }
+                // Grand Just-Intonation Major-Add9 orchestral pad: 66, 132, 198, 264, 330, 528 Hz
+                stack6(66.0, 0.18f, 132.0, 0.24f, 198.0, 0.20f, 264.0, 0.24f, 330.0, 0.18f * bloom, 528.0, 0.18f, 0.20)
+                formants.process(stackL * 0.65f, stackR * 0.65f, morph)
+                pluck.process()
+                val sumL = stackL * 0.44f + formants.outL * 0.32f + pluck.outL * 0.44f
+                val sumR = stackR * 0.44f + formants.outR * 0.32f + pluck.outR * 0.44f
+                fdn.process(sumL * 0.56f, sumR * 0.56f, 0.86f, 0.24f, 0.28f)
+                outL = (sumL * 0.52f + fdn.outL * 0.56f) * bloom
+                outR = (sumR * 0.52f + fdn.outR * 0.56f) * bloom
             }
         }
     }

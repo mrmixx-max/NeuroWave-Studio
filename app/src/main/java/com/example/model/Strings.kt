@@ -303,6 +303,26 @@ class Strings(
     val modeLiveOverride: String = extra.modeLiveOverride
     val modeResetDefault: String = extra.modeResetDefault
     val mixerQuickModeLabel: String = extra.mixerQuickModeLabel
+    val editorEditingExisting: String = extra.editorEditingExisting
+    val editorNewDraftBadge: String = extra.editorNewDraftBadge
+    val editorEditingBadge: String = extra.editorEditingBadge
+    val editorUndo: String = extra.editorUndo
+    val editorDuplicatePhase: String = extra.editorDuplicatePhase
+    val editorSmoothLink: String = extra.editorSmoothLink
+    val editorTemplatesKicker: String = extra.editorTemplatesKicker
+    val editorHoldFlat: String = extra.editorHoldFlat
+    val editorStopPreview: String = extra.editorStopPreview
+    val editorSaveAsCopy: String = extra.editorSaveAsCopy
+    val editorResetConfirmTitle: String = extra.editorResetConfirmTitle
+    val editorResetConfirmBody: String = extra.editorResetConfirmBody
+    val editorResetConfirmAction: String = extra.editorResetConfirmAction
+    val editorDivineSphereLabel: String = extra.editorDivineSphereLabel
+    val editorDroneSphereLabel: String = extra.editorDroneSphereLabel
+    val editorSphereNone: String = extra.editorSphereNone
+    val editorCurveTapHint: String = extra.editorCurveTapHint
+    val editorIsoOnlyHint: String = extra.editorIsoOnlyHint
+    val editorStepMinus: String = extra.editorStepMinus
+    val editorStepPlus: String = extra.editorStepPlus
 
     companion object {
         /** Wählt die passende Fassung. */
@@ -394,8 +414,8 @@ class Strings(
             choirName = "Chor-Drone", choirDesc = "Vokalartige Klangfläche mit sanftem Vibrato",
             crystalName = "Kristall-Klang", crystalDesc = "Hohe Teiltonen mit zufälligem Schimmern",
             bladeName = "Blade-Runner-Fläche", bladeDesc = "Detunetes Analog-Pad mit Filter-Sweep, Subbass, Glocken und Regen",
-            divineSpheresKicker = "GÖTTLICHE KLANGSPHÄREN (VOL. 6)",
-            divineSpheresSubtitle = "36 reine Naturton-Sphären mit Kathedral-Shimmer-Hall und 1,5 s Equal-Power-Überblendung.",
+            divineSpheresKicker = "GÖTTLICHE & FANTASTISCHE SPHÄREN (52)",
+            divineSpheresSubtitle = "52 reine Naturton-Sphären inkl. 12 neuer Fantastischer Klangwelten (Säule VII) mit Kathedral-Shimmer-Hall und 1,5 s Equal-Power-Überblendung.",
             divineSphereOff = "Aus",
             divinePillarPrefix = "Säule",
 
@@ -553,8 +573,8 @@ class Strings(
             choirName = "Choir drone", choirDesc = "Vocal-like pad with gentle vibrato",
             crystalName = "Crystal sound", crystalDesc = "High partials with random shimmer",
             bladeName = "Blade Runner pad", bladeDesc = "Detuned analogue pad with filter sweep, sub-bass, bells and rain",
-            divineSpheresKicker = "DIVINE SOUND SPHERES (VOL. 6)",
-            divineSpheresSubtitle = "36 pure just-intonation spheres with cathedral shimmer reverb and 1.5 s equal-power crossfade.",
+            divineSpheresKicker = "DIVINE & FANTASTICAL SPHERES (52)",
+            divineSpheresSubtitle = "52 pure just-intonation spheres including 12 new Fantastical Soundscapes (Pillar VII) with cathedral shimmer reverb and 1.5 s equal-power crossfade.",
             divineSphereOff = "Off",
             divinePillarPrefix = "Pillar",
 
@@ -675,6 +695,31 @@ class Strings(
             if (count == 1) "Programm „$firstName“ importiert"
             else "$count Programme aus JSON importiert"
         }
+
+    fun editorPreviewLabel(stageLabel: String): String =
+        if (isEnglish) "Preview: $stageLabel" else "Vorschau: $stageLabel"
+
+    fun editorSavedNotice(name: String): String =
+        if (isEnglish) "Program \"$name\" saved" else "Programm „$name“ gespeichert"
+
+    fun editorDefaultProgramName(minutes: Int): String =
+        if (isEnglish) "Custom Program ($minutes min)" else "Eigenes Programm ($minutes Min)"
+
+    fun editorDefaultProgramDesc(stages: Int, minutes: Int): String =
+        if (isEnglish) "Custom $stages-stage program ($minutes min)."
+        else "Selbst erstelltes $stages-Phasen-Programm ($minutes Min)."
+
+    fun editorCustomVersionName(baseName: String): String =
+        if (isEnglish) "$baseName (Custom)" else "$baseName (Eigene Version)"
+
+    fun editorSmoothedNotice(): String =
+        if (isEnglish) "Stage transitions smoothly linked" else "Übergänge nahtlos verbunden"
+
+    fun editorUndoneNotice(): String =
+        if (isEnglish) "Undid last change" else "Letzte Änderung rückgängig gemacht"
+
+    fun editorTemplateAppliedNotice(templateName: String): String =
+        if (isEnglish) "Template \"$templateName\" loaded" else "Vorlage „$templateName“ geladen"
 }
 
 /**
@@ -724,7 +769,27 @@ data class GuideAndTransferStrings(
     val modeKeepHint: String,
     val modeLiveOverride: String,
     val modeResetDefault: String,
-    val mixerQuickModeLabel: String
+    val mixerQuickModeLabel: String,
+    val editorEditingExisting: String,
+    val editorNewDraftBadge: String,
+    val editorEditingBadge: String,
+    val editorUndo: String,
+    val editorDuplicatePhase: String,
+    val editorSmoothLink: String,
+    val editorTemplatesKicker: String,
+    val editorHoldFlat: String,
+    val editorStopPreview: String,
+    val editorSaveAsCopy: String,
+    val editorResetConfirmTitle: String,
+    val editorResetConfirmBody: String,
+    val editorResetConfirmAction: String,
+    val editorDivineSphereLabel: String,
+    val editorDroneSphereLabel: String,
+    val editorSphereNone: String,
+    val editorCurveTapHint: String,
+    val editorIsoOnlyHint: String,
+    val editorStepMinus: String,
+    val editorStepPlus: String
 ) {
     companion object {
         val DE = GuideAndTransferStrings(
@@ -748,7 +813,7 @@ data class GuideAndTransferStrings(
             guideCrossfaderBody = "Der Crossfader blendet stufenlos zwischen reiner Gehirnwellen-Spur (-100 %) und reiner Ambient-Spur (+100 %) über — dank Equal-Power-Kurve ohne Lautstärkeloch in der 50/50-Mitte.",
             guideCrossfaderHint = "Ziehe den Regler direkt hier, um die Balance zwischen Frequenz und Klangwelt live zu spüren.",
             guideReadyTitle = "Klangsphären & eigene Presets teilen",
-            guideReadyBody = "Kombiniere Naturklänge, 40 Göttliche Klangsphären (Vol. 6) und 377 fertige Programme inkl. Schule & Studium, Chakren & Kundalini, Intelligenz & neue Gedanken, Neuro-Lab & Frontier, Göttlich, Executive, Digital Detox, Gesundheit, Kreativität & Schlaf — oder erstelle eigene Mehrphasen-Sessions im Editor und teile sie als .json-Datei über den Dateimanager.",
+            guideReadyBody = "Kombiniere Naturklänge, 52 Göttliche & Fantastische Klangsphären (Säule I–VII) und 401 fertige Programme inkl. Schreiben & Programmieren, Schule & Studium, Chakren & Kundalini, Intelligenz & neue Gedanken, Neuro-Lab & Frontier, Göttlich, Executive, Digital Detox, Gesundheit, Kreativität & Schlaf — oder erstelle eigene Mehrphasen-Sessions im Editor und teile sie als .json-Datei über den Dateimanager.",
             guideReadyHighlight = "Du kannst diesen Guide jederzeit über das Fragezeichen (?) oben rechts erneut öffnen.",
             jsonImportFileAction = "JSON importieren",
             jsonExportOwnAction = "Eigene als JSON",
@@ -770,7 +835,27 @@ data class GuideAndTransferStrings(
             modeKeepHint = "Behält deine Wahl (z. B. Isochron ohne Kopfhörer) auch beim Laden neuer Presets",
             modeLiveOverride = "Live angepasst",
             modeResetDefault = "Preset-Standard",
-            mixerQuickModeLabel = "LIVE-MODUS (JEDERZEIT UMSCHALTBAR)"
+            mixerQuickModeLabel = "LIVE-MODUS (JEDERZEIT UMSCHALTBAR)",
+            editorEditingExisting = "Eigenes Programm bearbeiten",
+            editorNewDraftBadge = "NEUER ENTWURF",
+            editorEditingBadge = "BEARBEITUNG",
+            editorUndo = "Rückgängig",
+            editorDuplicatePhase = "Phase duplizieren",
+            editorSmoothLink = "Übergänge glätten",
+            editorTemplatesKicker = "SCHNELLSTART-VORLAGEN",
+            editorHoldFlat = "= Start (Halten)",
+            editorStopPreview = "Vorschau stoppen",
+            editorSaveAsCopy = "Als Kopie",
+            editorResetConfirmTitle = "Entwurf zurücksetzen?",
+            editorResetConfirmBody = "Alle ungespeicherten Änderungen im aktuellen Entwurf werden verworfen.",
+            editorResetConfirmAction = "Zurücksetzen",
+            editorDivineSphereLabel = "Göttliche Sphäre (Vol. 6, optional)",
+            editorDroneSphereLabel = "Dark-Space-Drohne (Vol. 5, optional)",
+            editorSphereNone = "Keine (Standard-Ambient)",
+            editorCurveTapHint = "Tippe eine Phase in der Kurve an, um sie direkt zu bearbeiten",
+            editorIsoOnlyHint = "Wirksam bei Isochron & Kombi",
+            editorStepMinus = "Verringern",
+            editorStepPlus = "Erhöhen"
         )
 
         val EN = GuideAndTransferStrings(
@@ -794,7 +879,7 @@ data class GuideAndTransferStrings(
             guideCrossfaderBody = "The crossfader blends smoothly between pure brainwave tone (-100%) and pure ambient soundscape (+100%) — using an equal-power curve so the 50/50 center never drops in volume.",
             guideCrossfaderHint = "Drag the slider right here to feel the balance between frequency and soundscape live.",
             guideReadyTitle = "Sound Spheres & Preset Sharing",
-            guideReadyBody = "Combine nature layers, 40 Divine Spheres (Vol. 6), and 377 built-in programs including School & Study, Chakras & Kundalini, Intelligence & New Ideas, Neuro-Lab & Frontier, Divine, Executive, Digital Detox, Health, Creativity & Sleep — or craft your own multi-stage sessions in the Editor and share them as .json files through your file manager.",
+            guideReadyBody = "Combine nature layers, 52 Divine & Fantastical Sound Spheres (Pillars I–VII), and 401 built-in programs including Writing & Coding, School & Study, Chakras & Kundalini, Intelligence & New Ideas, Neuro-Lab & Frontier, Divine, Executive, Digital Detox, Health, Creativity & Sleep — or craft your own multi-stage sessions in the Editor and share them as .json files through your file manager.",
             guideReadyHighlight = "You can reopen this guide anytime via the question mark (?) button in the top bar.",
             jsonImportFileAction = "Import JSON",
             jsonExportOwnAction = "Own as JSON",
@@ -816,7 +901,27 @@ data class GuideAndTransferStrings(
             modeKeepHint = "Keeps your chosen mode (e.g. Isochronic without headphones) even when loading new presets",
             modeLiveOverride = "Live override",
             modeResetDefault = "Preset default",
-            mixerQuickModeLabel = "LIVE MODE (SWITCHABLE ANYTIME)"
+            mixerQuickModeLabel = "LIVE MODE (SWITCHABLE ANYTIME)",
+            editorEditingExisting = "Edit custom program",
+            editorNewDraftBadge = "NEW DRAFT",
+            editorEditingBadge = "EDITING",
+            editorUndo = "Undo",
+            editorDuplicatePhase = "Duplicate stage",
+            editorSmoothLink = "Smooth transitions",
+            editorTemplatesKicker = "QUICK-START TEMPLATES",
+            editorHoldFlat = "= Start (Hold)",
+            editorStopPreview = "Stop preview",
+            editorSaveAsCopy = "Save as copy",
+            editorResetConfirmTitle = "Reset draft?",
+            editorResetConfirmBody = "All unsaved changes in the current draft will be discarded.",
+            editorResetConfirmAction = "Reset",
+            editorDivineSphereLabel = "Divine Sphere (Vol. 6, optional)",
+            editorDroneSphereLabel = "Dark Space Drone (Vol. 5, optional)",
+            editorSphereNone = "None (default ambient)",
+            editorCurveTapHint = "Tap any stage on the curve to edit it directly",
+            editorIsoOnlyHint = "Active in Isochronic & Hybrid",
+            editorStepMinus = "Decrease",
+            editorStepPlus = "Increase"
         )
     }
 }

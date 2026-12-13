@@ -19,6 +19,7 @@ import com.example.model.FrontierMasteryPresetsV10
 import com.example.model.PackPrograms
 import com.example.model.ProgramCategory
 import com.example.model.SchoolAndStudyPresetsV13
+import com.example.model.WritingAndCodingPresetsV14
 import com.example.model.WellnessAndSignaturePresetsV7
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -276,8 +277,10 @@ class PresetRepository(private val context: Context) {
         val ambient = runCatching { DefaultAmbientSound.valueOf(obj.optString("defaultAmbientSound")) }
             .getOrDefault(DefaultAmbientSound.CELESTIAL_PAD)
         val crossfade = obj.optDouble("defaultCrossfade", 0.0).toFloat().coerceIn(-1f, 1f)
-        val divineSphereIndex = obj.optInt("divineSphereIndex", 0).coerceIn(0, 36)
-        val droneSphereIndex = obj.optInt("droneSphereIndex", 0).coerceIn(0, 23)
+        val divineSphereIndex = obj.optInt("divineSphereIndex", 0)
+            .coerceIn(0, com.example.audio.DivineSphereV6.COUNT)
+        val droneSphereIndex = obj.optInt("droneSphereIndex", 0)
+            .coerceIn(0, com.example.audio.DarkSpaceDroneV5.ALL.size)
         val stagesArr = obj.optJSONArray("stages") ?: return null
         val stages = buildList {
             for (i in 0 until stagesArr.length()) {
@@ -753,7 +756,7 @@ object BuiltInBrainwavePrograms {
         )
     )
 
-    /** 26 klassische + 161 Packs/Vol. 3-6 + 6 Hermetische + 24 Vol. 7 + 32 Vol. 8 + 16 Vol. 9 + 36 Vol. 10 + 24 Vol. 11 + 28 Vol. 12 + 24 Vol. 13 = 377. */
+    /** 26 klassische + 161 Packs/Vol. 3-6 + 6 Hermetische + 24 Vol. 7 + 32 Vol. 8 + 16 Vol. 9 + 36 Vol. 10 + 24 Vol. 11 + 28 Vol. 12 + 24 Vol. 13 + 24 Vol. 14 = 401. */
     val all: List<BrainwavePreset> = classic +
         PackPrograms.ALL +
         HermeticPresetsV1.all +
@@ -763,5 +766,6 @@ object BuiltInBrainwavePrograms {
         FrontierMasteryPresetsV10.all +
         CognitionAndIdeasPresetsV11.all +
         ChakraAndKundaliniPresetsV12.all +
-        SchoolAndStudyPresetsV13.all
+        SchoolAndStudyPresetsV13.all +
+        WritingAndCodingPresetsV14.all
 }

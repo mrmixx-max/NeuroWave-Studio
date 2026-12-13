@@ -35,9 +35,9 @@ import kotlin.math.sqrt
 class Vol6ParityTest {
 
     @Test
-    fun `es gibt genau 40 Goettliche Sphaeren und 40 Goettliche Presets in 6 Saeulen`() {
-        assertEquals(40, DivineSphereV6.ALL.size)
-        assertEquals(40, DivineSphereV6.COUNT)
+    fun `es gibt genau 52 Klang-Sphaeren in 7 Saeulen und 40 Goettliche Presets in 6 Saeulen`() {
+        assertEquals(52, DivineSphereV6.ALL.size)
+        assertEquals(52, DivineSphereV6.COUNT)
         assertEquals(40, PresetsDivineV6.ALL.size)
         for (pillar in 1..5) {
             assertEquals("Säule $pillar Sphären", 6, DivineSphereV6.ALL.count { it.pillar == pillar })
@@ -45,6 +45,7 @@ class Vol6ParityTest {
         }
         assertEquals("Säule 6 Sphären", 10, DivineSphereV6.ALL.count { it.pillar == 6 })
         assertEquals("Säule 6 Presets", 10, PresetsDivineV6.ALL.count { it.pillar == 6 })
+        assertEquals("Säule 7 Fantastische Klangwelten", 12, DivineSphereV6.ALL.count { it.pillar == 7 })
     }
 
     @Test
@@ -66,9 +67,9 @@ class Vol6ParityTest {
     }
 
     @Test
-    fun `jede der 40 Sphaeren hat eine eindeutige Topologie und zweisprachige Metadaten`() {
+    fun `jede der 52 Sphaeren hat eine eindeutige Topologie und zweisprachige Metadaten`() {
         val topologies = DivineSphereV6.ALL.map { it.topology }
-        assertEquals("Doppelte Topologien in DivineSphereV6", 40, topologies.toSet().size)
+        assertEquals("Doppelte Topologien in DivineSphereV6", 52, topologies.toSet().size)
         for (s in DivineSphereV6.ALL) {
             assertTrue("${s.name}: hz > 0", s.hz > 0f)
             assertTrue("${s.name}: labelDe", s.label(Lang.DE).isNotBlank())
@@ -112,9 +113,9 @@ class Vol6ParityTest {
     }
 
     @Test
-    fun `alle 40 Goettlichen Presets sind in der 377-Programm-Bibliothek verankert`() {
+    fun `alle 40 Goettlichen Presets sind in der 401-Programm-Bibliothek verankert`() {
         val allPrograms = BuiltInBrainwavePrograms.all
-        assertEquals(377, allPrograms.size)
+        assertEquals(401, allPrograms.size)
         assertEquals(161, PackPrograms.ALL.size)
 
         val divinePrograms = allPrograms.filter { it.category == ProgramCategory.GOETTLICH }
@@ -147,7 +148,7 @@ class Vol6ParityTest {
     }
 
     @Test
-    fun `alle 36 Goettlichen Sphaeren liefern ein sauberes Stereo-Signal ohne Clipping oder NaN`() {
+    fun `alle 52 Klang-Sphaeren liefern ein sauberes Stereo-Signal ohne Clipping oder NaN`() {
         val sr = DivineSpheresV6Constants.SAMPLE_RATE
         val chunk = DivineSpheresV6Constants.CHUNK_FRAMES
         val bl = FloatArray(chunk)
@@ -243,6 +244,29 @@ class Vol6ParityTest {
                 assertEquals("Adapter R != Engine R", br[i], adapter.outR, 1e-6f)
                 assertTrue("Crossfade L begrenzt", abs(bl[i]) <= 1.0f && bl[i].isFinite())
                 assertTrue("Crossfade R begrenzt", abs(br[i]) <= 1.0f && br[i].isFinite())
+            }
+        }
+        // Auch Crossfade zwischen zwei neuen Säule-VII-Klangwelten prüfen
+        engine.setSphere(DivineSphereV6.AURORA_BOREALIS_528)
+        adapter.setSphere(DivineSphereV6.AURORA_BOREALIS_528)
+        repeat(4) {
+            engine.render(bl, br, DivineSpheresV6Constants.CHUNK_FRAMES)
+            for (i in 0 until DivineSpheresV6Constants.CHUNK_FRAMES) {
+                adapter.nextSample()
+                assertEquals("Pillar7 Adapter L != Engine L", bl[i], adapter.outL, 1e-6f)
+                assertEquals("Pillar7 Adapter R != Engine R", br[i], adapter.outR, 1e-6f)
+            }
+        }
+        engine.setSphere(DivineSphereV6.ELYSIUM_HORIZONT_528)
+        adapter.setSphere(DivineSphereV6.ELYSIUM_HORIZONT_528)
+        repeat(4) {
+            engine.render(bl, br, DivineSpheresV6Constants.CHUNK_FRAMES)
+            for (i in 0 until DivineSpheresV6Constants.CHUNK_FRAMES) {
+                adapter.nextSample()
+                assertEquals("Pillar7 Xfade Adapter L != Engine L", bl[i], adapter.outL, 1e-6f)
+                assertEquals("Pillar7 Xfade Adapter R != Engine R", br[i], adapter.outR, 1e-6f)
+                assertTrue("Pillar7 Crossfade L begrenzt", abs(bl[i]) <= 1.0f && bl[i].isFinite())
+                assertTrue("Pillar7 Crossfade R begrenzt", abs(br[i]) <= 1.0f && br[i].isFinite())
             }
         }
     }

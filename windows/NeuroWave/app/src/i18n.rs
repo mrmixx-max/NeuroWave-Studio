@@ -262,8 +262,8 @@ pub static UI_DE: Ui = Ui {
     sphere_title: "DARK-SPACE-SPHÄREN (VOL. 5)",
     sphere_off: "Aus",
     sphere_hint: "Eigener Bus, unabhängig von den Klangwelten oben.",
-    sphere_v6_title: "GÖTTLICHE KLANGSPHÄREN (VOL. 6 · IMPERIAL GOLD)",
-    sphere_v6_hint: "36 sakral-kosmische Naturton-Sphären mit Kathedral-Shimmer & 1,5-s-Crossfade.",
+    sphere_v6_title: "GÖTTLICHE & FANTASTISCHE KLANGSPHÄREN (52 · SÄULE I–VII)",
+    sphere_v6_hint: "52 sakral-kosmische & fantastische Naturton-Sphären (inkl. 12 neuer Klangwelten in Säule VII) mit Kathedral-Shimmer & 1,5-s-Crossfade.",
 
     library_title: "LUNARSIGHT-FREQUENZBIBLIOTHEK",
     library_sub: "kuratierte Frequenzen",
@@ -390,8 +390,8 @@ pub static UI_EN: Ui = Ui {
     sphere_title: "DARK SPACE SPHERES (VOL. 5)",
     sphere_off: "Off",
     sphere_hint: "Independent bus, separate from the soundscapes above.",
-    sphere_v6_title: "DIVINE SOUND SPHERES (VOL. 6 · IMPERIAL GOLD)",
-    sphere_v6_hint: "36 sacred just-intonation spheres with cathedral shimmer & 1.5 s crossfade.",
+    sphere_v6_title: "DIVINE & FANTASTICAL SOUND SPHERES (52 · PILLARS I–VII)",
+    sphere_v6_hint: "52 sacred just-intonation & fantastical soundscapes (including 12 new worlds in Pillar VII) with cathedral shimmer & 1.5 s crossfade.",
 
     library_title: "LUNARSIGHT FREQUENCY LIBRARY",
     library_sub: "curated frequencies",

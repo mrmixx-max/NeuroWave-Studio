@@ -671,6 +671,40 @@ impl SphereVoice {
             DivineSphereV6::SCHWERT_DER_KLARHEIT_528 => {
                 self.pluck.trigger(1056.0, 0.24, 0.50);
             }
+            DivineSphereV6::AURORA_BOREALIS_528 => {
+                self.bp_l.set_bandpass(srf, 720.0, 1.3);
+                self.bp_r.set_bandpass(srf, 750.0, 1.3);
+                self.pluck.trigger(1056.0, 0.24, 0.38);
+            }
+            DivineSphereV6::ATLANTIS_TIEFSEE_174 => {
+                self.lp_l.set_lowpass(srf, 240.0, 0.72);
+                self.lp_r.set_lowpass(srf, 240.0, 0.72);
+            }
+            DivineSphereV6::MOOSWALD_DAEMMERUNG_256 => {
+                self.bp_l.set_bandpass(srf, 680.0, 1.2);
+                self.bp_r.set_bandpass(srf, 720.0, 1.2);
+                self.pluck.trigger(320.0, 0.28, 0.44);
+            }
+            DivineSphereV6::KRISTALL_GROTTE_639 => {
+                self.bowl.strike(159.75, 0.36);
+                self.pluck.trigger(639.0, 0.26, 0.58);
+            }
+            DivineSphereV6::LOTUS_TEICH_417 => {
+                self.bowl.strike(208.5, 0.34);
+                self.pluck.trigger(417.0, 0.28, 0.40);
+            }
+            DivineSphereV6::VULKAN_HERZ_174 => {
+                self.lp_l.set_lowpass(srf, 210.0, 0.707);
+                self.lp_r.set_lowpass(srf, 210.0, 0.707);
+            }
+            DivineSphereV6::AETHER_REGEN_741 => {
+                self.bp_l.set_bandpass(srf, 1650.0, 0.9);
+                self.bp_r.set_bandpass(srf, 1780.0, 0.9);
+                self.pluck.trigger(741.0, 0.22, 0.35);
+            }
+            DivineSphereV6::ELYSIUM_HORIZONT_528 => {
+                self.pluck.trigger(528.0, 0.30, 0.50);
+            }
             _ => {
                 self.lp_l.set_lowpass(srf, 2400.0, 0.707);
                 self.lp_r.set_lowpass(srf, 2400.0, 0.707);
@@ -1180,11 +1214,342 @@ impl SphereVoice {
                 let (wl, wr) = self.fdn.process(dl * 0.45, dr * 0.45, 0.85, 0.15, 0.08);
                 ((dl * 0.50 + wl * 0.55) * pulse, (dr * 0.50 + wr * 0.55) * pulse)
             }
+
+            // === SÄULE VII — FANTASTISCHE KLANGWELTEN (41–52) ===
+            S::AURORA_BOREALIS_528 => {
+                const AURORA_NOTES: [f32; 5] = [528.0, 660.0, 792.0, 1056.0, 1188.0];
+                let sweep = 0.5 + 0.5 * self.adv_lfo(0, 0.019);
+                let shimmer_breath = 0.78 + 0.22 * self.adv_lfo(1, 0.031);
+                if (self.filter_tick & 63) == 0 {
+                    let cf = 420.0 + sweep * 960.0;
+                    self.bp_l.set_bandpass(self.sr as f32, cf, 1.35);
+                    self.bp_r.set_bandpass(self.sr as f32, cf * 1.06, 1.35);
+                }
+                if self.event_timer >= 3.1 {
+                    self.event_timer = 0.0;
+                    let note = AURORA_NOTES[self.step_idx % AURORA_NOTES.len()];
+                    self.step_idx = self.step_idx.wrapping_add(1);
+                    let pan = 0.18 + self.rng.next_unipolar() * 0.64;
+                    self.pluck.trigger(note, 0.25, pan);
+                }
+                let (dl, dr) = self.stack_harmonics(
+                    &[132.0, 264.0, 396.0, 528.0, 792.0],
+                    &[0.18, 0.28, 0.22 * shimmer_breath, 0.24, 0.12 * sweep],
+                    0.19,
+                );
+                let (bl, br) = self.next_brown();
+                let wind_l = self.bp_l.process(bl) * 0.18 * (0.55 + 0.45 * sweep);
+                let wind_r = self.bp_r.process(br) * 0.18 * (0.55 + 0.45 * sweep);
+                let (pl, pr) = self.pluck.process();
+                let (wl, wr) = self.fdn.process(
+                    (dl + wind_l + pl) * 0.50,
+                    (dr + wind_r + pr) * 0.50,
+                    0.86,
+                    0.24,
+                    0.28,
+                );
+                (
+                    dl * 0.44 + wind_l + pl * 0.42 + wl * 0.58,
+                    dr * 0.44 + wind_r + pr * 0.42 + wr * 0.58,
+                )
+            }
+            S::ATLANTIS_TIEFSEE_174 => {
+                let tide = 0.5 + 0.5 * self.adv_lfo(0, 0.028);
+                let call_env = 0.25 + 0.75 * (0.5 + 0.5 * self.adv_lfo(1, 0.042));
+                let whale_freq = 261.0 + 87.0 * (0.5 + 0.5 * self.adv_lfo(2, 0.041) as f64);
+                if (self.filter_tick & 63) == 0 {
+                    let lp_cut = 160.0 + tide * 180.0;
+                    self.lp_l.set_lowpass(self.sr as f32, lp_cut, 0.72);
+                    self.lp_r.set_lowpass(self.sr as f32, lp_cut * 1.04, 0.72);
+                }
+                let (base_l, base_r) = self.stack_harmonics(
+                    &[43.5, 87.0, 174.0, 261.0],
+                    &[0.24, 0.34, 0.28, 0.14],
+                    0.14,
+                );
+                let (wh_l, wh_r) = self.osc_stereo(4, whale_freq, 0.22);
+                let (fl, fr) = self.formants.process(
+                    wh_l * 0.24 * call_env,
+                    wh_r * 0.24 * call_env,
+                    tide,
+                );
+                let (bl, br) = self.next_brown();
+                let surf_l = self.lp_l.process(bl) * 0.32 * (0.6 + 0.4 * tide);
+                let surf_r = self.lp_r.process(br) * 0.32 * (0.6 + 0.4 * tide);
+                let (wl, wr) = self.fdn.process(
+                    (base_l + fl + surf_l * 0.6) * 0.48,
+                    (base_r + fr + surf_r * 0.6) * 0.48,
+                    0.85,
+                    0.36,
+                    0.14,
+                );
+                (
+                    base_l * 0.46 + surf_l + fl * 0.36 + wl * 0.52,
+                    base_r * 0.46 + surf_r + fr * 0.36 + wr * 0.52,
+                )
+            }
+            S::STERNENNEBEL_LYDIAN_432 => {
+                let b1 = 0.62 + 0.38 * self.adv_lfo(0, 0.017);
+                let b2 = 0.55 + 0.45 * self.adv_lfo(1, 0.0275);
+                let b3 = 0.50 + 0.50 * self.adv_lfo(2, 0.044);
+                let (dl, dr) = self.stack_harmonics(
+                    &[108.0, 216.0, 270.0, 324.0, 432.0, 607.5],
+                    &[0.22, 0.26 * b1, 0.20 * b2, 0.20 * b1, 0.18 * b3, 0.11 * b2],
+                    0.18,
+                );
+                let (wl, wr) = self.fdn.process(dl * 0.52, dr * 0.52, 0.87, 0.22, 0.26);
+                (dl * 0.46 + wl * 0.58, dr * 0.46 + wr * 0.58)
+            }
+            S::MOOSWALD_DAEMMERUNG_256 => {
+                const FOREST_NOTES: [f32; 6] = [256.0, 288.0, 320.0, 384.0, 426.67, 512.0];
+                let breeze = 0.5 + 0.5 * self.adv_lfo(0, 0.035);
+                if (self.filter_tick & 63) == 0 {
+                    let cf = 520.0 + breeze * 530.0;
+                    self.bp_l.set_bandpass(self.sr as f32, cf, 1.2);
+                    self.bp_r.set_bandpass(self.sr as f32, cf * 1.05, 1.2);
+                }
+                if self.event_timer >= 3.4 {
+                    self.event_timer = 0.0;
+                    let idx = (self.step_idx * 2 + (self.step_idx / 4)) % FOREST_NOTES.len();
+                    self.step_idx = self.step_idx.wrapping_add(1);
+                    let pan = 0.24 + self.rng.next_unipolar() * 0.52;
+                    self.pluck.trigger(FOREST_NOTES[idx], 0.30, pan);
+                }
+                let (dl, dr) = self.stack_harmonics(
+                    &[64.0, 128.0, 192.0, 256.0, 320.0],
+                    &[0.20, 0.30, 0.24, 0.22, 0.12 * breeze],
+                    0.15,
+                );
+                let (bl, br) = self.next_brown();
+                let leaves_l = self.bp_l.process(bl) * 0.17 * (0.5 + 0.5 * breeze);
+                let leaves_r = self.bp_r.process(br) * 0.17 * (0.5 + 0.5 * breeze);
+                let (pl, pr) = self.pluck.process();
+                let (wl, wr) = self.fdn.process(
+                    (dl + leaves_l + pl) * 0.48,
+                    (dr + leaves_r + pr) * 0.48,
+                    0.82,
+                    0.30,
+                    0.14,
+                );
+                (
+                    dl * 0.48 + leaves_l + pl * 0.44 + wl * 0.50,
+                    dr * 0.48 + leaves_r + pr * 0.44 + wr * 0.50,
+                )
+            }
+            S::KRISTALL_GROTTE_639 => {
+                const GROTTO_NOTES: [f32; 5] = [319.5, 479.25, 639.0, 798.75, 958.5];
+                const GROTTO_BOWLS: [f64; 3] = [159.75, 239.625, 319.5];
+                if self.event_timer >= 2.8 {
+                    self.event_timer = 0.0;
+                    let note = GROTTO_NOTES[self.step_idx % GROTTO_NOTES.len()];
+                    let pan = 0.20 + self.rng.next_unipolar() * 0.60;
+                    self.pluck.trigger(note, 0.28, pan);
+                    if self.step_idx % 3 == 0 {
+                        let f = GROTTO_BOWLS[(self.step_idx / 3) % GROTTO_BOWLS.len()];
+                        self.bowl.strike(f, 0.34);
+                    }
+                    self.step_idx = self.step_idx.wrapping_add(1);
+                }
+                let (dl, dr) = self.stack_harmonics(
+                    &[159.75, 319.5, 479.25, 639.0],
+                    &[0.22, 0.26, 0.18, 0.16],
+                    0.16,
+                );
+                let (pl, pr) = self.pluck.process();
+                let (bl, br) = self.bowl.process();
+                let mix_l = dl * 0.44 + pl * 0.46 + bl * 0.54;
+                let mix_r = dr * 0.44 + pr * 0.46 + br * 0.54;
+                let (wl, wr) = self.fdn.process(mix_l * 0.58, mix_r * 0.58, 0.86, 0.24, 0.24);
+                (mix_l * 0.54 + wl * 0.56, mix_r * 0.54 + wr * 0.56)
+            }
+            S::SERAPHIM_KATHE_963 => {
+                let morph = 1.0 + self.adv_lfo(0, 0.016);
+                let breath = 0.80 + 0.20 * self.adv_lfo(1, 0.023);
+                let (dl, dr) = self.stack_harmonics(
+                    &[120.375, 240.75, 300.9375, 361.125, 481.5, 963.0],
+                    &[0.18, 0.24, 0.20, 0.20, 0.18, 0.11],
+                    0.22,
+                );
+                let (fl, fr) = self.formants.process(dl, dr, morph);
+                let (wl, wr) = self.fdn.process(
+                    (dl * 0.35 + fl * 0.65) * 0.56,
+                    (dr * 0.35 + fr * 0.65) * 0.56,
+                    0.88,
+                    0.22,
+                    0.32,
+                );
+                (
+                    (dl * 0.28 + fl * 0.40 + wl * 0.56) * breath,
+                    (dr * 0.28 + fr * 0.40 + wr * 0.56) * breath,
+                )
+            }
+            S::SOLAR_WIND_ORBIT_136 => {
+                let orbit = 0.5 + 0.36 * self.adv_lfo(0, 0.021);
+                let gl = (1.0 - orbit).sqrt();
+                let gr = orbit.sqrt();
+                let fm_idx = 0.10 + 0.18 * (0.5 + 0.5 * self.adv_lfo(1, 0.032) as f64);
+                let (mod_l, mod_r) = self.osc_stereo(0, 136.1, 0.12);
+                self.phases_l[1] += TAU * (272.2 - 0.16) * self.inv_sr;
+                self.phases_r[1] += TAU * (272.2 + 0.16) * self.inv_sr;
+                if self.phases_l[1] >= TAU {
+                    self.phases_l[1] -= TAU;
+                }
+                if self.phases_r[1] >= TAU {
+                    self.phases_r[1] -= TAU;
+                }
+                let fm_l = (self.phases_l[1] + (mod_l as f64) * fm_idx).sin() as f32;
+                let fm_r = (self.phases_r[1] + (mod_r as f64) * fm_idx).sin() as f32;
+                let (sub_l, sub_r) = self.osc_stereo(2, 68.05, 0.10);
+                let (fifth_l, fifth_r) = self.osc_stereo(3, 204.15, 0.15);
+                let dl = (sub_l * 0.28 + mod_l * 0.24 + fifth_l * 0.18 + fm_l * 0.30) * gl;
+                let dr = (sub_r * 0.28 + mod_r * 0.24 + fifth_r * 0.18 + fm_r * 0.30) * gr;
+                let (wl, wr) = self.fdn.process(dl * 0.55, dr * 0.55, 0.84, 0.24, 0.20);
+                (dl * 0.58 + wl * 0.52, dr * 0.58 + wr * 0.52)
+            }
+            S::LOTUS_TEICH_417 => {
+                const LOTUS_NOTES: [f32; 5] = [208.5, 234.56, 312.75, 417.0, 469.125];
+                const LOTUS_BOWLS: [f64; 2] = [208.5, 312.75];
+                let ripple = 0.82 + 0.18 * self.adv_lfo(0, 0.025);
+                if self.event_timer >= 3.6 {
+                    self.event_timer = 0.0;
+                    let note = LOTUS_NOTES[(self.step_idx * 3) % LOTUS_NOTES.len()];
+                    let pan = 0.25 + self.rng.next_unipolar() * 0.50;
+                    self.pluck.trigger(note, 0.29, pan);
+                    if self.step_idx % 3 == 0 {
+                        let f = LOTUS_BOWLS[(self.step_idx / 3) % LOTUS_BOWLS.len()];
+                        self.bowl.strike(f, 0.36);
+                    }
+                    self.step_idx = self.step_idx.wrapping_add(1);
+                }
+                let (dl, dr) = self.stack_harmonics(
+                    &[104.25, 208.5, 312.75, 417.0],
+                    &[0.22, 0.28, 0.18, 0.16],
+                    0.14,
+                );
+                let (pl, pr) = self.pluck.process();
+                let (bl, br) = self.bowl.process();
+                let mix_l = dl * 0.44 * ripple + pl * 0.48 + bl * 0.52;
+                let mix_r = dr * 0.44 * ripple + pr * 0.48 + br * 0.52;
+                let (wl, wr) = self.fdn.process(mix_l * 0.52, mix_r * 0.52, 0.83, 0.26, 0.18);
+                (mix_l * 0.54 + wl * 0.52, mix_r * 0.54 + wr * 0.52)
+            }
+            S::GALAXIS_SCHLEIER_852 => {
+                let halo = 0.72 + 0.28 * self.adv_lfo(0, 0.018);
+                let (base_l, base_r) = self.stack_harmonics(
+                    &[53.25, 106.5, 213.0],
+                    &[0.20, 0.28, 0.24],
+                    0.15,
+                );
+                let drift = (self.event_timer / 48.0).fract();
+                let mut sh_l = 0.0f32;
+                let mut sh_r = 0.0f32;
+                for k in 0..4 {
+                    let u = (drift + k as f64 * 0.25).fract();
+                    let w = (std::f64::consts::PI * u).sin();
+                    let amp = (w * w) as f32 * 0.12;
+                    let f = 106.5 * 2.0f64.powf(u * 3.0);
+                    let (sl, sr) = self.osc_stereo(3 + k, f, 0.16);
+                    sh_l += sl * amp;
+                    sh_r += sr * amp;
+                }
+                let (st_l, st_r) = self.osc_stereo(7, 852.0, 0.24);
+                let star_l = st_l * 0.11 * halo;
+                let star_r = st_r * 0.11 * halo;
+                let (wl, wr) = self.fdn.process(
+                    (base_l + sh_l + star_l) * 0.50,
+                    (base_r + sh_r + star_r) * 0.50,
+                    0.87,
+                    0.24,
+                    0.26,
+                );
+                (
+                    (base_l + sh_l + star_l) * 0.46 + wl * 0.58,
+                    (base_r + sh_r + star_r) * 0.46 + wr * 0.58,
+                )
+            }
+            S::VULKAN_HERZ_174 => {
+                let heart = 0.76 + 0.24 * self.adv_lfo(0, 0.035);
+                let (dl, dr) = self.stack_harmonics(
+                    &[43.5, 87.0, 130.5, 174.0, 217.5],
+                    &[0.26, 0.34, 0.22, 0.24, 0.12],
+                    0.14,
+                );
+                let sat_l = (dl * 1.42).tanh() * 0.78;
+                let sat_r = (dr * 1.42).tanh() * 0.78;
+                let (bl, br) = self.next_brown();
+                let rumble_l = self.lp_l.process(bl) * 0.28;
+                let rumble_r = self.lp_r.process(br) * 0.28;
+                let (wl, wr) = self.fdn.process(
+                    (sat_l + rumble_l * 0.5) * 0.46,
+                    (sat_r + rumble_r * 0.5) * 0.46,
+                    0.78,
+                    0.48,
+                    0.06,
+                );
+                (
+                    (sat_l * 0.56 + rumble_l + wl * 0.46) * heart,
+                    (sat_r * 0.56 + rumble_r + wr * 0.46) * heart,
+                )
+            }
+            S::AETHER_REGEN_741 => {
+                const RAIN_NOTES: [f32; 6] = [370.5, 555.75, 741.0, 926.25, 1111.5, 1482.0];
+                let rain_breath = 0.70 + 0.30 * self.adv_lfo(0, 0.033);
+                if self.event_timer >= 1.9 {
+                    self.event_timer = 0.0;
+                    let note = RAIN_NOTES[(self.step_idx * 2 + 1) % RAIN_NOTES.len()];
+                    self.step_idx = self.step_idx.wrapping_add(1);
+                    let pan = 0.14 + self.rng.next_unipolar() * 0.72;
+                    self.pluck.trigger(note, 0.22, pan);
+                }
+                let (dl, dr) = self.stack_harmonics(
+                    &[92.625, 185.25, 370.5, 555.75, 741.0],
+                    &[0.18, 0.26, 0.26, 0.14 * rain_breath, 0.18],
+                    0.17,
+                );
+                let (bl, br) = self.next_brown();
+                let rain_l = self.bp_l.process(self.rng.next_bipolar() * 0.32 + bl * 0.45) * 0.16 * rain_breath;
+                let rain_r = self.bp_r.process(self.rng.next_bipolar() * 0.32 + br * 0.45) * 0.16 * rain_breath;
+                let (pl, pr) = self.pluck.process();
+                let (wl, wr) = self.fdn.process(
+                    (dl + rain_l + pl) * 0.50,
+                    (dr + rain_r + pr) * 0.50,
+                    0.85,
+                    0.22,
+                    0.24,
+                );
+                (
+                    dl * 0.46 + rain_l + pl * 0.42 + wl * 0.54,
+                    dr * 0.46 + rain_r + pr * 0.42 + wr * 0.54,
+                )
+            }
+            S::ELYSIUM_HORIZONT_528 => {
+                const ELYSIUM_ARP: [f32; 6] = [264.0, 330.0, 396.0, 528.0, 594.0, 792.0];
+                let bloom = 0.74 + 0.26 * self.adv_lfo(0, 0.020);
+                let morph = 0.5 + 0.5 * self.adv_lfo(1, 0.017);
+                if self.event_timer >= 2.4 {
+                    self.event_timer = 0.0;
+                    let note = ELYSIUM_ARP[self.step_idx % ELYSIUM_ARP.len()];
+                    self.step_idx = self.step_idx.wrapping_add(1);
+                    let pan = 0.20 + self.rng.next_unipolar() * 0.60;
+                    self.pluck.trigger(note, 0.30, pan);
+                }
+                let (dl, dr) = self.stack_harmonics(
+                    &[66.0, 132.0, 198.0, 264.0, 330.0, 528.0],
+                    &[0.18, 0.24, 0.20, 0.24, 0.18 * bloom, 0.18],
+                    0.20,
+                );
+                let (fl, fr) = self.formants.process(dl * 0.65, dr * 0.65, morph);
+                let (pl, pr) = self.pluck.process();
+                let sum_l = dl * 0.44 + fl * 0.32 + pl * 0.44;
+                let sum_r = dr * 0.44 + fr * 0.32 + pr * 0.44;
+                let (wl, wr) = self.fdn.process(sum_l * 0.56, sum_r * 0.56, 0.86, 0.24, 0.28);
+                ((sum_l * 0.52 + wl * 0.56) * bloom, (sum_r * 0.52 + wr * 0.56) * bloom)
+            }
         }
     }
 }
 
-/// Haupt-Engine für alle 36 Göttlichen Klangsphären (48 kHz Stereo, Zero-Alloc).
+/// Haupt-Engine für alle 52 Göttlichen & Fantastischen Klangsphären (48 kHz Stereo, Zero-Alloc).
 pub struct DivineSphereEngineV6 {
     #[allow(dead_code)]
     sample_rate: usize,
@@ -1405,16 +1770,16 @@ mod tests {
     use super::*;
 
     #[test]
-    fn alle_40_goettlichen_sphaeren_definiert_und_eindeutig() {
-        assert_eq!(DivineSphereV6::ALL.len(), 40);
+    fn alle_52_goettlichen_sphaeren_definiert_und_eindeutig() {
+        assert_eq!(DivineSphereV6::ALL.len(), 52);
         let mut topos: Vec<&str> = DivineSphereV6::ALL.iter().map(|s| s.topology()).collect();
         topos.sort_unstable();
         topos.dedup();
-        assert_eq!(topos.len(), 40, "Alle 40 Topologien müssen eindeutig sein");
+        assert_eq!(topos.len(), 52, "Alle 52 Topologien müssen eindeutig sein");
     }
 
     #[test]
-    fn alle_36_sphaeren_stabil_endlich_und_kein_clipping() {
+    fn alle_52_sphaeren_stabil_endlich_und_kein_clipping() {
         for s in DivineSphereV6::ALL {
             let mut eng = DivineSphereEngineV6::new();
             eng.set_sphere(s);

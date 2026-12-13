@@ -7,6 +7,7 @@ use egui::{Color32, RichText};
 
 use crate::audio::{AudioEngine, EngineParams, ScopeData, ENV_LEN, SCOPE_LEN, SPECTRUM_BINS};
 use crate::dark_space_drones_v5::DarkSpaceDroneV5;
+use crate::editor::{self, EditorAction, EditorView, ProgramEditorState};
 use crate::i18n::{Lang, Ui};
 use crate::model::*;
 use crate::presets::lunar_presets;
@@ -98,6 +99,8 @@ pub struct NeuroWaveApp {
     pub program_filter: usize,
     pub program_search: String,
     pub manual_duty_override: bool,
+    /// Säulen-Filter für die 52 Vol.-6-/Säule-VII-Klangsphären (0 = Alle, 1..=7 = Säule).
+    pub sphere_v6_pillar: u8,
     /// Umschalter im Presets-Bereich: Programme oder Frequenzen.
     pub preset_view: PresetView,
 
@@ -105,6 +108,10 @@ pub struct NeuroWaveApp {
     pub rec_format: Format,
     pub rec_dir: PathBuf,
     pub rec_status: String,
+
+    pub editor: ProgramEditorState,
+    custom_programs: Vec<BrainwavePreset>,
+    custom_programs_path: PathBuf,
 
     last_tick: Instant,
     save_timer: f32,
@@ -123,6 +130,11 @@ impl NeuroWaveApp {
             .and_then(|s| serde_json::from_str::<Settings>(&s).ok())
             .unwrap_or_default();
 
+        let custom_programs_path = config_dir().join("custom_programs.json");
+        let custom_programs = editor::load_custom_programs(&custom_programs_path);
+        let mut programs = builtin_programs();
+        programs.extend(custom_programs.iter().cloned());
+
         let engine = AudioEngine::new();
         let t = settings.lang.ui();
         let status = match &engine.error {
@@ -140,7 +152,7 @@ impl NeuroWaveApp {
         Self {
             settings,
             engine,
-            programs: builtin_programs(),
+            programs,
             presets: lunar_presets(),
             tab: Tab::from_index(last_tab),
             playing: false,
@@ -159,11 +171,15 @@ impl NeuroWaveApp {
             program_filter: 99,
             program_search: String::new(),
             manual_duty_override: false,
+            sphere_v6_pillar: 0,
             preset_view: PresetView::Programs,
             recorder: None,
             rec_format: Format::Wav,
             rec_dir: crate::recorder::default_dir(),
             rec_status: String::new(),
+            editor: ProgramEditorState::default(),
+            custom_programs,
+            custom_programs_path,
             last_tick: Instant::now(),
             save_timer: 0.0,
             settings_path,
@@ -354,6 +370,8 @@ impl NeuroWaveApp {
     fn toggle_play(&mut self) {
         if self.playing {
             self.playing = false;
+            self.editor.preview_active = false;
+            self.gamma_overlay = false;
             self.status = self.tr().st_paused.to_string();
             return;
         }
@@ -374,14 +392,86 @@ impl NeuroWaveApp {
 
     fn stop(&mut self) {
         self.playing = false;
+        self.editor.preview_active = false;
+        self.gamma_overlay = false;
         self.elapsed = 0.0;
         self.stage_index = 0;
         self.bell_env = 0.0;
         self.status = self.tr().st_stopped.to_string();
     }
 
+    fn is_custom_program(&self, id: &str) -> bool {
+        self.custom_programs.iter().any(|p| p.id == id)
+    }
+
+    fn upsert_custom_program(&mut self, preset: BrainwavePreset) {
+        if let Some(pos) = self.custom_programs.iter().position(|p| p.id == preset.id) {
+            self.custom_programs[pos] = preset.clone();
+        } else {
+            self.custom_programs.push(preset.clone());
+        }
+        if let Some(pos) = self.programs.iter().position(|p| p.id == preset.id) {
+            self.programs[pos] = preset;
+        } else {
+            self.programs.push(preset);
+        }
+        editor::save_custom_programs(&self.custom_programs_path, &self.custom_programs);
+    }
+
+    fn delete_custom_program(&mut self, id: &str) {
+        self.custom_programs.retain(|p| p.id != id);
+        self.programs.retain(|p| p.id != id);
+        if self.active_program.as_deref() == Some(id) {
+            self.active_program = None;
+        }
+        if self.editor.draft.editing_id.as_deref() == Some(id) {
+            self.editor.draft.editing_id = None;
+        }
+        editor::save_custom_programs(&self.custom_programs_path, &self.custom_programs);
+        self.status = if self.lang() == Lang::En {
+            "Custom program deleted".to_string()
+        } else {
+            "Eigenes Programm geloescht".to_string()
+        };
+    }
+
+    fn apply_editor_preview(&mut self, start_if_stopped: bool) {
+        let idx = self
+            .editor
+            .draft
+            .selected_stage
+            .min(self.editor.draft.stages.len().saturating_sub(1));
+        let Some(st) = self.editor.draft.stages.get(idx).cloned() else {
+            return;
+        };
+        let d = &self.editor.draft;
+        self.active_program = None;
+        self.manual_duty_override = false;
+        self.settings.beat_hz = st.start_hz.clamp(0.1, 100.0);
+        self.settings.carrier_hz = st.carrier_hz.clamp(40.0, 963.0);
+        self.current_beat = self.settings.beat_hz;
+        self.current_carrier = self.settings.carrier_hz;
+        self.settings.mode = d.mode;
+        self.settings.duty = st.duty.clamp(0.2, 0.8);
+        self.gamma_overlay = st.gamma_overlay;
+        self.settings.ambient = d.ambient.layers();
+        self.settings.ambient.sphere_v5 = d.sphere_v5;
+        self.settings.ambient.sphere_v6 = d.sphere_v6;
+        self.active_stage_label = st.label.clone();
+        self.editor.preview_active = true;
+        self.status = if self.lang() == Lang::En {
+            format!("Preview: {}", st.label)
+        } else {
+            format!("Vorschau: {}", st.label)
+        };
+        if start_if_stopped && !self.playing {
+            self.playing = true;
+        }
+    }
+
     fn load_program(&mut self, id: &str) {
         if let Some(p) = self.programs.iter().find(|p| p.id == id).cloned() {
+            self.editor.preview_active = false;
             self.active_program = Some(p.id.clone());
             if !self.settings.lock_user_mode {
                 self.settings.mode = p.mode;
@@ -411,6 +501,8 @@ impl NeuroWaveApp {
     fn load_frequency_preset(&mut self, name: &str) {
         let lang = self.lang();
         if let Some(f) = self.presets.iter().find(|p| p.name == name).cloned() {
+            self.editor.preview_active = false;
+            self.gamma_overlay = false;
             self.active_program = None;
             self.manual_duty_override = false;
             self.settings.beat_hz = f.beat_hz;
@@ -1257,16 +1349,65 @@ impl NeuroWaveApp {
                     .color(theme::TEXT_MUTED),
             );
 
-            // ---- Vol.-6-Göttliche-Klangsphären-Picker (Imperial Gold #F5C97B) ----
+            // ---- Vol.-6- & Säule-VII-Klangsphären-Picker (Imperial Gold #F5C97B & Aurora Cyan #7CE8FF) ----
             ui.add_space(8.0);
             ui.separator();
             let gold = Color32::from_rgb(0xF5, 0xC9, 0x7B);
+            let aurora = Color32::from_rgb(0x7C, 0xE8, 0xFF);
             ui.label(
                 RichText::new(t.sphere_v6_title)
                     .size(11.0)
                     .strong()
                     .color(gold),
             );
+            // Säulen-Schnellfilter (Alle + ★ VII + I..VI)
+            let en = lang == Lang::En;
+            let pillar_prefix = if en { "Pillar" } else { "Säule" };
+            ui.horizontal_wrapped(|ui| {
+                let pillars: [(u8, &str); 8] = [
+                    (0, t.all),
+                    (7, "\u{2605} VII"),
+                    (1, "I"),
+                    (2, "II"),
+                    (3, "III"),
+                    (4, "IV"),
+                    (5, "V"),
+                    (6, "VI"),
+                ];
+                for (pid, roman) in pillars {
+                    let sel = self.sphere_v6_pillar == pid;
+                    let accent = if pid == 7 { aurora } else { gold };
+                    let text = if pid == 0 {
+                        roman.to_string()
+                    } else {
+                        format!("{pillar_prefix} {roman}")
+                    };
+                    if ui
+                        .add(
+                            egui::Button::new(
+                                RichText::new(text)
+                                    .size(10.5)
+                                    .color(if sel {
+                                        accent
+                                    } else if pid == 7 {
+                                        aurora.gamma_multiply(0.85)
+                                    } else {
+                                        theme::TEXT_MUTED
+                                    }),
+                            )
+                            .fill(if sel {
+                                accent.gamma_multiply(0.20)
+                            } else {
+                                theme::SURFACE
+                            }),
+                        )
+                        .clicked()
+                    {
+                        self.sphere_v6_pillar = pid;
+                    }
+                }
+            });
+            ui.add_space(4.0);
             let mut sphere_v6_pick: Option<u8> = None;
             let active_v6 = self.settings.ambient.sphere_v6;
             ui.horizontal_wrapped(|ui| {
@@ -1280,15 +1421,24 @@ impl NeuroWaveApp {
                     sphere_v6_pick = Some(0);
                 }
                 for (i, d) in DivineSphereV6::ALL.iter().enumerate() {
+                    if self.sphere_v6_pillar != 0 && d.pillar() != self.sphere_v6_pillar {
+                        continue;
+                    }
                     let is_sel = active_v6 == (i + 1) as u8;
-                    let label = format!("{} · {:.1} Hz", d.label(lang == Lang::En), d.hz());
+                    let is_p7 = d.pillar() == 7;
+                    let accent = if is_p7 { aurora } else { gold };
+                    let label = format!("{} · {:.1} Hz", d.label(en), d.hz());
                     let txt = RichText::new(label)
                         .size(11.0)
-                        .color(if is_sel { gold } else { theme::TEXT_PRIMARY });
+                        .color(if is_sel { accent } else { theme::TEXT_PRIMARY });
                     if ui
                         .add(
                             egui::Button::new(txt).fill(if is_sel {
-                                Color32::from_rgb(0x2B, 0x24, 0x16)
+                                if is_p7 {
+                                    Color32::from_rgb(0x13, 0x26, 0x30)
+                                } else {
+                                    Color32::from_rgb(0x2B, 0x24, 0x16)
+                                }
                             } else {
                                 theme::SURFACE
                             }),
@@ -1308,13 +1458,23 @@ impl NeuroWaveApp {
                     format!("{}: {}", t.st_ambient, t.sphere_off)
                 } else {
                     let d = DivineSphereV6::ALL[(v - 1) as usize];
-                    format!("{}: {} · {:.1} Hz", t.st_ambient, d.label(lang == Lang::En), d.hz())
+                    format!("{}: {} · {:.1} Hz", t.st_ambient, d.label(en), d.hz())
                 };
             }
+            let active_char = if self.settings.ambient.sphere_v6 > 0 {
+                let idx = ((self.settings.ambient.sphere_v6 - 1) as usize).min(DivineSphereV6::COUNT - 1);
+                DivineSphereV6::ALL[idx].character(en)
+            } else {
+                t.sphere_v6_hint
+            };
             ui.label(
-                RichText::new(t.sphere_v6_hint)
+                RichText::new(active_char)
                     .size(10.0)
-                    .color(theme::TEXT_MUTED),
+                    .color(if self.settings.ambient.sphere_v6 > 0 {
+                        theme::TEXT_PRIMARY
+                    } else {
+                        theme::TEXT_MUTED
+                    }),
             );
         });
     }
@@ -1458,12 +1618,83 @@ impl NeuroWaveApp {
     }
 
     fn screen_editor(&mut self, ui: &mut egui::Ui) {
-        self.draw_program_list(ui);
+        let lang = self.lang();
+        let en = lang == Lang::En;
+
+        ui.horizontal(|ui| {
+            let builder_lbl = if en { "✎ Program Builder" } else { "✎ Programm-Editor" };
+            let lib_lbl = if en {
+                format!("📚 All Programs ({})", self.programs.len())
+            } else {
+                format!("📚 Alle Programme ({})", self.programs.len())
+            };
+            if ui
+                .selectable_label(self.editor.view == EditorView::Builder, RichText::new(builder_lbl).strong())
+                .clicked()
+            {
+                self.editor.view = EditorView::Builder;
+            }
+            if ui
+                .selectable_label(self.editor.view == EditorView::Library, RichText::new(lib_lbl).strong())
+                .clicked()
+            {
+                self.editor.view = EditorView::Library;
+            }
+        });
+        ui.add_space(6.0);
+
+        match self.editor.view {
+            EditorView::Builder => {
+                let action = editor::draw_program_builder(ui, &mut self.editor, lang, self.playing);
+                match action {
+                    EditorAction::None => {}
+                    EditorAction::TogglePreview => {
+                        if self.editor.preview_active && self.playing {
+                            self.playing = false;
+                            self.editor.preview_active = false;
+                            self.gamma_overlay = false;
+                            self.status = self.tr().st_paused.to_string();
+                        } else {
+                            self.apply_editor_preview(true);
+                        }
+                    }
+                    EditorAction::SyncLivePreview => {
+                        self.apply_editor_preview(false);
+                    }
+                    EditorAction::Save { and_play, as_copy } => {
+                        let preset = self.editor.draft.to_preset(as_copy, lang);
+                        let saved_id = preset.id.clone();
+                        let saved_name = preset.name.clone();
+                        self.upsert_custom_program(preset);
+                        self.editor.draft.editing_id = Some(saved_id.clone());
+                        self.editor.preview_active = false;
+                        self.status = if en {
+                            format!("Program \"{saved_name}\" saved")
+                        } else {
+                            format!("Programm \"{saved_name}\" gespeichert")
+                        };
+                        if and_play {
+                            self.load_program(&saved_id);
+                            self.tab = Tab::Studio;
+                        }
+                    }
+                    EditorAction::ImportPresets(list) => {
+                        for p in list {
+                            self.upsert_custom_program(p);
+                        }
+                    }
+                }
+            }
+            EditorView::Library => {
+                self.draw_program_list(ui);
+            }
+        }
     }
 
-    /// Liste aller eingebauten Programme mit Suchfeld und Kategorie-Filter.
+    /// Liste aller eingebauten und eigenen Programme mit Suchfeld, Kategorie-Filter & Bearbeiten-Button.
     fn draw_program_list(&mut self, ui: &mut egui::Ui) {
         let lang = self.lang();
+        let en = lang == Lang::En;
         let t = lang.ui();
 
         theme::card(ui, theme::CARD, |ui| {
@@ -1509,6 +1740,8 @@ impl NeuroWaveApp {
         let query = self.program_search.trim().to_lowercase();
         let mut load: Option<String> = None;
         let mut do_toggle: Option<String> = None;
+        let mut edit_id: Option<String> = None;
+        let mut delete_id: Option<String> = None;
         egui::ScrollArea::vertical()
             .auto_shrink([false, false])
             .show(ui, |ui| {
@@ -1530,6 +1763,7 @@ impl NeuroWaveApp {
                         }
                     }
                     let accent = p.category.accent();
+                    let is_custom = self.custom_programs.iter().any(|c| c.id == p.id);
                     theme::accent_card(ui, accent, |ui| {
                         ui.horizontal(|ui| {
                             let is_active = self.active_program.as_deref() == Some(p.id.as_str());
@@ -1540,7 +1774,7 @@ impl NeuroWaveApp {
                             if ui.button(title).clicked() {
                                 load = Some(p.id.clone());
                             }
-                            // Direkter Play-Button neben jedem Preset: lädt und startet sofort
+                            // Direkter Play-Button neben jedem Preset: laedt und startet sofort
                             let already_playing_this = self.playing
                                 && self.active_program.as_deref() == Some(p.id.as_str());
                             let play_label = if already_playing_this { "⏸ Pause" } else { "▶ Start" };
@@ -1552,12 +1786,17 @@ impl NeuroWaveApp {
                             .min_size(egui::vec2(70.0, 32.0));
                             if ui.add(play_btn).clicked() {
                                 if already_playing_this {
-                                    // Dieses Preset spielt bereits → nur pausieren/fortsetzen, nicht neu laden
                                     do_toggle = Some(p.id.clone());
                                 } else {
                                     load = Some(p.id.clone());
-                                    // load_program startet die Wiedergabe automatisch (siehe Fix oben)
                                 }
+                            }
+                            let edit_lbl = if en { "✎ Edit" } else { "✎ Bearbeiten" };
+                            if ui.small_button(edit_lbl).clicked() {
+                                edit_id = Some(p.id.clone());
+                            }
+                            if is_custom && ui.small_button("🗑").clicked() {
+                                delete_id = Some(p.id.clone());
                             }
                             ui.with_layout(
                                 egui::Layout::right_to_left(egui::Align::Center),
@@ -1636,12 +1875,24 @@ impl NeuroWaveApp {
                 }
             });
 
-        if let Some(id) = do_toggle {
+        if let Some(_id) = do_toggle {
             self.toggle_play();
         }
 
         if let Some(id) = load {
             self.load_program(&id);
+        }
+
+        if let Some(id) = edit_id {
+            if let Some(p) = self.programs.iter().find(|p| p.id == id).cloned() {
+                let is_custom = self.is_custom_program(&id);
+                self.editor.load_preset(&p, is_custom, lang);
+                self.tab = Tab::Editor;
+            }
+        }
+
+        if let Some(id) = delete_id {
+            self.delete_custom_program(&id);
         }
     }
     fn screen_timer(&mut self, ui: &mut egui::Ui, _scope: &ScopeData) {
