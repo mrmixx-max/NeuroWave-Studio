@@ -86,8 +86,9 @@ fun StudioScreen(
     modifier: Modifier = Modifier
 ) {
     val s = Strings.of(uiState.language)
-    val activeBeatHz = if (playbackStatus.isPlaying) playbackStatus.activeBeatHz else uiState.beatHz
-    val activeCarrierHz = if (playbackStatus.isPlaying) playbackStatus.activeCarrierHz else uiState.carrierHz
+    val showPlaybackTelemetry = playbackStatus.isPlaying || (uiState.activeProgram != null && playbackStatus.elapsedSeconds > 0L)
+    val activeBeatHz = if (showPlaybackTelemetry) playbackStatus.activeBeatHz else uiState.beatHz
+    val activeCarrierHz = if (showPlaybackTelemetry) playbackStatus.activeCarrierHz else uiState.carrierHz
     val activeBand = BrainwaveBand.fromBeatHz(activeBeatHz)
 
     LazyColumn(
@@ -469,9 +470,9 @@ fun StudioScreen(
                 }
 
                 Slider(
-                    value = uiState.beatHz.coerceIn(0.1f, 60f),
+                    value = uiState.beatHz.coerceIn(0.1f, 100f),
                     onValueChange = { viewModel.setBeatHz(it) },
-                    valueRange = 0.1f..60f,
+                    valueRange = 0.1f..100f,
                     colors = SliderDefaults.colors(
                         thumbColor = activeBand.color,
                         activeTrackColor = activeBand.color,

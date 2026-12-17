@@ -82,9 +82,9 @@ object PackPrograms {
             com.example.audio.EntrainmentMethodV2.BILATERAL_3D -> com.example.model.EntrainmentMode.BILATERAL
             com.example.audio.EntrainmentMethodV2.HYBRID -> com.example.model.EntrainmentMode.HYBRID
         },
-        stages = phases.map { ph ->
+        stages = phases.mapIndexed { idx, ph ->
             FrequencyStage(
-                id = id,
+                id = "${V3_PREFIX}${id}_${idx + 1}",
                 label = ph.name,
                 durationMinutes = ph.durationMinutes.toInt().coerceAtLeast(1),
                 startBeatHz = ph.startBeatHz,
@@ -121,9 +121,9 @@ object PackPrograms {
             com.example.audio.EntrainmentMethodV2.BILATERAL_3D -> com.example.model.EntrainmentMode.BILATERAL
             com.example.audio.EntrainmentMethodV2.HYBRID -> com.example.model.EntrainmentMode.HYBRID
         },
-        stages = phases.map { ph ->
+        stages = phases.mapIndexed { idx, ph ->
             FrequencyStage(
-                id = id,
+                id = "${V4_PREFIX}${id}_${idx + 1}",
                 label = ph.name,
                 durationMinutes = ph.durationMinutes.toInt().coerceAtLeast(1),
                 startBeatHz = ph.startBeatHz,
@@ -153,9 +153,9 @@ object PackPrograms {
             com.example.audio.EntrainmentMethodV2.BILATERAL_3D -> com.example.model.EntrainmentMode.BILATERAL
             com.example.audio.EntrainmentMethodV2.HYBRID -> com.example.model.EntrainmentMode.HYBRID
         },
-        stages = phases.map { ph ->
+        stages = phases.mapIndexed { idx, ph ->
             FrequencyStage(
-                id = id,
+                id = "${V5_PREFIX}${id}_${idx + 1}",
                 label = ph.name,
                 durationMinutes = ph.durationMinutes.toInt().coerceAtLeast(1),
                 startBeatHz = ph.startBeatHz,

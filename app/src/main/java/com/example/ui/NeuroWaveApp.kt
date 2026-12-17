@@ -126,7 +126,7 @@ fun NeuroWaveApp(
         initialProgramId?.let { viewModel.launchProgramById(it) }
     }
 
-    val activeBeat = if (playbackStatus.isPlaying) playbackStatus.activeBeatHz else uiState.beatHz
+    val activeBeat = if (playbackStatus.isPlaying || (uiState.activeProgram != null && playbackStatus.elapsedSeconds > 0L)) playbackStatus.activeBeatHz else uiState.beatHz
     val activeBand = BrainwaveBand.fromBeatHz(activeBeat)
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current

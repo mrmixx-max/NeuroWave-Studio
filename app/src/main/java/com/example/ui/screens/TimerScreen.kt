@@ -83,7 +83,7 @@ fun TimerScreen(
 ) {
     val s = Strings.of(uiState.language)
     val cfg = uiState.timerConfig
-    val activeBeat = if (playbackStatus.isPlaying) playbackStatus.activeBeatHz else uiState.beatHz
+    val activeBeat = if (playbackStatus.isPlaying || (uiState.activeProgram != null && playbackStatus.elapsedSeconds > 0L)) playbackStatus.activeBeatHz else uiState.beatHz
     val band = BrainwaveBand.fromBeatHz(activeBeat)
     val totalSec = playbackStatus.totalDurationSeconds.coerceAtLeast(1L)
     val progress = if (playbackStatus.isInfinite) {

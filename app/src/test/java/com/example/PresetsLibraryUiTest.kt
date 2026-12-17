@@ -31,7 +31,7 @@ import org.robolectric.annotation.Config
  * Laeuft mit Robolectric auf der JVM, ohne Emulator.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], qualifiers = "w360dp-h1470dp-xhdpi")
+@Config(sdk = [36], qualifiers = "w360dp-h1470dp-xhdpi")
 class PresetsLibraryUiTest {
 
     @get:Rule
@@ -156,7 +156,7 @@ class PresetsLibraryUiTest {
         // fest zu erwarten. Genau diese Abhaengigkeit machte den Test zuvor
         // von der Reihenfolge der Testklassen abhaengig.
         val zustand = model.uiState.value
-        assertEquals(401, zustand.allPrograms.count { !it.isCustom })
+        assertEquals(433, zustand.allPrograms.count { !it.isCustom })
 
         // assertIsDisplayed() ist fuer nackte Textknoten hier unbrauchbar:
         // Robolectric liefert keine echten Fontmetriken, ein Textknoten wird mit

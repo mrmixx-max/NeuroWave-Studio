@@ -16,6 +16,7 @@ import com.example.model.HermeticPresetsV1
 import com.example.model.EverydayMasteryPresetsV8
 import com.example.model.FrequencyStage
 import com.example.model.FrontierMasteryPresetsV10
+import com.example.model.MoodAndPremiumPresetsV15
 import com.example.model.PackPrograms
 import com.example.model.ProgramCategory
 import com.example.model.SchoolAndStudyPresetsV13
@@ -756,7 +757,7 @@ object BuiltInBrainwavePrograms {
         )
     )
 
-    /** 26 klassische + 161 Packs/Vol. 3-6 + 6 Hermetische + 24 Vol. 7 + 32 Vol. 8 + 16 Vol. 9 + 36 Vol. 10 + 24 Vol. 11 + 28 Vol. 12 + 24 Vol. 13 + 24 Vol. 14 = 401. */
+    /** 26 klassische + 161 Packs/Vol. 3-6 + 6 Hermetische + 24 Vol. 7 + 32 Vol. 8 + 16 Vol. 9 + 36 Vol. 10 + 24 Vol. 11 + 28 Vol. 12 + 24 Vol. 13 + 24 Vol. 14 + 32 Vol. 15 = 433. */
     val all: List<BrainwavePreset> = classic +
         PackPrograms.ALL +
         HermeticPresetsV1.all +
@@ -767,5 +768,6 @@ object BuiltInBrainwavePrograms {
         CognitionAndIdeasPresetsV11.all +
         ChakraAndKundaliniPresetsV12.all +
         SchoolAndStudyPresetsV13.all +
-        WritingAndCodingPresetsV14.all
+        WritingAndCodingPresetsV14.all +
+        MoodAndPremiumPresetsV15.all
 }

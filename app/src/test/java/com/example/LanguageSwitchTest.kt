@@ -37,7 +37,7 @@ import org.robolectric.annotation.Config
  * ändert, wäre wertlos.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], qualifiers = "w360dp-h640dp-xhdpi")
+@Config(sdk = [36], qualifiers = "w360dp-h640dp-xhdpi")
 class LanguageSwitchTest {
 
     @get:Rule
@@ -133,8 +133,8 @@ class LanguageSwitchTest {
     }
 
     @Test
-    fun `alle 17 Kategorien haben englische Beschriftungen`() {
-        assertEquals(17, ProgramCategory.entries.size)
+    fun `alle 19 Kategorien haben englische Beschriftungen`() {
+        assertEquals(19, ProgramCategory.entries.size)
         for (k in ProgramCategory.entries) {
             assertTrue("${k.name}: englischer Name fehlt", k.label(Lang.EN).isNotBlank())
             assertTrue("${k.name}: englische Kurzform fehlt", k.short(Lang.EN).isNotBlank())

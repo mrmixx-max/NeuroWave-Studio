@@ -24,7 +24,7 @@ import org.robolectric.annotation.Config
  * Fallback des Parsers (unbekannter Enum-Name, Wertebegrenzung) fällt hier auf.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
+@Config(sdk = [36])
 class HermeticPresetImportTest {
 
     private data class Phase(val minutes: Int, val startHz: Float, val endHz: Float)

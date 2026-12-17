@@ -39,7 +39,7 @@ import org.robolectric.annotation.Config
  * Laeuft mit Robolectric auf der JVM, ohne Emulator.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], qualifiers = "w360dp-h1470dp-xhdpi")
+@Config(sdk = [36], qualifiers = "w360dp-h1470dp-xhdpi")
 class ExpansionPackStartTest {
 
     @get:Rule

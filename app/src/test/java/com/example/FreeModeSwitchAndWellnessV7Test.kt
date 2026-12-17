@@ -32,7 +32,7 @@ import java.io.File
  *    valid stages, and 100% ID parity with the Windows Rust mirror (`presets_wellness_v7.rs`).
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
+@Config(sdk = [36])
 class FreeModeSwitchAndWellnessV7Test {
 
     private fun createViewModel(): NeuroWaveViewModel =

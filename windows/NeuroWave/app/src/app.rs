@@ -237,7 +237,7 @@ impl NeuroWaveApp {
             let stages = p.stages.clone();
             let mut acc = 0.0f32;
             for (i, st) in stages.iter().enumerate() {
-                let dur = st.minutes as f32 * 60.0;
+                let dur = st.minutes.max(1) as f32 * 60.0;
                 if self.elapsed < acc + dur || i == stages.len() - 1 {
                     let local = ((self.elapsed - acc) / dur.max(1.0)).clamp(0.0, 1.0);
                     let shaped = st.ramp_curve.shape(local);
@@ -486,6 +486,8 @@ impl NeuroWaveApp {
             self.current_beat = self.settings.beat_hz;
             self.current_carrier = self.settings.carrier_hz;
             self.settings.timer.duration_minutes = p.total_minutes();
+            self.settings.timer.infinite = false;
+            self.settings.timer.ramp_enabled = false;
             self.elapsed = 0.0;
             self.stage_index = 0;
             self.bell_env = 0.0;
@@ -1907,7 +1909,11 @@ impl NeuroWaveApp {
                         .text(t.duration_minutes),
                 );
             });
-            ui.checkbox(&mut self.settings.timer.infinite, t.infinite);
+            if ui.checkbox(&mut self.settings.timer.infinite, t.infinite).changed()
+                && self.settings.timer.infinite
+            {
+                self.active_program = None;
+            }
             ui.separator();
             ui.add(
                 egui::Slider::new(&mut self.settings.timer.fade_in_seconds, 0..=30).text(t.fade_in),

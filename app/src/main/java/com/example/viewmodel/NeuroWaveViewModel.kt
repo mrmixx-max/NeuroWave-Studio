@@ -353,33 +353,50 @@ class NeuroWaveViewModel(application: Application) : AndroidViewModel(applicatio
                 .getOrDefault(EntrainmentMode.BINAURAL)
             val waveform = runCatching { CarrierWaveform.valueOf(initial.waveformName) }
                 .getOrDefault(CarrierWaveform.SINE)
+            var restoredIdleState = false
             _uiState.update { state ->
                 val shouldAutoShowGuide = !initial.onboardingCompleted && !launchedViaDeepLink
-                state.copy(
-                    beatHz = initial.beatHz.coerceIn(0.1f, 100f),
-                    carrierHz = initial.carrierHz.coerceIn(40f, 963f),
-                    mode = mode,
-                    lockUserMode = initial.lockUserMode,
-                    waveform = waveform,
-                    isochronicSoftness = initial.isochronicSoftness.coerceIn(0f, 1f),
-                    isochronicDutyCycle = initial.isochronicDutyCycle.coerceIn(0.2f, 0.8f),
-                    mixer = state.mixer.copy(
-                        toneVolume = initial.toneVolume.coerceIn(0f, 1f),
-                        ambientVolume = initial.ambientVolume.coerceIn(0f, 1f),
-                        crossfader = initial.crossfader.coerceIn(-1f, 1f)
-                    ),
-                    timerConfig = state.timerConfig.copy(
-                        durationMinutes = initial.timerMinutes.coerceIn(1, 180)
-                    ),
-                    favoriteIds = initial.favoriteIds,
-                    customSinglePresets = initial.customPresets,
-                    language = Lang.fromCode(initial.languageName),
-                    onboardingCompleted = initial.onboardingCompleted,
-                    showOnboardingGuide = if (shouldAutoShowGuide) true else state.showOnboardingGuide,
-                    onboardingStep = if (shouldAutoShowGuide) 0 else state.onboardingStep
-                )
+                val alreadyActive = state.activeProgram != null || launchedViaDeepLink
+                restoredIdleState = !alreadyActive
+                if (alreadyActive) {
+                    state.copy(
+                        favoriteIds = initial.favoriteIds,
+                        customSinglePresets = initial.customPresets,
+                        language = Lang.fromCode(initial.languageName),
+                        onboardingCompleted = initial.onboardingCompleted,
+                        lockUserMode = initial.lockUserMode,
+                        showOnboardingGuide = if (shouldAutoShowGuide) true else state.showOnboardingGuide,
+                        onboardingStep = if (shouldAutoShowGuide) 0 else state.onboardingStep
+                    )
+                } else {
+                    state.copy(
+                        beatHz = initial.beatHz.coerceIn(0.1f, 100f),
+                        carrierHz = initial.carrierHz.coerceIn(40f, 963f),
+                        mode = mode,
+                        lockUserMode = initial.lockUserMode,
+                        waveform = waveform,
+                        isochronicSoftness = initial.isochronicSoftness.coerceIn(0f, 1f),
+                        isochronicDutyCycle = initial.isochronicDutyCycle.coerceIn(0.2f, 0.8f),
+                        mixer = state.mixer.copy(
+                            toneVolume = initial.toneVolume.coerceIn(0f, 1f),
+                            ambientVolume = initial.ambientVolume.coerceIn(0f, 1f),
+                            crossfader = initial.crossfader.coerceIn(-1f, 1f)
+                        ),
+                        timerConfig = state.timerConfig.copy(
+                            durationMinutes = initial.timerMinutes.coerceIn(1, 180)
+                        ),
+                        favoriteIds = initial.favoriteIds,
+                        customSinglePresets = initial.customPresets,
+                        language = Lang.fromCode(initial.languageName),
+                        onboardingCompleted = initial.onboardingCompleted,
+                        showOnboardingGuide = if (shouldAutoShowGuide) true else state.showOnboardingGuide,
+                        onboardingStep = if (shouldAutoShowGuide) 0 else state.onboardingStep
+                    )
+                }
             }
-            pushToEngine()
+            if (restoredIdleState) {
+                pushToEngine()
+            }
 
             launch {
                 prefsRepo.preferencesFlow.collect { prefs ->
@@ -894,8 +911,8 @@ class NeuroWaveViewModel(application: Application) : AndroidViewModel(applicatio
                 snackbarMessage = "Programm „${program.name}“ geladen (${program.totalDurationMinutes} Min)"
             )
         }
-        AudioEngine.resetTimer()
         pushToEngine()
+        AudioEngine.resetTimer()
         scheduleSave()
         if (autoPlay) {
             val ctx = getApplication<Application>().applicationContext

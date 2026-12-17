@@ -19,6 +19,7 @@ mod presets_frontier_v10;
 mod presets_hermetic_v1;
 mod presets_imperial_v9;
 mod presets_mastery_v8;
+mod presets_mood_premium_v15;
 mod presets_school_study_v13;
 mod presets_v3_data;
 mod presets_v4_data;

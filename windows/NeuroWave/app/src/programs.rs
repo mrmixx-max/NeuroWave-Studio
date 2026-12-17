@@ -545,6 +545,7 @@ pub fn builtin_programs() -> Vec<BrainwavePreset> {
     v.extend(crate::presets_chakra_kundalini_v12::chakra_and_kundalini_presets_v12());
     v.extend(crate::presets_school_study_v13::school_and_study_presets_v13());
     v.extend(crate::presets_writing_coding_v14::writing_and_coding_presets_v14());
+    v.extend(crate::presets_mood_premium_v15::mood_and_premium_presets_v15());
 
     v
 }
@@ -682,10 +683,10 @@ mod tests {
     use super::*;
     use std::collections::HashSet;
 
-    /// Die App muss genau 401 Programme ausliefern: 26 + 38 + 23 + 30 + 30 + 40 + 6 + 24 + 32 + 16 + 36 + 24 + 28 + 24 + 24.
+    /// Die App muss genau 433 Programme ausliefern: 26 + 38 + 23 + 30 + 30 + 40 + 6 + 24 + 32 + 16 + 36 + 24 + 28 + 24 + 24 + 32.
     /// Entspricht der Android-Fassung (BuiltInBrainwavePrograms.all).
     #[test]
-    fn genau_401_programme() {
+    fn genau_433_programme() {
         let alle = builtin_programs();
         let ids: HashSet<_> = alle.iter().map(|p| p.id.clone()).collect();
         assert_eq!(
@@ -693,12 +694,12 @@ mod tests {
             alle.len(),
             "doppelte Kennungen in builtin_programs()"
         );
-        assert_eq!(alle.len(), 401, "erwartet 401 Programme, gefunden {}", alle.len());
+        assert_eq!(alle.len(), 433, "erwartet 433 Programme, gefunden {}", alle.len());
     }
 
-    /// 26 klassische + 38 Expansion Packs + 23 Vol. 3 + 30 Vol. 4 + 30 Vol. 5 + 40 Vol. 6 + 6 Hermetische + 24 Vol. 7 + 32 Vol. 8 + 16 Vol. 9 + 36 Vol. 10 + 24 Vol. 11 + 28 Vol. 12 + 24 Vol. 13 + 24 Vol. 14.
+    /// 26 klassische + 38 Expansion Packs + 23 Vol. 3 + 30 Vol. 4 + 30 Vol. 5 + 40 Vol. 6 + 6 Hermetische + 24 Vol. 7 + 32 Vol. 8 + 16 Vol. 9 + 36 Vol. 10 + 24 Vol. 11 + 28 Vol. 12 + 24 Vol. 13 + 24 Vol. 14 + 32 Vol. 15.
     #[test]
-    fn aufteilung_alle_volumes_bis_v14() {
+    fn aufteilung_alle_volumes_bis_v15() {
         let packs = crate::packs::expansion_packs();
         assert_eq!(packs.len(), 38, "Expansion Packs");
         let v3 = crate::presets_v3_data::neuro_presets_v3();
@@ -782,6 +783,13 @@ mod tests {
             12,
             "Vol. 14 Programmieren / Focus"
         );
+        let v15 = crate::presets_mood_premium_v15::mood_and_premium_presets_v15();
+        assert_eq!(v15.len(), 32, "Vol. 15 Gute Laune & Premium-Suites");
+        assert_eq!(
+            v15.iter().filter(|p| p.category == ProgramCategory::Mood).count(),
+            16,
+            "Vol. 15 Gute Laune / Mood"
+        );
         assert_eq!(
             builtin_programs().len()
                 - packs.len()
@@ -797,7 +805,8 @@ mod tests {
                 - v11.len()
                 - v12.len()
                 - v13.len()
-                - v14.len(),
+                - v14.len()
+                - v15.len(),
             26,
             "klassische Programme"
         );

@@ -238,9 +238,9 @@ object AudioEngine {
 
         val old = paramsRef.getAndSet(newParams)
         val totalSec = computeTotalSeconds(newParams)
-        if (!running.get()) {
-            val stagesChanged = old.activeStages != newParams.activeStages
-            val durationChanged = old.timerConfig.durationMinutes != newParams.timerConfig.durationMinutes
+        val stagesChanged = old.activeStages != newParams.activeStages
+        val durationChanged = old.timerConfig.durationMinutes != newParams.timerConfig.durationMinutes
+        if (!running.get() || stagesChanged) {
             if (stagesChanged) {
                 sessionElapsedSec = 0.0
             }
@@ -253,15 +253,17 @@ object AudioEngine {
             val previewBeat = firstStage?.startBeatHz ?: newParams.beatHz
             val previewCarrier = firstStage?.carrierHz ?: newParams.carrierHz
             _status.value = _status.value.copy(
+                elapsedSeconds = if (stagesChanged) 0L else _status.value.elapsedSeconds,
                 remainingSeconds = resetRemaining,
                 totalDurationSeconds = totalSec,
                 isInfinite = newParams.timerConfig.isInfinite && newParams.activeStages.isEmpty(),
+                sessionCompleted = if (stagesChanged) false else _status.value.sessionCompleted,
                 activeBeatHz = previewBeat,
                 activeCarrierHz = previewCarrier,
                 activeStageIndex = 0,
                 totalStages = newParams.activeStages.size,
                 activeStageLabel = firstStage?.label.orEmpty(),
-                activeStageRemainingSeconds = (firstStage?.durationMinutes?.toLong() ?: 0L) * 60L
+                activeStageRemainingSeconds = (firstStage?.durationMinutes?.coerceAtLeast(1)?.toLong() ?: 0L) * 60L
             )
             _oscilloscope.value = _oscilloscope.value.copy(
                 activeBeatHz = previewBeat,
@@ -277,16 +279,24 @@ object AudioEngine {
         val p = paramsRef.get()
         val total = computeTotalSeconds(p)
         val firstStage = p.activeStages.firstOrNull()
+        val firstBeat = firstStage?.startBeatHz ?: p.beatHz
+        val firstCarrier = firstStage?.carrierHz ?: p.carrierHz
         _status.value = _status.value.copy(
             elapsedSeconds = 0L,
             remainingSeconds = total,
             totalDurationSeconds = total,
             isInfinite = p.timerConfig.isInfinite && p.activeStages.isEmpty(),
+            activeBeatHz = firstBeat,
+            activeCarrierHz = firstCarrier,
             sessionCompleted = false,
             activeStageIndex = 0,
             totalStages = p.activeStages.size,
             activeStageLabel = firstStage?.label.orEmpty(),
-            activeStageRemainingSeconds = (firstStage?.durationMinutes?.toLong() ?: 0L) * 60L
+            activeStageRemainingSeconds = (firstStage?.durationMinutes?.coerceAtLeast(1)?.toLong() ?: 0L) * 60L
+        )
+        _oscilloscope.value = _oscilloscope.value.copy(
+            activeBeatHz = firstBeat,
+            activeCarrierHz = firstCarrier
         )
     }
 

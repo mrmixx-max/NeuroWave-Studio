@@ -625,7 +625,7 @@ impl BrainwavePreset {
     }
 
     pub fn total_minutes(&self) -> u32 {
-        self.stages.iter().map(|s| s.minutes).sum::<u32>().max(1)
+        self.stages.iter().map(|s| s.minutes.max(1)).sum::<u32>().max(1)
     }
 
     pub fn frequency_summary(&self, lang: Lang) -> String {

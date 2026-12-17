@@ -23,12 +23,12 @@ import org.junit.Test
 class PackProgramsConversionTest {
 
     @Test
-    fun `die Bibliothek enthaelt 401 Programme`() {
-        assertEquals(401, BuiltInBrainwavePrograms.all.size)
+    fun `die Bibliothek enthaelt 433 Programme`() {
+        assertEquals(433, BuiltInBrainwavePrograms.all.size)
     }
 
     @Test
-    fun `alle Volumes zusammen ergeben 401`() {
+    fun `alle Volumes zusammen ergeben 433`() {
         assertEquals(26, BuiltInBrainwavePrograms.classic.size)
         assertEquals(161, PackPrograms.ALL.size)
         assertEquals(6, HermeticPresetsV1.all.size)
@@ -40,6 +40,7 @@ class PackProgramsConversionTest {
         assertEquals(28, com.example.model.ChakraAndKundaliniPresetsV12.all.size)
         assertEquals(24, com.example.model.SchoolAndStudyPresetsV13.all.size)
         assertEquals(24, com.example.model.WritingAndCodingPresetsV14.all.size)
+        assertEquals(32, com.example.model.MoodAndPremiumPresetsV15.all.size)
         assertEquals(
             BuiltInBrainwavePrograms.classic.size +
                 PackPrograms.ALL.size +
@@ -51,7 +52,8 @@ class PackProgramsConversionTest {
                 com.example.model.CognitionAndIdeasPresetsV11.all.size +
                 com.example.model.ChakraAndKundaliniPresetsV12.all.size +
                 com.example.model.SchoolAndStudyPresetsV13.all.size +
-                com.example.model.WritingAndCodingPresetsV14.all.size,
+                com.example.model.WritingAndCodingPresetsV14.all.size +
+                com.example.model.MoodAndPremiumPresetsV15.all.size,
             BuiltInBrainwavePrograms.all.size
         )
     }
