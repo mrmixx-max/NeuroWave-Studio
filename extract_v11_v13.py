@@ -2,7 +2,7 @@ import re, os, json
 
 scratch = os.path.join(os.environ.get('LOCALAPPDATA', '/tmp'), 'hermes', 'profiles', 'android-forge', 'cache', 'scratch')
 
-# Alle Preset-Vols (V7-V14) (.kt)
+# Alle Preset-Vols (V7-V15) (.kt)
 files = {
     'v7': 'C:/Users/webma/output/NeuroWave-Studio-fresh/app/src/main/java/com/example/model/WellnessAndSignaturePresetsV7.kt',
     'v8': 'C:/Users/webma/output/NeuroWave-Studio-fresh/app/src/main/java/com/example/model/EverydayMasteryPresetsV8.kt',
@@ -12,6 +12,7 @@ files = {
     'v12': 'C:/Users/webma/output/NeuroWave-Studio-fresh/app/src/main/java/com/example/model/ChakraAndKundaliniPresetsV12.kt',
     'v13': 'C:/Users/webma/output/NeuroWave-Studio-fresh/app/src/main/java/com/example/model/SchoolAndStudyPresetsV13.kt',
     'v14': 'C:/Users/webma/output/NeuroWave-Studio-fresh/app/src/main/java/com/example/model/WritingAndCodingPresetsV14.kt',
+    'v15': 'C:/Users/webma/output/NeuroWave-Studio-fresh/app/src/main/java/com/example/model/MoodAndPremiumPresetsV15.kt',
 }
 
 def extract_presets_from_kt(filepath):
@@ -94,6 +95,7 @@ all_files = [
     os.path.join(scratch, 'presets_v12.json'),
     os.path.join(scratch, 'presets_v13.json'),
     os.path.join(scratch, 'presets_v14.json'),
+    os.path.join(scratch, 'presets_v15.json'),
 ]
 all_presets = []
 for fp in all_files:
