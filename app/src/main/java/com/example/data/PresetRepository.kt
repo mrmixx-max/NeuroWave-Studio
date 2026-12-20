@@ -6,11 +6,13 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.example.model.AlteredAndTherapyPresetsV16
 import com.example.model.BrainwavePreset
 import com.example.model.ChakraAndKundaliniPresetsV12
 import com.example.model.CognitionAndIdeasPresetsV11
 import com.example.model.DefaultAmbientSound
 import com.example.model.DivineAndExecutivePresetsV9
+import com.example.model.EliteOperationsPresetsV20
 import com.example.model.EntrainmentMode
 import com.example.model.HermeticPresetsV1
 import com.example.model.EverydayMasteryPresetsV8
@@ -18,8 +20,15 @@ import com.example.model.FrequencyStage
 import com.example.model.FrontierMasteryPresetsV10
 import com.example.model.MoodAndPremiumPresetsV15
 import com.example.model.PackPrograms
+import com.example.model.PrecisionMasteryPresetsV19
+import com.example.model.ProfessionalMasteryPresetsV17
 import com.example.model.ProgramCategory
 import com.example.model.SchoolAndStudyPresetsV13
+import com.example.model.SpecialistPresetsV18
+import com.example.model.UniqueExpeditionsPresetsV21
+import com.example.model.UniqueArchitecturesPresetsV22
+import com.example.model.UniquePhenomenaPresetsV23
+import com.example.model.UniqueWorldsPresetsV24
 import com.example.model.WritingAndCodingPresetsV14
 import com.example.model.WellnessAndSignaturePresetsV7
 import kotlinx.coroutines.flow.Flow
@@ -757,7 +766,7 @@ object BuiltInBrainwavePrograms {
         )
     )
 
-    /** 26 klassische + 161 Packs/Vol. 3-6 + 6 Hermetische + 24 Vol. 7 + 32 Vol. 8 + 16 Vol. 9 + 36 Vol. 10 + 24 Vol. 11 + 28 Vol. 12 + 24 Vol. 13 + 24 Vol. 14 + 32 Vol. 15 = 433. */
+    /** 26 klassische + 161 Packs/Vol. 3-6 + 6 Hermetische + 24 Vol. 7 + 32 Vol. 8 + 16 Vol. 9 + 36 Vol. 10 + 24 Vol. 11 + 28 Vol. 12 + 24 Vol. 13 + 24 Vol. 14 + 32 Vol. 15 + 36 Vol. 16 + 32 Vol. 17 + 32 Vol. 18 + 32 Vol. 19 + 35 Vol. 20 + 36 Vol. 21 + 36 Vol. 22 + 38 Vol. 23 + 40 Vol. 24 = 750. */
     val all: List<BrainwavePreset> = classic +
         PackPrograms.ALL +
         HermeticPresetsV1.all +
@@ -769,5 +778,14 @@ object BuiltInBrainwavePrograms {
         ChakraAndKundaliniPresetsV12.all +
         SchoolAndStudyPresetsV13.all +
         WritingAndCodingPresetsV14.all +
-        MoodAndPremiumPresetsV15.all
+        MoodAndPremiumPresetsV15.all +
+        AlteredAndTherapyPresetsV16.all +
+        ProfessionalMasteryPresetsV17.all +
+        SpecialistPresetsV18.all +
+        PrecisionMasteryPresetsV19.all +
+        EliteOperationsPresetsV20.all +
+        UniqueExpeditionsPresetsV21.all +
+        UniqueArchitecturesPresetsV22.all +
+        UniquePhenomenaPresetsV23.all +
+        UniqueWorldsPresetsV24.all
 }

@@ -1,8 +1,10 @@
 package com.example
 
+import com.example.model.AlteredAndTherapyPresetsV16
 import com.example.model.ChakraAndKundaliniPresetsV12
 import com.example.model.CognitionAndIdeasPresetsV11
 import com.example.model.DivineAndExecutivePresetsV9
+import com.example.model.EliteOperationsPresetsV20
 import com.example.model.EverydayMasteryPresetsV8
 import com.example.model.FrontierMasteryPresetsV10
 import com.example.model.HermeticPresetsV1
@@ -21,6 +23,13 @@ import com.example.audio.PresetsV4Data
 import com.example.audio.PresetsV5Data
 import com.example.data.BuiltInBrainwavePrograms
 import com.example.model.PackPrograms
+import com.example.model.PrecisionMasteryPresetsV19
+import com.example.model.ProfessionalMasteryPresetsV17
+import com.example.model.SpecialistPresetsV18
+import com.example.model.UniqueExpeditionsPresetsV21
+import com.example.model.UniqueArchitecturesPresetsV22
+import com.example.model.UniquePhenomenaPresetsV23
+import com.example.model.UniqueWorldsPresetsV24
 import com.example.model.LunarSightCatalog
 import com.example.viewmodel.NeuroWaveViewModel
 import org.junit.Assert.assertEquals
@@ -44,8 +53,8 @@ import org.robolectric.annotation.Config
 class PresetInventoryTest {
 
     @Test
-    fun `die Bibliothek fuehrt alle 433 Programme`() {
-        assertEquals(433, BuiltInBrainwavePrograms.all.size)
+    fun `die Bibliothek fuehrt alle 750 Programme`() {
+        assertEquals(750, BuiltInBrainwavePrograms.all.size)
         assertEquals(26, BuiltInBrainwavePrograms.classic.size)
         assertEquals(161, PackPrograms.ALL.size)
         assertEquals(6, HermeticPresetsV1.all.size)
@@ -71,6 +80,60 @@ class PresetInventoryTest {
         assertEquals(12, WritingAndCodingPresetsV14.all.count { it.category == ProgramCategory.FOCUS })
         assertEquals(32, MoodAndPremiumPresetsV15.all.size)
         assertEquals(16, MoodAndPremiumPresetsV15.all.count { it.category == ProgramCategory.MOOD })
+        assertEquals(36, AlteredAndTherapyPresetsV16.all.size)
+        assertEquals(18, AlteredAndTherapyPresetsV16.all.count { it.category == ProgramCategory.ALCHEMIE })
+        assertEquals(18, AlteredAndTherapyPresetsV16.all.count { it.category == ProgramCategory.THERAPIE })
+        assertEquals(32, ProfessionalMasteryPresetsV17.all.size)
+        assertEquals(6, ProfessionalMasteryPresetsV17.all.count { it.category == ProgramCategory.FOCUS })
+        assertEquals(32, SpecialistPresetsV18.all.size)
+        assertEquals(4, SpecialistPresetsV18.all.count { it.category == ProgramCategory.THERAPIE })
+        assertEquals(3, SpecialistPresetsV18.all.count { it.category == ProgramCategory.EXECUTIVE })
+        assertEquals(2, SpecialistPresetsV18.all.count { it.category == ProgramCategory.HEALTH })
+        assertEquals(32, PrecisionMasteryPresetsV19.all.size)
+        assertEquals(4, PrecisionMasteryPresetsV19.all.count { it.category == ProgramCategory.DIGITAL_DETOX })
+        assertEquals(4, PrecisionMasteryPresetsV19.all.count { it.category == ProgramCategory.SOVEREIGN })
+        assertEquals(3, PrecisionMasteryPresetsV19.all.count { it.category == ProgramCategory.DEPTH })
+        assertEquals(3, PrecisionMasteryPresetsV19.all.count { it.category == ProgramCategory.EXECUTIVE })
+        assertEquals(2, PrecisionMasteryPresetsV19.all.count { it.category == ProgramCategory.HEALTH })
+        assertEquals(35, EliteOperationsPresetsV20.all.size)
+        assertEquals(4, EliteOperationsPresetsV20.all.count { it.category == ProgramCategory.MEDITATION })
+        assertEquals(3, EliteOperationsPresetsV20.all.count { it.category == ProgramCategory.EXECUTIVE })
+        assertEquals(2, EliteOperationsPresetsV20.all.count { it.category == ProgramCategory.HEALTH })
+        assertEquals(2, EliteOperationsPresetsV20.all.count { it.category == ProgramCategory.DIGITAL_DETOX })
+        assertEquals(1, EliteOperationsPresetsV20.all.count { it.category == ProgramCategory.THERAPIE })
+        assertEquals(36, UniqueExpeditionsPresetsV21.all.size)
+        assertEquals(4, UniqueExpeditionsPresetsV21.all.count { it.category == ProgramCategory.FRONTIER })
+        assertEquals(4, UniqueExpeditionsPresetsV21.all.count { it.category == ProgramCategory.GOETTLICH })
+        assertEquals(3, UniqueExpeditionsPresetsV21.all.count { it.category == ProgramCategory.ALCHEMIE })
+        assertEquals(2, UniqueExpeditionsPresetsV21.all.count { it.category == ProgramCategory.CHAKRA })
+        assertEquals(1, UniqueExpeditionsPresetsV21.all.count { it.category == ProgramCategory.HEALTH })
+        assertEquals(2, UniqueExpeditionsPresetsV21.all.count { it.category == ProgramCategory.DIGITAL_DETOX })
+        assertEquals(1, UniqueExpeditionsPresetsV21.all.count { it.category == ProgramCategory.THERAPIE })
+        assertEquals(36, UniqueArchitecturesPresetsV22.all.size)
+        assertEquals(3, UniqueArchitecturesPresetsV22.all.count { it.category == ProgramCategory.FRONTIER })
+        assertEquals(3, UniqueArchitecturesPresetsV22.all.count { it.category == ProgramCategory.GOETTLICH })
+        assertEquals(3, UniqueArchitecturesPresetsV22.all.count { it.category == ProgramCategory.ALCHEMIE })
+        assertEquals(2, UniqueArchitecturesPresetsV22.all.count { it.category == ProgramCategory.CHAKRA })
+        assertEquals(1, UniqueArchitecturesPresetsV22.all.count { it.category == ProgramCategory.HEALTH })
+        assertEquals(2, UniqueArchitecturesPresetsV22.all.count { it.category == ProgramCategory.DIGITAL_DETOX })
+        assertEquals(2, UniqueArchitecturesPresetsV22.all.count { it.category == ProgramCategory.THERAPIE })
+        assertEquals(38, UniquePhenomenaPresetsV23.all.size)
+        assertEquals(3, UniquePhenomenaPresetsV23.all.count { it.category == ProgramCategory.FRONTIER })
+        assertEquals(3, UniquePhenomenaPresetsV23.all.count { it.category == ProgramCategory.GOETTLICH })
+        assertEquals(3, UniquePhenomenaPresetsV23.all.count { it.category == ProgramCategory.ALCHEMIE })
+        assertEquals(2, UniquePhenomenaPresetsV23.all.count { it.category == ProgramCategory.CHAKRA })
+        assertEquals(2, UniquePhenomenaPresetsV23.all.count { it.category == ProgramCategory.HEALTH })
+        assertEquals(2, UniquePhenomenaPresetsV23.all.count { it.category == ProgramCategory.DIGITAL_DETOX })
+        assertEquals(2, UniquePhenomenaPresetsV23.all.count { it.category == ProgramCategory.THERAPIE })
+        assertEquals(40, UniqueWorldsPresetsV24.all.size)
+        assertEquals(3, UniqueWorldsPresetsV24.all.count { it.category == ProgramCategory.FRONTIER })
+        assertEquals(3, UniqueWorldsPresetsV24.all.count { it.category == ProgramCategory.GOETTLICH })
+        assertEquals(3, UniqueWorldsPresetsV24.all.count { it.category == ProgramCategory.ALCHEMIE })
+        assertEquals(2, UniqueWorldsPresetsV24.all.count { it.category == ProgramCategory.CHAKRA })
+        assertEquals(2, UniqueWorldsPresetsV24.all.count { it.category == ProgramCategory.HEALTH })
+        assertEquals(2, UniqueWorldsPresetsV24.all.count { it.category == ProgramCategory.DIGITAL_DETOX })
+        assertEquals(2, UniqueWorldsPresetsV24.all.count { it.category == ProgramCategory.THERAPIE })
+        assertEquals(1, UniqueWorldsPresetsV24.all.count { it.category == ProgramCategory.EXECUTIVE })
         // Die Aggregation muss die Summe sein, nicht nur ein Teil
         assertEquals(
             BuiltInBrainwavePrograms.classic.size +
@@ -84,7 +147,16 @@ class PresetInventoryTest {
                 ChakraAndKundaliniPresetsV12.all.size +
                 SchoolAndStudyPresetsV13.all.size +
                 WritingAndCodingPresetsV14.all.size +
-                MoodAndPremiumPresetsV15.all.size,
+                MoodAndPremiumPresetsV15.all.size +
+                AlteredAndTherapyPresetsV16.all.size +
+                ProfessionalMasteryPresetsV17.all.size +
+                SpecialistPresetsV18.all.size +
+                PrecisionMasteryPresetsV19.all.size +
+                EliteOperationsPresetsV20.all.size +
+                UniqueExpeditionsPresetsV21.all.size +
+                UniqueArchitecturesPresetsV22.all.size +
+                UniquePhenomenaPresetsV23.all.size +
+                UniqueWorldsPresetsV24.all.size,
             BuiltInBrainwavePrograms.all.size
         )
     }
@@ -136,17 +208,19 @@ class PresetInventoryTest {
     }
 
     @Test
-    fun `die 19 Kategorien sind alle belegt`() {
+    fun `die 21 Kategorien sind alle belegt`() {
         val kategorien = BuiltInBrainwavePrograms.all.map { it.category }.toSet()
-        assertEquals("Nicht alle Kategorien haben Programme", 19, kategorien.size)
+        assertEquals("Nicht alle Kategorien haben Programme", 21, kategorien.size)
         assertTrue("Rubrik Gesundheit fehlt", ProgramCategory.HEALTH in kategorien)
         assertTrue("Rubrik Digital Detox fehlt", ProgramCategory.DIGITAL_DETOX in kategorien)
         assertTrue("Rubrik Frontier fehlt", ProgramCategory.FRONTIER in kategorien)
         assertTrue("Rubrik Chakren & Kundalini fehlt", ProgramCategory.CHAKRA in kategorien)
+        assertTrue("Rubrik Bewusstseins-Alchemie fehlt", ProgramCategory.ALCHEMIE in kategorien)
+        assertTrue("Rubrik Psychotherapie fehlt", ProgramCategory.THERAPIE in kategorien)
     }
 
     @Test
-    fun `das ViewModel liefert alle 433 an die Oberflaeche`() {
+    fun `das ViewModel liefert alle 750 an die Oberflaeche`() {
         // Der eigentliche Beweis: nicht was im Code steht, sondern was
         // die Bibliothek tatsächlich zu sehen bekommt.
         val model = NeuroWaveViewModel(
@@ -155,27 +229,29 @@ class PresetInventoryTest {
         val zustand = model.uiState.value
         assertEquals(
             "Die Bibliothek zeigt nicht alle Programme",
-            433, zustand.allPrograms.size
+            750, zustand.allPrograms.size
         )
         assertEquals(
             "Der Filter 'Alle' zeigt nicht alle Programme",
-            433, zustand.filteredPrograms.size
+            750, zustand.filteredPrograms.size
         )
     }
 
     @Test
-    fun `jede der 19 Kategorien hat mindestens ein Programm`() {
+    fun `jede der 21 Kategorien hat mindestens ein Programm`() {
         val jeKategorie = BuiltInBrainwavePrograms.all.groupingBy { it.category }.eachCount()
-        assertEquals(19, jeKategorie.size)
-        assertEquals(20, jeKategorie[ProgramCategory.HEALTH])
-        assertEquals(8, jeKategorie[ProgramCategory.DIGITAL_DETOX])
-        assertEquals(49, jeKategorie[ProgramCategory.GOETTLICH])
-        assertEquals(27, jeKategorie[ProgramCategory.EXECUTIVE])
-        assertEquals(24, jeKategorie[ProgramCategory.FRONTIER])
-        assertEquals(28, jeKategorie[ProgramCategory.CHAKRA])
+        assertEquals(21, jeKategorie.size)
+        assertEquals(35, jeKategorie[ProgramCategory.HEALTH])
+        assertEquals(22, jeKategorie[ProgramCategory.DIGITAL_DETOX])
+        assertEquals(62, jeKategorie[ProgramCategory.GOETTLICH])
+        assertEquals(40, jeKategorie[ProgramCategory.EXECUTIVE])
+        assertEquals(37, jeKategorie[ProgramCategory.FRONTIER])
+        assertEquals(36, jeKategorie[ProgramCategory.CHAKRA])
+        assertEquals(30, jeKategorie[ProgramCategory.ALCHEMIE])
+        assertEquals(30, jeKategorie[ProgramCategory.THERAPIE])
         val leer = jeKategorie.filterValues { it == 0 }
         assertTrue("Leere Kategorien: $leer", leer.isEmpty())
-        // Und die Summe muss wieder 433 ergeben
-        assertEquals(433, jeKategorie.values.sum())
+        // Und die Summe muss wieder 750 ergeben
+        assertEquals(750, jeKategorie.values.sum())
     }
 }

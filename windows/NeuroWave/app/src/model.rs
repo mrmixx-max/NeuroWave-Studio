@@ -358,10 +358,14 @@ pub enum ProgramCategory {
     Frontier,
     /// Chakren & Kundalini (Vol. 12 — 7 Haupt-Chakren, Nadis & Energie-Balance).
     Chakra,
+    /// Bewusstseins-Alchemie & rein akustische Emulation (Vol. 16).
+    AlteredStates,
+    /// Psychotherapie & Innere Arbeit — begleitende akustische Unterstützung (Vol. 16).
+    Therapy,
 }
 
 impl ProgramCategory {
-    pub const ALL: [ProgramCategory; 19] = [
+    pub const ALL: [ProgramCategory; 21] = [
         ProgramCategory::Executive,
         ProgramCategory::Cognition,
         ProgramCategory::Energy,
@@ -381,6 +385,8 @@ impl ProgramCategory {
         ProgramCategory::Goettlich,
         ProgramCategory::Frontier,
         ProgramCategory::Chakra,
+        ProgramCategory::AlteredStates,
+        ProgramCategory::Therapy,
     ];
 
     pub fn short(self, lang: Lang) -> &'static str {
@@ -405,6 +411,8 @@ impl ProgramCategory {
                 ProgramCategory::Goettlich => "Göttlich",
                 ProgramCategory::Frontier => "Frontier",
                 ProgramCategory::Chakra => "Chakren",
+                ProgramCategory::AlteredStates => "Alchemie",
+                ProgramCategory::Therapy => "Therapie",
             },
             Lang::En => match self {
                 ProgramCategory::Executive => "Executive",
@@ -426,6 +434,8 @@ impl ProgramCategory {
                 ProgramCategory::Goettlich => "Divine",
                 ProgramCategory::Frontier => "Frontier",
                 ProgramCategory::Chakra => "Chakras",
+                ProgramCategory::AlteredStates => "Altered",
+                ProgramCategory::Therapy => "Therapy",
             },
         }
     }
@@ -451,6 +461,8 @@ impl ProgramCategory {
             ProgramCategory::Goettlich => Color32::from_rgb(0xF5, 0xC9, 0x7B),
             ProgramCategory::Frontier => Color32::from_rgb(0x00, 0xE5, 0xFF),
             ProgramCategory::Chakra => Color32::from_rgb(0xE0, 0x56, 0xFD),
+            ProgramCategory::AlteredStates => Color32::from_rgb(0xC0, 0x84, 0xFC),
+            ProgramCategory::Therapy => Color32::from_rgb(0x2D, 0xD4, 0xBF),
         }
     }
 }

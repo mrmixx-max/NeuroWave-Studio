@@ -23,12 +23,12 @@ import org.junit.Test
 class PackProgramsConversionTest {
 
     @Test
-    fun `die Bibliothek enthaelt 433 Programme`() {
-        assertEquals(433, BuiltInBrainwavePrograms.all.size)
+    fun `die Bibliothek enthaelt 750 Programme`() {
+        assertEquals(750, BuiltInBrainwavePrograms.all.size)
     }
 
     @Test
-    fun `alle Volumes zusammen ergeben 433`() {
+    fun `alle Volumes zusammen ergeben 750`() {
         assertEquals(26, BuiltInBrainwavePrograms.classic.size)
         assertEquals(161, PackPrograms.ALL.size)
         assertEquals(6, HermeticPresetsV1.all.size)
@@ -41,6 +41,15 @@ class PackProgramsConversionTest {
         assertEquals(24, com.example.model.SchoolAndStudyPresetsV13.all.size)
         assertEquals(24, com.example.model.WritingAndCodingPresetsV14.all.size)
         assertEquals(32, com.example.model.MoodAndPremiumPresetsV15.all.size)
+        assertEquals(36, com.example.model.AlteredAndTherapyPresetsV16.all.size)
+        assertEquals(32, com.example.model.ProfessionalMasteryPresetsV17.all.size)
+        assertEquals(32, com.example.model.SpecialistPresetsV18.all.size)
+        assertEquals(32, com.example.model.PrecisionMasteryPresetsV19.all.size)
+        assertEquals(35, com.example.model.EliteOperationsPresetsV20.all.size)
+        assertEquals(36, com.example.model.UniqueExpeditionsPresetsV21.all.size)
+        assertEquals(36, com.example.model.UniqueArchitecturesPresetsV22.all.size)
+        assertEquals(38, com.example.model.UniquePhenomenaPresetsV23.all.size)
+        assertEquals(40, com.example.model.UniqueWorldsPresetsV24.all.size)
         assertEquals(
             BuiltInBrainwavePrograms.classic.size +
                 PackPrograms.ALL.size +
@@ -53,7 +62,16 @@ class PackProgramsConversionTest {
                 com.example.model.ChakraAndKundaliniPresetsV12.all.size +
                 com.example.model.SchoolAndStudyPresetsV13.all.size +
                 com.example.model.WritingAndCodingPresetsV14.all.size +
-                com.example.model.MoodAndPremiumPresetsV15.all.size,
+                com.example.model.MoodAndPremiumPresetsV15.all.size +
+                com.example.model.AlteredAndTherapyPresetsV16.all.size +
+                com.example.model.ProfessionalMasteryPresetsV17.all.size +
+                com.example.model.SpecialistPresetsV18.all.size +
+                com.example.model.PrecisionMasteryPresetsV19.all.size +
+                com.example.model.EliteOperationsPresetsV20.all.size +
+                com.example.model.UniqueExpeditionsPresetsV21.all.size +
+                com.example.model.UniqueArchitecturesPresetsV22.all.size +
+                com.example.model.UniquePhenomenaPresetsV23.all.size +
+                com.example.model.UniqueWorldsPresetsV24.all.size,
             BuiltInBrainwavePrograms.all.size
         )
     }
@@ -142,11 +160,11 @@ class PackProgramsConversionTest {
             ProgramCategory.SOVEREIGN, ProgramCategory.FOCUS, ProgramCategory.LEARNING,
             ProgramCategory.DEPTH, ProgramCategory.CREATIVITY, ProgramCategory.EQUILIBRIUM,
             ProgramCategory.FLOW, ProgramCategory.GOETTLICH, ProgramCategory.FRONTIER,
-            ProgramCategory.CHAKRA
+            ProgramCategory.CHAKRA, ProgramCategory.ALCHEMIE, ProgramCategory.THERAPIE
         )) {
             assertTrue("Pack-Kategorie ohne Programme: $kategorie", kategorie in belegt)
         }
-        assertEquals(19, ProgramCategory.entries.size)
+        assertEquals(21, ProgramCategory.entries.size)
     }
 
     @Test

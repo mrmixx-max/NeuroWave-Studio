@@ -133,8 +133,8 @@ class LanguageSwitchTest {
     }
 
     @Test
-    fun `alle 19 Kategorien haben englische Beschriftungen`() {
-        assertEquals(19, ProgramCategory.entries.size)
+    fun `alle 21 Kategorien haben englische Beschriftungen`() {
+        assertEquals(21, ProgramCategory.entries.size)
         for (k in ProgramCategory.entries) {
             assertTrue("${k.name}: englischer Name fehlt", k.label(Lang.EN).isNotBlank())
             assertTrue("${k.name}: englische Kurzform fehlt", k.short(Lang.EN).isNotBlank())

@@ -546,6 +546,15 @@ pub fn builtin_programs() -> Vec<BrainwavePreset> {
     v.extend(crate::presets_school_study_v13::school_and_study_presets_v13());
     v.extend(crate::presets_writing_coding_v14::writing_and_coding_presets_v14());
     v.extend(crate::presets_mood_premium_v15::mood_and_premium_presets_v15());
+    v.extend(crate::presets_altered_therapy_v16::altered_and_therapy_presets_v16());
+    v.extend(crate::presets_professional_v17::professional_mastery_presets_v17());
+    v.extend(crate::presets_specialist_v18::specialist_presets_v18());
+    v.extend(crate::presets_precision_v19::precision_mastery_presets_v19());
+    v.extend(crate::presets_elite_v20::elite_operations_presets_v20());
+    v.extend(crate::presets_unique_v21::unique_expeditions_presets_v21());
+    v.extend(crate::presets_unique_v22::unique_architectures_presets_v22());
+    v.extend(crate::presets_unique_v23::unique_phenomena_presets_v23());
+    v.extend(crate::presets_unique_v24::unique_worlds_presets_v24());
 
     v
 }
@@ -683,10 +692,10 @@ mod tests {
     use super::*;
     use std::collections::HashSet;
 
-    /// Die App muss genau 433 Programme ausliefern: 26 + 38 + 23 + 30 + 30 + 40 + 6 + 24 + 32 + 16 + 36 + 24 + 28 + 24 + 24 + 32.
+    /// Die App muss genau 750 Programme ausliefern: 26 + 38 + 23 + 30 + 30 + 40 + 6 + 24 + 32 + 16 + 36 + 24 + 28 + 24 + 24 + 32 + 36 + 32 + 32 + 32 + 35 + 36 + 36 + 38 + 40.
     /// Entspricht der Android-Fassung (BuiltInBrainwavePrograms.all).
     #[test]
-    fn genau_433_programme() {
+    fn genau_750_programme() {
         let alle = builtin_programs();
         let ids: HashSet<_> = alle.iter().map(|p| p.id.clone()).collect();
         assert_eq!(
@@ -694,12 +703,12 @@ mod tests {
             alle.len(),
             "doppelte Kennungen in builtin_programs()"
         );
-        assert_eq!(alle.len(), 433, "erwartet 433 Programme, gefunden {}", alle.len());
+        assert_eq!(alle.len(), 750, "erwartet 750 Programme, gefunden {}", alle.len());
     }
 
-    /// 26 klassische + 38 Expansion Packs + 23 Vol. 3 + 30 Vol. 4 + 30 Vol. 5 + 40 Vol. 6 + 6 Hermetische + 24 Vol. 7 + 32 Vol. 8 + 16 Vol. 9 + 36 Vol. 10 + 24 Vol. 11 + 28 Vol. 12 + 24 Vol. 13 + 24 Vol. 14 + 32 Vol. 15.
+    /// 26 klassische + 38 Expansion Packs + 23 Vol. 3 + 30 Vol. 4 + 30 Vol. 5 + 40 Vol. 6 + 6 Hermetische + 24 Vol. 7 + 32 Vol. 8 + 16 Vol. 9 + 36 Vol. 10 + 24 Vol. 11 + 28 Vol. 12 + 24 Vol. 13 + 24 Vol. 14 + 32 Vol. 15 + 36 Vol. 16 + 32 Vol. 17 + 32 Vol. 18 + 32 Vol. 19 + 35 Vol. 20 + 36 Vol. 21 + 36 Vol. 22 + 38 Vol. 23 + 40 Vol. 24.
     #[test]
-    fn aufteilung_alle_volumes_bis_v15() {
+    fn aufteilung_alle_volumes_bis_v24() {
         let packs = crate::packs::expansion_packs();
         assert_eq!(packs.len(), 38, "Expansion Packs");
         let v3 = crate::presets_v3_data::neuro_presets_v3();
@@ -790,6 +799,249 @@ mod tests {
             16,
             "Vol. 15 Gute Laune / Mood"
         );
+        let v16 = crate::presets_altered_therapy_v16::altered_and_therapy_presets_v16();
+        assert_eq!(v16.len(), 36, "Vol. 16 Bewusstseins-Alchemie & Psychotherapie");
+        assert_eq!(
+            v16.iter().filter(|p| p.category == ProgramCategory::AlteredStates).count(),
+            18,
+            "Vol. 16 AlteredStates"
+        );
+        assert_eq!(
+            v16.iter().filter(|p| p.category == ProgramCategory::Therapy).count(),
+            18,
+            "Vol. 16 Therapy"
+        );
+        let v17 = crate::presets_professional_v17::professional_mastery_presets_v17();
+        assert_eq!(v17.len(), 32, "Vol. 17 Professional Mastery & Precision Suites");
+        assert_eq!(
+            v17.iter().filter(|p| p.category == ProgramCategory::Focus).count(),
+            6,
+            "Vol. 17 Focus"
+        );
+        let v18 = crate::presets_specialist_v18::specialist_presets_v18();
+        assert_eq!(v18.len(), 32, "Vol. 18 Advanced Studio, Lab, Advisory & Clinical Specialists");
+        assert_eq!(
+            v18.iter().filter(|p| p.category == ProgramCategory::Therapy).count(),
+            4,
+            "Vol. 18 Therapy"
+        );
+        assert_eq!(
+            v18.iter().filter(|p| p.category == ProgramCategory::Executive).count(),
+            3,
+            "Vol. 18 Executive"
+        );
+        assert_eq!(
+            v18.iter().filter(|p| p.category == ProgramCategory::Health).count(),
+            2,
+            "Vol. 18 Health"
+        );
+        let v19 = crate::presets_precision_v19::precision_mastery_presets_v19();
+        assert_eq!(v19.len(), 32, "Vol. 19 Precision Craft, Law, Clinical, Sovereignty & Detox Suites");
+        assert_eq!(
+            v19.iter().filter(|p| p.category == ProgramCategory::DigitalDetox).count(),
+            4,
+            "Vol. 19 DigitalDetox"
+        );
+        assert_eq!(
+            v19.iter().filter(|p| p.category == ProgramCategory::Sovereign).count(),
+            4,
+            "Vol. 19 Sovereign"
+        );
+        assert_eq!(
+            v19.iter().filter(|p| p.category == ProgramCategory::Depth).count(),
+            3,
+            "Vol. 19 Depth"
+        );
+        assert_eq!(
+            v19.iter().filter(|p| p.category == ProgramCategory::Executive).count(),
+            3,
+            "Vol. 19 Executive"
+        );
+        assert_eq!(
+            v19.iter().filter(|p| p.category == ProgramCategory::Health).count(),
+            2,
+            "Vol. 19 Health"
+        );
+        let v20 = crate::presets_elite_v20::elite_operations_presets_v20();
+        assert_eq!(v20.len(), 35, "Vol. 20 Elite Operations, Science, Arts, Governance & Contemplation");
+        assert_eq!(
+            v20.iter().filter(|p| p.category == ProgramCategory::Meditation).count(),
+            4,
+            "Vol. 20 Meditation"
+        );
+        assert_eq!(
+            v20.iter().filter(|p| p.category == ProgramCategory::Executive).count(),
+            3,
+            "Vol. 20 Executive"
+        );
+        assert_eq!(
+            v20.iter().filter(|p| p.category == ProgramCategory::Health).count(),
+            2,
+            "Vol. 20 Health"
+        );
+        assert_eq!(
+            v20.iter().filter(|p| p.category == ProgramCategory::DigitalDetox).count(),
+            2,
+            "Vol. 20 DigitalDetox"
+        );
+        assert_eq!(
+            v20.iter().filter(|p| p.category == ProgramCategory::Therapy).count(),
+            1,
+            "Vol. 20 Therapy"
+        );
+        let v21 = crate::presets_unique_v21::unique_expeditions_presets_v21();
+        assert_eq!(v21.len(), 36, "Vol. 21 Unique Expeditions, Synesthesia & Rare Architectures");
+        assert_eq!(
+            v21.iter().filter(|p| p.category == ProgramCategory::Frontier).count(),
+            4,
+            "Vol. 21 Frontier"
+        );
+        assert_eq!(
+            v21.iter().filter(|p| p.category == ProgramCategory::Goettlich).count(),
+            4,
+            "Vol. 21 Goettlich"
+        );
+        assert_eq!(
+            v21.iter().filter(|p| p.category == ProgramCategory::AlteredStates).count(),
+            3,
+            "Vol. 21 AlteredStates"
+        );
+        assert_eq!(
+            v21.iter().filter(|p| p.category == ProgramCategory::Chakra).count(),
+            2,
+            "Vol. 21 Chakra"
+        );
+        assert_eq!(
+            v21.iter().filter(|p| p.category == ProgramCategory::Health).count(),
+            1,
+            "Vol. 21 Health"
+        );
+        assert_eq!(
+            v21.iter().filter(|p| p.category == ProgramCategory::DigitalDetox).count(),
+            2,
+            "Vol. 21 DigitalDetox"
+        );
+        assert_eq!(
+            v21.iter().filter(|p| p.category == ProgramCategory::Therapy).count(),
+            1,
+            "Vol. 21 Therapy"
+        );
+        let v22 = crate::presets_unique_v22::unique_architectures_presets_v22();
+        assert_eq!(v22.len(), 36, "Vol. 22 Unheard Worlds, Dream Logic, Time Instruments & Rare Spaces");
+        assert_eq!(
+            v22.iter().filter(|p| p.category == ProgramCategory::Frontier).count(),
+            3,
+            "Vol. 22 Frontier"
+        );
+        assert_eq!(
+            v22.iter().filter(|p| p.category == ProgramCategory::Goettlich).count(),
+            3,
+            "Vol. 22 Goettlich"
+        );
+        assert_eq!(
+            v22.iter().filter(|p| p.category == ProgramCategory::AlteredStates).count(),
+            3,
+            "Vol. 22 AlteredStates"
+        );
+        assert_eq!(
+            v22.iter().filter(|p| p.category == ProgramCategory::Chakra).count(),
+            2,
+            "Vol. 22 Chakra"
+        );
+        assert_eq!(
+            v22.iter().filter(|p| p.category == ProgramCategory::Health).count(),
+            1,
+            "Vol. 22 Health"
+        );
+        assert_eq!(
+            v22.iter().filter(|p| p.category == ProgramCategory::DigitalDetox).count(),
+            2,
+            "Vol. 22 DigitalDetox"
+        );
+        assert_eq!(
+            v22.iter().filter(|p| p.category == ProgramCategory::Therapy).count(),
+            2,
+            "Vol. 22 Therapy"
+        );
+        let v23 = crate::presets_unique_v23::unique_phenomena_presets_v23();
+        assert_eq!(v23.len(), 38, "Vol. 23 Acoustic Myths, Illusions & Rare Transitions");
+        assert_eq!(
+            v23.iter().filter(|p| p.category == ProgramCategory::Frontier).count(),
+            3,
+            "Vol. 23 Frontier"
+        );
+        assert_eq!(
+            v23.iter().filter(|p| p.category == ProgramCategory::Goettlich).count(),
+            3,
+            "Vol. 23 Goettlich"
+        );
+        assert_eq!(
+            v23.iter().filter(|p| p.category == ProgramCategory::AlteredStates).count(),
+            3,
+            "Vol. 23 AlteredStates"
+        );
+        assert_eq!(
+            v23.iter().filter(|p| p.category == ProgramCategory::Chakra).count(),
+            2,
+            "Vol. 23 Chakra"
+        );
+        assert_eq!(
+            v23.iter().filter(|p| p.category == ProgramCategory::Health).count(),
+            2,
+            "Vol. 23 Health"
+        );
+        assert_eq!(
+            v23.iter().filter(|p| p.category == ProgramCategory::DigitalDetox).count(),
+            2,
+            "Vol. 23 DigitalDetox"
+        );
+        assert_eq!(
+            v23.iter().filter(|p| p.category == ProgramCategory::Therapy).count(),
+            2,
+            "Vol. 23 Therapy"
+        );
+        let v24 = crate::presets_unique_v24::unique_worlds_presets_v24();
+        assert_eq!(v24.len(), 40, "Vol. 24 Forgotten Workshops, Celestial Mechanics & Abyss Choirs");
+        assert_eq!(
+            v24.iter().filter(|p| p.category == ProgramCategory::Frontier).count(),
+            3,
+            "Vol. 24 Frontier"
+        );
+        assert_eq!(
+            v24.iter().filter(|p| p.category == ProgramCategory::Goettlich).count(),
+            3,
+            "Vol. 24 Goettlich"
+        );
+        assert_eq!(
+            v24.iter().filter(|p| p.category == ProgramCategory::AlteredStates).count(),
+            3,
+            "Vol. 24 AlteredStates"
+        );
+        assert_eq!(
+            v24.iter().filter(|p| p.category == ProgramCategory::Chakra).count(),
+            2,
+            "Vol. 24 Chakra"
+        );
+        assert_eq!(
+            v24.iter().filter(|p| p.category == ProgramCategory::Health).count(),
+            2,
+            "Vol. 24 Health"
+        );
+        assert_eq!(
+            v24.iter().filter(|p| p.category == ProgramCategory::DigitalDetox).count(),
+            2,
+            "Vol. 24 DigitalDetox"
+        );
+        assert_eq!(
+            v24.iter().filter(|p| p.category == ProgramCategory::Therapy).count(),
+            2,
+            "Vol. 24 Therapy"
+        );
+        assert_eq!(
+            v24.iter().filter(|p| p.category == ProgramCategory::Executive).count(),
+            1,
+            "Vol. 24 Executive"
+        );
         assert_eq!(
             builtin_programs().len()
                 - packs.len()
@@ -806,7 +1058,16 @@ mod tests {
                 - v12.len()
                 - v13.len()
                 - v14.len()
-                - v15.len(),
+                - v15.len()
+                - v16.len()
+                - v17.len()
+                - v18.len()
+                - v19.len()
+                - v20.len()
+                - v21.len()
+                - v22.len()
+                - v23.len()
+                - v24.len(),
             26,
             "klassische Programme"
         );

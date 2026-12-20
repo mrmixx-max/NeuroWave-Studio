@@ -279,7 +279,11 @@ enum class ProgramCategory(
     FRONTIER("Neuro-Lab & Frontier", "Frontier", Color(0xFF00E5FF),
         "Neuro-Lab & Frontier", "Frontier"),
     CHAKRA("Chakren & Kundalini", "Chakren", Color(0xFFE056FD),
-        "Chakras & Kundalini", "Chakras");
+        "Chakras & Kundalini", "Chakras"),
+    ALCHEMIE("Bewusstseins-Alchemie & Emulation", "Alchemie", Color(0xFFC084FC),
+        "Altered States & Emulation", "Altered"),
+    THERAPIE("Psychotherapie & Innere Arbeit", "Therapie", Color(0xFF2DD4BF),
+        "Psychotherapy & Inner Work", "Therapy");
 
     /** Anzeigename in der gewählten Sprache. */
     fun label(lang: Lang): String =
