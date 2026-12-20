@@ -25,6 +25,10 @@ cat_de = {
     'FRONTIER': 'Frontier Mastery',
     'COGNITION': 'Kognition',
     'CHAKRA': 'Chakren & Kundalini',
+    'ALCHEMIE': 'Alchemie',
+    'THERAPIE': 'Therapie',
+    'EQUILIBRIUM': 'Gleichgewicht',
+    'MEDITATION': 'Meditation',
 }
 
 cat_en = {
@@ -45,6 +49,10 @@ cat_en = {
     'FRONTIER': 'Frontier Mastery',
     'COGNITION': 'Cognition',
     'CHAKRA': 'Chakras & Kundalini',
+    'ALCHEMIE': 'Alchemy',
+    'THERAPIE': 'Therapy',
+    'EQUILIBRIUM': 'Equilibrium',
+    'MEDITATION': 'Meditation',
 }
 
 CSS = """
@@ -86,6 +94,10 @@ CSS = """
   .cat-FRONTIER { background: #f0fdf4; color: #14532d; border: 1px solid #86efac; }
   .cat-CHAKRA { background: #fdf4ff; color: #7e22ce; border: 1px solid #e9d5ff; }
   .cat-COGNITION { background: #fffbeb; color: #713f12; border: 1px solid #fcd34d; }
+  .cat-ALCHEMIE { background: #f0f9ff; color: #0c4a6e; border: 1px solid #0ea5e9; }
+  .cat-THERAPIE { background: #fce7f3; color: #9d174d; border: 1px solid #f472b6; }
+  .cat-EQUILIBRIUM { background: #f0fdf4; color: #14532d; border: 1px solid #86efac; }
+  .cat-MEDITATION { background: #e0e7ff; color: #3730a3; border: 1px solid #a5b4fc; }
   .mode-badge { font-size: 7pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; padding: 2px 7px; border-radius: 8px; }
   .mode-BINAURAL { background: #dcfce7; color: #166534; }
   .mode-ISOCHRONIC { background: #dbeafe; color: #1e40af; }
@@ -121,7 +133,7 @@ def generate_handbook(lang):
     by_cat = {}
     for p in all_presets:
         by_cat.setdefault(p['category'], []).append(p)
-    cat_order = ['HEALTH', 'FOCUS', 'CREATIVITY', 'LEARNING', 'SLEEP', 'SOVEREIGN', 'LEADERSHIP', 'DEPTH', 'FLOW', 'MOOD', 'ENERGY', 'DIGITAL_DETOX', 'GOETTLICH', 'EXECUTIVE', 'FRONTIER', 'COGNITION', 'CHAKRA']
+    cat_order = ['HEALTH', 'FOCUS', 'CREATIVITY', 'LEARNING', 'SLEEP', 'SOVEREIGN', 'LEADERSHIP', 'DEPTH', 'FLOW', 'MOOD', 'ENERGY', 'DIGITAL_DETOX', 'GOETTLICH', 'EXECUTIVE', 'FRONTIER', 'COGNITION', 'CHAKRA', 'ALCHEMIE', 'THERAPIE', 'EQUILIBRIUM', 'MEDITATION']
     cards_html = ''
     for cat in cat_order:
         if cat in by_cat:
@@ -141,8 +153,8 @@ def generate_handbook(lang):
 <div style="font-size: 14pt; letter-spacing: 4px; color: #00f2ff; margin-bottom: 20px;">NEUROWAVE STUDIO</div>
 <h2>{subtitle}</h2>
 <div style="margin: 30px 0;">
-<p><strong>Version:</strong> 1.0.14 · Dezember 2026</p>
-<p><strong>Presets:</strong> {len(all_presets)} Programme (Vol. 7–10)</p>
+<p><strong>Version:</strong> 1.0.19 · Dezember 2026</p>
+<p><strong>Presets:</strong> {len(all_presets)} Programme (Vol. 7–15, V16–V25)</p>
 <p><strong>Plattformen:</strong> Windows · Android</p>
 <p><strong>Quellcode:</strong> <a href="https://github.com/mrmixx-max/NeuroWave-Studio">github.com/mrmixx-max/NeuroWave-Studio</a></p>
 </div>
