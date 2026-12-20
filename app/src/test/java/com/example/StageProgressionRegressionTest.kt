@@ -19,7 +19,7 @@ import java.io.File
 
 /**
  * Regression test verifying that NO built-in program gets trapped endlessly on stage 1:
- * - All 750 built-in programs are multi-stage (>= 2 stages) with positive durations and unique stage IDs.
+ * - All 800 built-in programs are multi-stage (>= 2 stages) with positive durations and unique stage IDs.
  * - Loading any program after enabling manual infinite mode clears `isInfinite` in both UI state and AudioEngine.
  * - Switching from Program A to Program B updates AudioEngine status cleanly to Program B's stage 0.
  * - Windows `app.rs` `load_program` resets `infinite = false` and `ramp_enabled = false`.
@@ -29,9 +29,9 @@ import java.io.File
 class StageProgressionRegressionTest {
 
     @Test
-    fun `all 750 built-in programs have multiple valid stages and unique stage IDs`() {
+    fun `all 800 built-in programs have multiple valid stages and unique stage IDs`() {
         val programs = BuiltInBrainwavePrograms.all
-        assertEquals(750, programs.size)
+        assertEquals(800, programs.size)
         for (p in programs) {
             assertTrue("Program ${p.id} has fewer than 2 stages (${p.stages.size})", p.stages.size >= 2)
             val stageIds = p.stages.map { it.id }

@@ -555,6 +555,7 @@ pub fn builtin_programs() -> Vec<BrainwavePreset> {
     v.extend(crate::presets_unique_v22::unique_architectures_presets_v22());
     v.extend(crate::presets_unique_v23::unique_phenomena_presets_v23());
     v.extend(crate::presets_unique_v24::unique_worlds_presets_v24());
+    v.extend(crate::presets_unique_v25::unique_milestones_presets_v25());
 
     v
 }
@@ -692,10 +693,10 @@ mod tests {
     use super::*;
     use std::collections::HashSet;
 
-    /// Die App muss genau 750 Programme ausliefern: 26 + 38 + 23 + 30 + 30 + 40 + 6 + 24 + 32 + 16 + 36 + 24 + 28 + 24 + 24 + 32 + 36 + 32 + 32 + 32 + 35 + 36 + 36 + 38 + 40.
+    /// Die App muss genau 800 Programme ausliefern: 26 + 38 + 23 + 30 + 30 + 40 + 6 + 24 + 32 + 16 + 36 + 24 + 28 + 24 + 24 + 32 + 36 + 32 + 32 + 32 + 35 + 36 + 36 + 38 + 40 + 50.
     /// Entspricht der Android-Fassung (BuiltInBrainwavePrograms.all).
     #[test]
-    fn genau_750_programme() {
+    fn genau_800_programme() {
         let alle = builtin_programs();
         let ids: HashSet<_> = alle.iter().map(|p| p.id.clone()).collect();
         assert_eq!(
@@ -703,12 +704,12 @@ mod tests {
             alle.len(),
             "doppelte Kennungen in builtin_programs()"
         );
-        assert_eq!(alle.len(), 750, "erwartet 750 Programme, gefunden {}", alle.len());
+        assert_eq!(alle.len(), 800, "erwartet 800 Programme, gefunden {}", alle.len());
     }
 
-    /// 26 klassische + 38 Expansion Packs + 23 Vol. 3 + 30 Vol. 4 + 30 Vol. 5 + 40 Vol. 6 + 6 Hermetische + 24 Vol. 7 + 32 Vol. 8 + 16 Vol. 9 + 36 Vol. 10 + 24 Vol. 11 + 28 Vol. 12 + 24 Vol. 13 + 24 Vol. 14 + 32 Vol. 15 + 36 Vol. 16 + 32 Vol. 17 + 32 Vol. 18 + 32 Vol. 19 + 35 Vol. 20 + 36 Vol. 21 + 36 Vol. 22 + 38 Vol. 23 + 40 Vol. 24.
+    /// 26 klassische + 38 Expansion Packs + 23 Vol. 3 + 30 Vol. 4 + 30 Vol. 5 + 40 Vol. 6 + 6 Hermetische + 24 Vol. 7 + 32 Vol. 8 + 16 Vol. 9 + 36 Vol. 10 + 24 Vol. 11 + 28 Vol. 12 + 24 Vol. 13 + 24 Vol. 14 + 32 Vol. 15 + 36 Vol. 16 + 32 Vol. 17 + 32 Vol. 18 + 32 Vol. 19 + 35 Vol. 20 + 36 Vol. 21 + 36 Vol. 22 + 38 Vol. 23 + 40 Vol. 24 + 50 Vol. 25.
     #[test]
-    fn aufteilung_alle_volumes_bis_v24() {
+    fn aufteilung_alle_volumes_bis_v25() {
         let packs = crate::packs::expansion_packs();
         assert_eq!(packs.len(), 38, "Expansion Packs");
         let v3 = crate::presets_v3_data::neuro_presets_v3();
@@ -1042,6 +1043,48 @@ mod tests {
             1,
             "Vol. 24 Executive"
         );
+        let v25 = crate::presets_unique_v25::unique_milestones_presets_v25();
+        assert_eq!(v25.len(), 50, "Vol. 25 Jubilee Edition 800");
+        assert_eq!(
+            v25.iter().filter(|p| p.category == ProgramCategory::Frontier).count(),
+            3,
+            "Vol. 25 Frontier"
+        );
+        assert_eq!(
+            v25.iter().filter(|p| p.category == ProgramCategory::Goettlich).count(),
+            4,
+            "Vol. 25 Goettlich"
+        );
+        assert_eq!(
+            v25.iter().filter(|p| p.category == ProgramCategory::AlteredStates).count(),
+            3,
+            "Vol. 25 AlteredStates"
+        );
+        assert_eq!(
+            v25.iter().filter(|p| p.category == ProgramCategory::Chakra).count(),
+            3,
+            "Vol. 25 Chakra"
+        );
+        assert_eq!(
+            v25.iter().filter(|p| p.category == ProgramCategory::Health).count(),
+            3,
+            "Vol. 25 Health"
+        );
+        assert_eq!(
+            v25.iter().filter(|p| p.category == ProgramCategory::DigitalDetox).count(),
+            2,
+            "Vol. 25 DigitalDetox"
+        );
+        assert_eq!(
+            v25.iter().filter(|p| p.category == ProgramCategory::Therapy).count(),
+            3,
+            "Vol. 25 Therapy"
+        );
+        assert_eq!(
+            v25.iter().filter(|p| p.category == ProgramCategory::Executive).count(),
+            2,
+            "Vol. 25 Executive"
+        );
         assert_eq!(
             builtin_programs().len()
                 - packs.len()
@@ -1067,7 +1110,8 @@ mod tests {
                 - v21.len()
                 - v22.len()
                 - v23.len()
-                - v24.len(),
+                - v24.len()
+                - v25.len(),
             26,
             "klassische Programme"
         );

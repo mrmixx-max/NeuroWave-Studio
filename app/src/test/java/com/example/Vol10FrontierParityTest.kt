@@ -23,6 +23,7 @@ import com.example.model.UniqueExpeditionsPresetsV21
 import com.example.model.UniqueArchitecturesPresetsV22
 import com.example.model.UniquePhenomenaPresetsV23
 import com.example.model.UniqueWorldsPresetsV24
+import com.example.model.UniqueMilestonesPresetsV25
 import com.example.model.WritingAndCodingPresetsV14
 import com.example.model.WellnessAndSignaturePresetsV7
 import org.junit.Assert.assertEquals
@@ -46,7 +47,7 @@ class Vol10FrontierParityTest {
         assertEquals(12, v10.count { it.category != ProgramCategory.FRONTIER })
 
         val builtInIds = BuiltInBrainwavePrograms.all.map { it.id }
-        assertEquals(750, builtInIds.size)
+        assertEquals(800, builtInIds.size)
         assertEquals("Duplicate IDs detected in BuiltInBrainwavePrograms", builtInIds.size, builtInIds.toSet().size)
 
         val builtInSet = builtInIds.toSet()
@@ -903,23 +904,94 @@ class Vol10FrontierParityTest {
     }
 
     @Test
-    fun `all 21 categories are populated and sum cleanly to 750`() {
+    fun `vol 25 has 50 unique bilingual milestone presets across all 21 categories`() {
+        val v25 = UniqueMilestonesPresetsV25.all
+        assertEquals(50, v25.size)
+        assertEquals(3, v25.count { it.category == ProgramCategory.FRONTIER })
+        assertEquals(4, v25.count { it.category == ProgramCategory.GOETTLICH })
+        assertEquals(3, v25.count { it.category == ProgramCategory.ALCHEMIE })
+        assertEquals(3, v25.count { it.category == ProgramCategory.THERAPIE })
+        assertEquals(3, v25.count { it.category == ProgramCategory.CHAKRA })
+        assertEquals(3, v25.count { it.category == ProgramCategory.HEALTH })
+        assertEquals(2, v25.count { it.category == ProgramCategory.DIGITAL_DETOX })
+        assertEquals(2, v25.count { it.category == ProgramCategory.EXECUTIVE })
+        assertEquals(2, v25.count { it.category == ProgramCategory.LEADERSHIP })
+        assertEquals(1, v25.count { it.category == ProgramCategory.SOVEREIGN })
+        assertEquals(2, v25.count { it.category == ProgramCategory.CREATIVITY })
+        assertEquals(2, v25.count { it.category == ProgramCategory.FOCUS })
+        assertEquals(3, v25.count { it.category == ProgramCategory.LEARNING })
+        assertEquals(2, v25.count { it.category == ProgramCategory.COGNITION })
+        assertEquals(2, v25.count { it.category == ProgramCategory.FLOW })
+        assertEquals(1, v25.count { it.category == ProgramCategory.EQUILIBRIUM })
+        assertEquals(2, v25.count { it.category == ProgramCategory.DEPTH })
+        assertEquals(3, v25.count { it.category == ProgramCategory.ENERGY })
+        assertEquals(2, v25.count { it.category == ProgramCategory.MEDITATION })
+        assertEquals(3, v25.count { it.category == ProgramCategory.SLEEP })
+        assertEquals(2, v25.count { it.category == ProgramCategory.MOOD })
+        assertEquals(21, v25.map { it.category }.toSet().size)
+
+        val builtInSet = BuiltInBrainwavePrograms.all.map { it.id }.toSet()
+        for (preset in v25) {
+            assertTrue("Missing from BuiltInBrainwavePrograms: ${preset.id}", preset.id in builtInSet)
+            assertTrue("DE name blank: ${preset.id}", preset.name(Lang.DE).isNotBlank())
+            assertTrue("EN name blank: ${preset.id}", preset.name(Lang.EN).isNotBlank())
+            assertNotEquals("Name identical in DE/EN: ${preset.id}", preset.name(Lang.DE), preset.name(Lang.EN))
+            assertTrue("DE desc blank: ${preset.id}", preset.description(Lang.DE).isNotBlank())
+            assertTrue("EN desc blank: ${preset.id}", preset.description(Lang.EN).isNotBlank())
+            assertNotEquals("Desc identical in DE/EN: ${preset.id}", preset.description(Lang.DE), preset.description(Lang.EN))
+            assertTrue("Stages >= 3 expected: ${preset.id}", preset.stages.size >= 3)
+            assertTrue("divineSphereIndex out of range: ${preset.id}", preset.divineSphereIndex in 0..DivineSphereV6.COUNT)
+            assertTrue("droneSphereIndex out of range: ${preset.id}", preset.droneSphereIndex in 0..DarkSpaceDroneV5.ALL.size)
+            assertTrue("At least one sphere should be assigned: ${preset.id}", preset.divineSphereIndex > 0 || preset.droneSphereIndex > 0)
+            assertTrue("Only one sphere should be active at a time: ${preset.id}", !(preset.divineSphereIndex > 0 && preset.droneSphereIndex > 0))
+            for (st in preset.stages) {
+                assertTrue("Duration <= 0 in ${preset.id}", st.durationMinutes > 0)
+                assertTrue("Carrier out of bounds in ${preset.id}", st.carrierHz in 40f..963f)
+                assertTrue("Start beat out of bounds in ${preset.id}", st.startBeatHz in 0.1f..100f)
+                assertTrue("End beat out of bounds in ${preset.id}", st.endBeatHz in 0.1f..100f)
+                assertTrue("Stage label blank in ${preset.id}", st.label.isNotBlank())
+            }
+        }
+    }
+
+    @Test
+    fun `vol 25 Android and Windows Rust presets have 100 percent ID and stage-count parity`() {
+        val candidates = listOf(
+            File("windows/NeuroWave/app/src/presets_unique_v25.rs"),
+            File("../windows/NeuroWave/app/src/presets_unique_v25.rs")
+        )
+        val rustFile = candidates.firstOrNull { it.exists() }
+        assertNotNull("Could not locate windows/NeuroWave/app/src/presets_unique_v25.rs", rustFile)
+
+        val rustText = rustFile!!.readText()
+        val rustIds = Regex("""id:\s*"([^"]+)"""").findAll(rustText).map { it.groupValues[1] }.toList()
+        val kotlinIds = UniqueMilestonesPresetsV25.all.map { it.id }
+
+        assertEquals("Vol. 25 ID list mismatch between Android and Windows", kotlinIds, rustIds)
+
+        val rustStageCount = Regex("""S::new\(""").findAll(rustText).count()
+        val kotlinStageCount = UniqueMilestonesPresetsV25.all.sumOf { it.stages.size }
+        assertEquals("Vol. 25 stage count mismatch between Android and Windows", kotlinStageCount, rustStageCount)
+    }
+
+    @Test
+    fun `all 21 categories are populated and sum cleanly to 800`() {
         assertEquals(21, ProgramCategory.entries.size)
         val byCat = BuiltInBrainwavePrograms.all.groupingBy { it.category }.eachCount()
         assertEquals(21, byCat.size)
-        assertEquals(37, byCat[ProgramCategory.FRONTIER])
-        assertEquals(36, byCat[ProgramCategory.CHAKRA])
-        assertEquals(30, byCat[ProgramCategory.ALCHEMIE])
-        assertEquals(30, byCat[ProgramCategory.THERAPIE])
-        assertEquals(35, byCat[ProgramCategory.HEALTH])
-        assertEquals(22, byCat[ProgramCategory.DIGITAL_DETOX])
-        assertEquals(62, byCat[ProgramCategory.GOETTLICH])
-        assertEquals(40, byCat[ProgramCategory.EXECUTIVE])
-        assertTrue("COGNITION should include Vol. 11 (+12), Vol. 17 (+2), Vol. 18 (+3), Vol. 19 (+3), Vol. 20 (+3), Vol. 21 (+2), Vol. 22 (+2), Vol. 23 (+2) & Vol. 24 (+2)", (byCat[ProgramCategory.COGNITION] ?: 0) >= 35)
-        assertTrue("CREATIVITY should include Vol. 11 (+12), Vol. 14 (+12), Vol. 17 (+2), Vol. 18 (+3), Vol. 20 (+3), Vol. 21 (+3), Vol. 22 (+3), Vol. 23 (+2) & Vol. 24 (+2)", (byCat[ProgramCategory.CREATIVITY] ?: 0) >= 50)
-        assertTrue("FOCUS should include Vol. 14 (+12), Vol. 17 (+6), Vol. 18 (+3), Vol. 19 (+3), Vol. 20 (+3), Vol. 21 (+1), Vol. 22 (+1), Vol. 23 (+2) & Vol. 24 (+2)", (byCat[ProgramCategory.FOCUS] ?: 0) >= 45)
-        assertTrue("LEARNING should include Vol. 13 (+24), Vol. 17 (+2), Vol. 18 (+2), Vol. 19 (+1), Vol. 20 (+1), Vol. 21 (+1), Vol. 22 (+2), Vol. 23 (+2) & Vol. 24 (+2)", (byCat[ProgramCategory.LEARNING] ?: 0) >= 48)
-        assertTrue("MOOD should include Vol. 15 (+16), Vol. 21 (+2), Vol. 22 (+2), Vol. 23 (+2) & Vol. 24 (+2)", (byCat[ProgramCategory.MOOD] ?: 0) >= 29)
+        assertEquals(40, byCat[ProgramCategory.FRONTIER])
+        assertEquals(39, byCat[ProgramCategory.CHAKRA])
+        assertEquals(33, byCat[ProgramCategory.ALCHEMIE])
+        assertEquals(33, byCat[ProgramCategory.THERAPIE])
+        assertEquals(38, byCat[ProgramCategory.HEALTH])
+        assertEquals(24, byCat[ProgramCategory.DIGITAL_DETOX])
+        assertEquals(66, byCat[ProgramCategory.GOETTLICH])
+        assertEquals(42, byCat[ProgramCategory.EXECUTIVE])
+        assertTrue("COGNITION should include Vol. 11..25 (+2 in Vol. 25)", (byCat[ProgramCategory.COGNITION] ?: 0) >= 37)
+        assertTrue("CREATIVITY should include Vol. 11..25 (+2 in Vol. 25)", (byCat[ProgramCategory.CREATIVITY] ?: 0) >= 52)
+        assertTrue("FOCUS should include Vol. 14..25 (+2 in Vol. 25)", (byCat[ProgramCategory.FOCUS] ?: 0) >= 47)
+        assertTrue("LEARNING should include Vol. 13..25 (+3 in Vol. 25)", (byCat[ProgramCategory.LEARNING] ?: 0) >= 51)
+        assertTrue("MOOD should include Vol. 15..25 (+2 in Vol. 25)", (byCat[ProgramCategory.MOOD] ?: 0) >= 31)
         assertEquals(
             26 + PackPrograms.ALL.size + HermeticPresetsV1.all.size +
                 WellnessAndSignaturePresetsV7.all.size + EverydayMasteryPresetsV8.all.size +
@@ -930,9 +1002,10 @@ class Vol10FrontierParityTest {
                 ProfessionalMasteryPresetsV17.all.size + SpecialistPresetsV18.all.size +
                 PrecisionMasteryPresetsV19.all.size + EliteOperationsPresetsV20.all.size +
                 UniqueExpeditionsPresetsV21.all.size + UniqueArchitecturesPresetsV22.all.size +
-                UniquePhenomenaPresetsV23.all.size + UniqueWorldsPresetsV24.all.size,
+                UniquePhenomenaPresetsV23.all.size + UniqueWorldsPresetsV24.all.size +
+                UniqueMilestonesPresetsV25.all.size,
             byCat.values.sum()
         )
-        assertEquals(750, byCat.values.sum())
+        assertEquals(800, byCat.values.sum())
     }
 }

@@ -30,6 +30,7 @@ import com.example.model.UniqueExpeditionsPresetsV21
 import com.example.model.UniqueArchitecturesPresetsV22
 import com.example.model.UniquePhenomenaPresetsV23
 import com.example.model.UniqueWorldsPresetsV24
+import com.example.model.UniqueMilestonesPresetsV25
 import com.example.model.LunarSightCatalog
 import com.example.viewmodel.NeuroWaveViewModel
 import org.junit.Assert.assertEquals
@@ -53,8 +54,8 @@ import org.robolectric.annotation.Config
 class PresetInventoryTest {
 
     @Test
-    fun `die Bibliothek fuehrt alle 750 Programme`() {
-        assertEquals(750, BuiltInBrainwavePrograms.all.size)
+    fun `die Bibliothek fuehrt alle 800 Programme`() {
+        assertEquals(800, BuiltInBrainwavePrograms.all.size)
         assertEquals(26, BuiltInBrainwavePrograms.classic.size)
         assertEquals(161, PackPrograms.ALL.size)
         assertEquals(6, HermeticPresetsV1.all.size)
@@ -134,6 +135,15 @@ class PresetInventoryTest {
         assertEquals(2, UniqueWorldsPresetsV24.all.count { it.category == ProgramCategory.DIGITAL_DETOX })
         assertEquals(2, UniqueWorldsPresetsV24.all.count { it.category == ProgramCategory.THERAPIE })
         assertEquals(1, UniqueWorldsPresetsV24.all.count { it.category == ProgramCategory.EXECUTIVE })
+        assertEquals(50, UniqueMilestonesPresetsV25.all.size)
+        assertEquals(3, UniqueMilestonesPresetsV25.all.count { it.category == ProgramCategory.FRONTIER })
+        assertEquals(4, UniqueMilestonesPresetsV25.all.count { it.category == ProgramCategory.GOETTLICH })
+        assertEquals(3, UniqueMilestonesPresetsV25.all.count { it.category == ProgramCategory.ALCHEMIE })
+        assertEquals(3, UniqueMilestonesPresetsV25.all.count { it.category == ProgramCategory.CHAKRA })
+        assertEquals(3, UniqueMilestonesPresetsV25.all.count { it.category == ProgramCategory.HEALTH })
+        assertEquals(2, UniqueMilestonesPresetsV25.all.count { it.category == ProgramCategory.DIGITAL_DETOX })
+        assertEquals(3, UniqueMilestonesPresetsV25.all.count { it.category == ProgramCategory.THERAPIE })
+        assertEquals(2, UniqueMilestonesPresetsV25.all.count { it.category == ProgramCategory.EXECUTIVE })
         // Die Aggregation muss die Summe sein, nicht nur ein Teil
         assertEquals(
             BuiltInBrainwavePrograms.classic.size +
@@ -156,7 +166,8 @@ class PresetInventoryTest {
                 UniqueExpeditionsPresetsV21.all.size +
                 UniqueArchitecturesPresetsV22.all.size +
                 UniquePhenomenaPresetsV23.all.size +
-                UniqueWorldsPresetsV24.all.size,
+                UniqueWorldsPresetsV24.all.size +
+                UniqueMilestonesPresetsV25.all.size,
             BuiltInBrainwavePrograms.all.size
         )
     }
@@ -220,7 +231,7 @@ class PresetInventoryTest {
     }
 
     @Test
-    fun `das ViewModel liefert alle 750 an die Oberflaeche`() {
+    fun `das ViewModel liefert alle 800 an die Oberflaeche`() {
         // Der eigentliche Beweis: nicht was im Code steht, sondern was
         // die Bibliothek tatsächlich zu sehen bekommt.
         val model = NeuroWaveViewModel(
@@ -229,11 +240,11 @@ class PresetInventoryTest {
         val zustand = model.uiState.value
         assertEquals(
             "Die Bibliothek zeigt nicht alle Programme",
-            750, zustand.allPrograms.size
+            800, zustand.allPrograms.size
         )
         assertEquals(
             "Der Filter 'Alle' zeigt nicht alle Programme",
-            750, zustand.filteredPrograms.size
+            800, zustand.filteredPrograms.size
         )
     }
 
@@ -241,17 +252,17 @@ class PresetInventoryTest {
     fun `jede der 21 Kategorien hat mindestens ein Programm`() {
         val jeKategorie = BuiltInBrainwavePrograms.all.groupingBy { it.category }.eachCount()
         assertEquals(21, jeKategorie.size)
-        assertEquals(35, jeKategorie[ProgramCategory.HEALTH])
-        assertEquals(22, jeKategorie[ProgramCategory.DIGITAL_DETOX])
-        assertEquals(62, jeKategorie[ProgramCategory.GOETTLICH])
-        assertEquals(40, jeKategorie[ProgramCategory.EXECUTIVE])
-        assertEquals(37, jeKategorie[ProgramCategory.FRONTIER])
-        assertEquals(36, jeKategorie[ProgramCategory.CHAKRA])
-        assertEquals(30, jeKategorie[ProgramCategory.ALCHEMIE])
-        assertEquals(30, jeKategorie[ProgramCategory.THERAPIE])
+        assertEquals(38, jeKategorie[ProgramCategory.HEALTH])
+        assertEquals(24, jeKategorie[ProgramCategory.DIGITAL_DETOX])
+        assertEquals(66, jeKategorie[ProgramCategory.GOETTLICH])
+        assertEquals(42, jeKategorie[ProgramCategory.EXECUTIVE])
+        assertEquals(40, jeKategorie[ProgramCategory.FRONTIER])
+        assertEquals(39, jeKategorie[ProgramCategory.CHAKRA])
+        assertEquals(33, jeKategorie[ProgramCategory.ALCHEMIE])
+        assertEquals(33, jeKategorie[ProgramCategory.THERAPIE])
         val leer = jeKategorie.filterValues { it == 0 }
         assertTrue("Leere Kategorien: $leer", leer.isEmpty())
-        // Und die Summe muss wieder 750 ergeben
-        assertEquals(750, jeKategorie.values.sum())
+        // Und die Summe muss wieder 800 ergeben
+        assertEquals(800, jeKategorie.values.sum())
     }
 }

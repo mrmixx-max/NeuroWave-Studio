@@ -30,6 +30,7 @@ mod presets_unique_v21;
 mod presets_unique_v22;
 mod presets_unique_v23;
 mod presets_unique_v24;
+mod presets_unique_v25;
 mod presets_v3_data;
 mod presets_v4_data;
 mod presets_v5_data;
